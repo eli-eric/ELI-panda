@@ -15,12 +15,12 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout main repo
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
               with:
                   path: main
 
             - name: Checkout wiki repo
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
               with:
                   repository: ${{ github.repository }}.wiki
                   path: wiki
@@ -29,7 +29,7 @@ jobs:
                   token: ${{ secrets.WIKI_PUSH_TOKEN }}
 
             - name: Setup Node
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@v6
               with:
                   node-version: '22'
 

@@ -41,8 +41,8 @@ jobs:
         needs: validate-secrets
         steps:
             - name: Checkout code
-              uses: actions/checkout@v4
-            - uses: actions/setup-node@v4
+              uses: actions/checkout@v7
+            - uses: actions/setup-node@v6
               with:
                   node-version: 22
             - name: Install Yarn
@@ -56,7 +56,7 @@ jobs:
         needs: unit-tests
         steps:
             - name: Checkout code
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
             - name: Build E2E Docker image
               run: docker build -f Dockerfile.e2e -t panda-e2e:${{ github.sha }} .
             - name: Prepare E2E artifact directories
@@ -68,7 +68,7 @@ jobs:
                     -v ${{ github.workspace }}/test-results:/app/test-results \
                     panda-e2e:${{ github.sha }}
             - name: Upload E2E report
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@v6
               if: ${{ always() && !cancelled() }}
               with:
                   name: playwright-report-dev-${{ github.run_id }}
@@ -82,7 +82,7 @@ jobs:
         needs: [unit-tests, e2e-tests]
         steps:
             - name: Checkout code
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
 
             - name: Login to Azure using managed identity
               run: |
