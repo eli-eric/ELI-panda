@@ -4,6 +4,7 @@ import {
     canCreateUnder,
     getAllowedChildSystemLevels,
     getAllowedCreateLevels,
+    getAllowedEditLevels,
 } from '../systemLevelRules'
 
 describe('getAllowedChildSystemLevels', () => {
@@ -64,5 +65,28 @@ describe('getAllowedCreateLevels', () => {
     it('offers every level except Trash for a root (or a parent without a level)', () => {
         expect(getAllowedCreateLevels()).not.toContain(SystemLevel.Trash)
         expect(getAllowedCreateLevels(null)).toHaveLength(4)
+    })
+})
+
+describe('getAllowedEditLevels', () => {
+    it('uses the parent rules', () => {
+        expect(getAllowedEditLevels(SystemLevel.TechnologyUnit, SystemLevel.KeySystems)).toEqual([
+            SystemLevel.TechnologyUnit,
+            SystemLevel.KeySystems,
+            SystemLevel.Trash,
+        ])
+    })
+
+    it('keeps a current level that breaks the rules', () => {
+        expect(getAllowedEditLevels(SystemLevel.SystemDomain, SystemLevel.KeySystems)).toEqual([
+            SystemLevel.KeySystems,
+            SystemLevel.TechnologyUnit,
+        ])
+    })
+
+    it('offers the root levels without a parent level', () => {
+        expect(getAllowedEditLevels(null, SystemLevel.SystemDomain)).toEqual(
+            getAllowedCreateLevels(),
+        )
     })
 })

@@ -172,6 +172,8 @@ Parent → allowed-child rules are a pure lookup table in `shared/system/system-
 
 `TreeNode` calls `canCreateUnder(node.systemLevel)` to disable the menu item, and the dialog's *System level* `Select` is filtered by `getAllowedChildSystemLevels(parentLevel)` (preselected + read-only when only one option remains).
 
+The same rules apply when **editing** the level: `SystemClassificationFields` offers `getAllowedEditLevels(parentLevel, currentLevel)` (parent level = last `parentPath` entry), which keeps the current level in the list even when legacy data breaks the rules. `PATCH /v1/system/{uid}` rejects a level change not allowed under the parent (400); an unchanged level and roots are not checked. Children are not re-validated, and moves are not level-checked.
+
 The dialog reads the parent via `useSystemDetail(parentUid)` only to **preview** the inherited `responsible` / `location` / `zone`; the request body is just `{ name, systemLevel }` and the server applies the inheritance and the level rules (400 on violation). `useCreateSystem` seeds the created `SystemDetail` into the cache, so `selectLeaf(newUid)` / the Edit sheet render every field on first paint.
 
 `TreeNode` also takes a `canEdit` prop and a `onCreateSubsystem(parentUid, parentName, parentLevel)` callback. Permission gating is now uniform — Copy, Paste, Create System, and Delete System are **always rendered** and `disabled` based on `canEdit` (plus their per-action rule: `!canPaste` for paste, `!canCreateUnder(level)` for create). The previous "hide handlers when no edit permission" behaviour in `SystemTree.cont` was dropped in favour of always-render-disabled for better discoverability.
