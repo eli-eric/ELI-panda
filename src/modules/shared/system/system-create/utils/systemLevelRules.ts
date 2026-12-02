@@ -34,3 +34,16 @@ const ROOT_LEVELS: SystemLevel[] = [
 /** Levels a new system may take: under `parentLevel`, or any non-Trash level for a root. */
 export const getAllowedCreateLevels = (parentLevel?: SystemLevel | null): SystemLevel[] =>
     parentLevel ? getAllowedChildSystemLevels(parentLevel) : ROOT_LEVELS
+
+/**
+ * Levels an existing system may switch to: the create rules under its parent, plus its
+ * current level so legacy values that break the rules still display (the API only
+ * checks a change).
+ */
+export const getAllowedEditLevels = (
+    parentLevel?: SystemLevel | null,
+    currentLevel?: SystemLevel | null,
+): SystemLevel[] => {
+    const allowed = getAllowedCreateLevels(parentLevel)
+    return currentLevel && !allowed.includes(currentLevel) ? [currentLevel, ...allowed] : allowed
+}

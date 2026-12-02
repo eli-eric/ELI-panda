@@ -14,8 +14,9 @@ import {
 import { message } from '@/i18n/src/messages'
 import { useLocationSelectionModal } from '@/modules/shared/form/location/hooks/useLocationSelectionModal'
 import { useSystemTypeSelectionModal } from '@/modules/shared/form/systemType/hooks/useSystemTypeSelectionModal'
+import { getAllowedEditLevels } from '@/modules/shared/system/system-create/utils/systemLevelRules'
 import { CODEBOOK } from '@/types/constants/codebook'
-import { isSystemLevel, SYSTEM_LEVELS, SystemLevel } from '@/types/constants/systemLevel'
+import { isSystemLevel, SystemLevel } from '@/types/constants/systemLevel'
 
 import { toNullableText, toUidRef, useSystemFieldSave } from '../hooks/useSystemFieldSave'
 import type { SystemDetail } from '../types'
@@ -29,6 +30,12 @@ interface SystemFieldProps {
 const fields = message.systemHierarchy.fields
 
 const rejectEmptyName = () => Promise.reject(new Error('System name cannot be empty'))
+
+// parentPath ends with the direct parent; its level drives the allowed levels
+const getParentLevel = (system: SystemDetail): SystemLevel | null => {
+    const parent = system.parentPath.at(-1)
+    return parent && parent.uid === system.parentUid ? (parent.systemLevel ?? null) : null
+}
 
 export const SystemNameField: FC<SystemFieldProps> = ({ system, className }) => {
     const { formatMessage: fm } = useIntl()
@@ -72,13 +79,14 @@ export const SystemClassificationFields: FC<SystemFieldProps> = ({ system }) => 
     const { openLocationModal } = useLocationSelectionModal()
     const { openSystemTypeModal } = useSystemTypeSelectionModal()
 
+    const parentLevel = getParentLevel(system)
     const levelOptions = useMemo(
         () =>
-            SYSTEM_LEVELS.map(level => ({
+            getAllowedEditLevels(parentLevel, system.systemLevel).map(level => ({
                 value: level,
                 label: fm({ id: message.systemHierarchy.systemLevels[level] }),
             })),
-        [fm],
+        [fm, parentLevel, system.systemLevel],
     )
 
     return (
