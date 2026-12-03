@@ -7,6 +7,7 @@ import { useIntl } from 'react-intl'
 import ErrorPage from '@/components/error/ErrorPage'
 import { Form } from '@/components/form/Form'
 import { HeaderWithButtons } from '@/components/header/HeaderWithButtons'
+import { HelpLink } from '@/components/help/HelpLink.comp'
 import ProgressBarComponent from '@/components/progress-bar.comp'
 import useWarningModal from '@/hooks/useWarningModal'
 import { message } from '@/i18n/src/messages'
@@ -92,6 +93,7 @@ export const OrderItemContainer = () => {
                     <HeaderWithButtons
                         loading={loading}
                         editRole={ROLE.ORDERS_EDIT}
+                        customElement={<HelpLink topic="orderDetail" />}
                         onSubmit={formMethods.handleSubmit(onSubmit)}
                         onSubmitAndExit={formMethods.handleSubmit(onSubmitAndExit)}
                         title={uid ? `Order ${orderDetail?.name || uid}` : 'Create New Order'}

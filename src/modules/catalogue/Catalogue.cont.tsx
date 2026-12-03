@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 
 import ErrorPage from '@/components/error/ErrorPage'
+import { HelpLink } from '@/components/help/HelpLink.comp'
 import { TableLayoutContainer } from '@/components/layout/TableLayoutContainer'
 import { Badge } from '@/components/ui/badge'
 import { useFormFilter } from '@/hooks/form/useFormFilters'
@@ -76,12 +77,15 @@ const CatalogueContainer = () => {
                 left={<SearchBarButtons filterFormMethods={filterFormMethods} />}
                 tableId={tableId}
                 right={
-                    catalogueTable ? (
-                        <ColumnVisibilityDropdown
-                            table={catalogueTable}
-                            columnVisibility={columnVisibility}
-                        />
-                    ) : undefined
+                    <>
+                        {catalogueTable && (
+                            <ColumnVisibilityDropdown
+                                table={catalogueTable}
+                                columnVisibility={columnVisibility}
+                            />
+                        )}
+                        <HelpLink topic="catalogue" />
+                    </>
                 }
                 secondRow={
                     <FilterBadges

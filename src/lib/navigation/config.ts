@@ -1,8 +1,10 @@
 import {
+    CircleHelp,
     Cog,
     Cpu,
     CreditCard,
     Home,
+    Image as ImageIcon,
     Layers,
     LayoutGrid,
     Library,
@@ -12,20 +14,26 @@ import {
 } from 'lucide-react'
 
 import { isFeatureEnabled } from '@/config/featureFlags'
+import { message } from '@/i18n/src/messages'
 import { PATH } from '@/types/constants/paths'
 import { ROLE } from '@/types/constants/roles'
 
 import type { NavigationItem } from './types'
 
+const labels = message.common.navigation.items
+
 export const NAV_ITEMS: NavigationItem[] = [
     {
         title: 'Dashboard',
+        labelId: labels.dashboard,
         url: PATH.DASHBOARD,
         role: ROLE.BASICS,
         icon: Home,
     },
     {
         title: 'Systems',
+        labelId: labels.systems,
+        quickNavUrl: PATH.SYSTEMS_EXPLORER,
         url: PATH.SYSTEMS,
         role: ROLE.SYSTEMS_VIEW,
         icon: LayoutGrid,
@@ -36,7 +44,8 @@ export const NAV_ITEMS: NavigationItem[] = [
             {
                 title: 'System Type Edit',
                 url: PATH.SYSTEM_TYPE_EDIT,
-                role: ROLE.SYSTEM_EDIT,
+                // same roles as PATH_ROLES_CONFIG; API writes need system-types-edit (admin alone: 401)
+                role: [ROLE.SYSTEM_TYPE_EDIT, ROLE.SYSTEM_TYPE_VIEW],
             },
             {
                 title: 'Multi Move',
@@ -49,6 +58,7 @@ export const NAV_ITEMS: NavigationItem[] = [
     },
     {
         title: 'Control Systems',
+        labelId: labels.controlSystems,
         url: PATH.CONTROL_SYSTEMS,
         role: ROLE.CONTROL_SYSTEMS_VIEW,
         icon: Cpu,
@@ -67,6 +77,8 @@ export const NAV_ITEMS: NavigationItem[] = [
     },
     {
         title: 'Catalogue',
+        labelId: labels.catalogue,
+        quickNavUrl: PATH.CATALOGUE_EXPLORER,
         url: PATH.CATALOGUE,
         role: ROLE.CATALOGUE_VIEW,
         icon: Layers,
@@ -77,18 +89,21 @@ export const NAV_ITEMS: NavigationItem[] = [
     },
     {
         title: 'Orders',
+        labelId: labels.orders,
         url: PATH.ORDERS,
         role: ROLE.ORDERS_VIEW,
         icon: ShoppingCart,
     },
     {
         title: 'Room Cards',
+        labelId: labels.roomCards,
         url: PATH.ROOM_CARDS,
         role: ROLE.ROOM_CARD_VIEW,
         icon: CreditCard,
     },
     {
         title: 'Publications',
+        labelId: labels.publications,
         url: PATH.PUBLICATIONS,
         role: ROLE.PUBLICATIONS_VIEW,
         icon: Library,
@@ -112,21 +127,32 @@ export const NAV_ITEMS: NavigationItem[] = [
     },
     {
         title: 'Services',
+        labelId: labels.services,
         url: PATH.SERVICES,
         role: ROLE.BASICS,
         icon: Cog,
+    },
+    {
+        // facility layout — open to everyone
+        title: 'Layout',
+        labelId: labels.layout,
+        url: PATH.LAYOUT,
+        role: ROLE.BASICS,
+        icon: ImageIcon,
     },
 ]
 
 export const OTHERS_NAV_ITEMS: NavigationItem[] = [
     {
         title: 'Codebooks',
+        labelId: labels.codebooks,
         url: PATH.CODEBOOKS,
         role: ROLE.BASICS,
         icon: Table,
     },
     {
         title: 'Administration',
+        labelId: labels.administration,
         url: PATH.ADMIN_USERS,
         role: ROLE.ADMIN,
         icon: Users,
@@ -137,7 +163,18 @@ export const OTHERS_NAV_ITEMS: NavigationItem[] = [
                 : []),
         ],
     },
+    {
+        // in-app user manual — open to everyone
+        title: 'Help',
+        labelId: labels.help,
+        url: PATH.HELP,
+        role: ROLE.BASICS,
+        icon: CircleHelp,
+    },
 ]
+
+/** Everything the dashboard quick navigation is built from (filtered by role later). */
+export const QUICK_NAV_SOURCE_ITEMS: NavigationItem[] = [...NAV_ITEMS, ...OTHERS_NAV_ITEMS]
 
 export const PROTECTED_PATHS = [
     PATH.DASHBOARD,
@@ -169,6 +206,8 @@ export const PROTECTED_PATHS = [
     PATH.SYSTEMS_EXPLORER,
     PATH.SYSTEMS_HIERARCHY,
     PATH.ZONES,
+    PATH.HELP,
+    PATH.HELP_IMAGES,
 ]
 
 export const PATH_ROLES_CONFIG: Record<PATH, ROLE[]> = {
@@ -215,4 +254,6 @@ export const PATH_ROLES_CONFIG: Record<PATH, ROLE[]> = {
     [PATH.SYSTEMS_HIERARCHY]: [ROLE.SYSTEM_EDIT, ROLE.SYSTEMS_VIEW],
     [PATH.ZONES]: [ROLE.ZONES_VIEW, ROLE.ZONES_EDIT],
     [PATH.NOT_FOUND]: [],
+    [PATH.HELP]: [ROLE.BASICS],
+    [PATH.HELP_IMAGES]: [ROLE.BASICS],
 }

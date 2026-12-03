@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 
 import ErrorPage from '@/components/error/ErrorPage'
+import { HelpLink } from '@/components/help/HelpLink.comp'
 import { TableLayoutContainer } from '@/components/layout/TableLayoutContainer'
 import type { Order } from '@/types/responses/orders'
 
@@ -50,7 +51,12 @@ const OrdersContainer = () => {
             <SearchBar
                 tableId="orders"
                 left={<HeaderButtons />}
-                right={<ColumnVisibilityDropdown table={table} />}
+                right={
+                    <>
+                        <ColumnVisibilityDropdown table={table} />
+                        <HelpLink topic="orders" />
+                    </>
+                }
                 secondRow={<FilterBadges tableId="orders" />}
             />
             {!error && (

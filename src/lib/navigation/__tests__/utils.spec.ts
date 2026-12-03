@@ -15,6 +15,7 @@ const items: NavigationItem[] = [
         items: [
             { title: 'Users', url: '/a/u', role: ROLE.ADMIN },
             { title: 'CatView', url: '/a/c', role: ROLE.CATALOGUE_VIEW },
+            { title: 'Types', url: '/a/t', role: [ROLE.SYSTEM_TYPE_EDIT, ROLE.SYSTEM_TYPE_VIEW] },
         ],
     },
     {
@@ -55,5 +56,11 @@ describe('filterNavigationByPermission', () => {
         const out = filterNavigationByPermission(items, [ROLE.ADMIN, ROLE.BASICS])
         const titles = out.map(i => i.title)
         expect(titles).toEqual(expect.arrayContaining(['Public', 'Admin']))
+    })
+
+    it('sub-item with several roles is shown when the user has any of them', () => {
+        const out = filterNavigationByPermission(items, [ROLE.ADMIN, ROLE.SYSTEM_TYPE_VIEW])
+        const admin = out.find(i => i.title === 'Admin')!
+        expect(admin.items?.map(s => s.title)).toEqual(['Users', 'Types'])
     })
 })

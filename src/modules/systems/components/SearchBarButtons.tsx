@@ -5,21 +5,23 @@ import { useCreateSystemFromOverview } from '../hooks/useCreateSystemFromOvervie
 import { ExportCsvButton } from './ExportCsvButton'
 import { SystemFilterButtonContainer } from './filters/SystemsFilterButton.cont'
 
-export const SearchBarButtons = () => {
+interface Props {
+    onRefresh: () => void
+    isRefreshing?: boolean
+}
+
+export const SearchBarButtons = ({ onRefresh, isRefreshing }: Props) => {
     const openCreateSystem = useCreateSystemFromOverview()
 
     const handleOpenDialog = () => {
         void openCreateSystem()
     }
 
-    const handleRefresh = () => {
-        //TODO: refetch()???
-    }
-
     return (
         <SearchBarButtonsComponent
             handleAdd={handleOpenDialog}
-            handleRefresh={handleRefresh}
+            handleRefresh={onRefresh}
+            isRefreshing={isRefreshing}
             editRole={ROLE.SYSTEM_EDIT}
         >
             <SystemFilterButtonContainer />

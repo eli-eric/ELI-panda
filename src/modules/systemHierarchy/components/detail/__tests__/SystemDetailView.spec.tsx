@@ -2,10 +2,16 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import { IntlProvider } from 'react-intl'
 
+import { useRecentVisitsStore } from '@/modules/shared/recentVisits'
+
 import { SystemDetailViewContainer } from '../SystemDetailView.cont'
 
 const mockClearSelection = jest.fn()
 let mockSelectedLeafUid: string | null = 'sys-1'
+
+// recent-visit recording reads the session; signed out (null) = no recording
+let mockSession: { user: { uid: string } } | null = null
+jest.mock('next-auth/react', () => ({ useSession: () => ({ data: mockSession }) }))
 
 jest.mock('../../../hooks/useHierarchyNavigation', () => ({
     useHierarchyNavigation: () => ({
@@ -84,8 +90,27 @@ describe('SystemDetailViewContainer', () => {
         mockIsSeeded = false
         mockIsNotFound = false
         mockSelectedLeafUid = 'sys-1'
+        mockSession = null
         mockClearSelection.mockClear()
         mockRefetch.mockClear()
+    })
+
+    it('records a recent visit once the real detail has loaded', () => {
+        localStorage.clear()
+        useRecentVisitsStore.setState({ visitsByUser: {} })
+        mockSession = { user: { uid: 'u-1' } }
+        mockSystem = { uid: 'sys-1', name: 'Laser' }
+
+        mockIsSeeded = true
+        const { unmount } = renderView()
+        expect(useRecentVisitsStore.getState().getVisits('u-1').system).toEqual([])
+        unmount()
+
+        mockIsSeeded = false
+        renderView()
+        expect(useRecentVisitsStore.getState().getVisits('u-1').system).toEqual([
+            expect.objectContaining({ uid: 'sys-1', name: 'Laser' }),
+        ])
     })
 
     it('renders skeleton while loading', () => {

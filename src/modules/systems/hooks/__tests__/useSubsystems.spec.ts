@@ -58,4 +58,45 @@ describe('useSubsystems', () => {
         const { result } = renderHook(() => useSubsystems('t'))
         expect(result.current.pending).toBe(true)
     })
+
+    it('re-expanding the same row re-applies cached children and refetches them', () => {
+        const setQueryData = jest.fn()
+        const invalidateQueries = jest.fn()
+        const cached = [{ uid: 'c1', name: 'C1' }]
+        mockUseQueryClient.mockReturnValue({
+            setQueryData,
+            invalidateQueries,
+            getQueryData: jest.fn(() => cached),
+        })
+        const { result, rerender } = renderHook(() => useSubsystems('t'))
+        act(() => result.current.setUid('uid-1'))
+        rerender()
+        setQueryData.mockClear()
+
+        act(() => result.current.setUid('uid-1'))
+
+        expect(setQueryData).toHaveBeenCalledWith(
+            ['systems', { query: {} }],
+            expect.any(Function),
+            expect.anything(),
+        )
+        const mutator = setQueryData.mock.calls[0][1]
+        const next = mutator({ totalCount: 1, data: [{ uid: 'uid-1', name: 'P' }] })
+        expect(next.data[0].subSystems).toEqual(cached)
+        expect(invalidateQueries).toHaveBeenCalledWith({
+            queryKey: ['subsystems', { uid: 'uid-1' }],
+        })
+    })
+
+    it('expanding a different row does not force a refetch', () => {
+        const invalidateQueries = jest.fn()
+        mockUseQueryClient.mockReturnValue({
+            setQueryData: jest.fn(),
+            invalidateQueries,
+            getQueryData: jest.fn(),
+        })
+        const { result } = renderHook(() => useSubsystems('t'))
+        act(() => result.current.setUid('uid-1'))
+        expect(invalidateQueries).not.toHaveBeenCalled()
+    })
 })

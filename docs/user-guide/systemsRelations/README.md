@@ -1,83 +1,74 @@
 # Systems Relations
 
-The Systems Relations module is the dedicated workbench for creating engineering relationships **in bulk** between many systems at once. Where the [System Hierarchy](../systemHierarchy/README.md) detail page lets you wire up one system to another one at a time, this module is the place to declare "these ten spare units are spares for those three primary systems," or "everything in this zone is powered from that switchboard." It is also the canonical entry point for assigning **spare parts** (`IS_SPARE_FOR`) — the same operation that drives the spare-parts coverage indicator everywhere else in the app.
+Systems Relations is the workbench for creating engineering relationships **in bulk**. Where a single system's *Relationships* tab in the [Systems Explorer](../systemHierarchy/README.md) handles one link at a time, this page lets you say "these ten spare units are spares for those three systems" or "everything in this rack is powered from that switchboard" in one step. It is also the main place to assign **spare parts** (*Is Spare For*), which drive the spare-parts coverage shown across the app.
 
-![Systems Relations landing page with the Source Systems and Target Systems tables](./images/relations-page.png)
+![Systems Relations page with the Source Systems and Target Systems tables](./images/relations-page.png)
 
 ## Access & Responsibilities
 
 **Today's reality:**
-- `systems-view` — read-only access to the page; can browse both tables, filter, and inspect existing spares via the *Spare Parts* / *Spare Part for Systems* modals. The *Assign Relationship* button is inactive without edit permission.
-- `systems-edit` — full edit. Pick sources, pick targets, choose a relationship type, and create or delete relationships.
-- `admin` — same as Editor.
+- The page requires `systems-edit`. The sidebar entry **Systems → System Relations** is hidden without it, and opening the address directly is refused.
+- The `admin` role alone does not open the page.
 
 **Personas (today):**
 
 | Persona | Role(s) | Can do |
 |---|---|---|
-| 👁️ **Viewer** | `systems-view` | Open the page, filter and search both tables, view existing spare assignments via the *Spare Parts* / *Spare Part for Systems* modals |
-| ✏️ **Editor / Admin** | `systems-edit` or `admin` | Everything in Viewer + select sources, select targets, pick a relationship type, create or delete relationships in bulk |
-
-> 🔮 **Coming soon — Phase 1: split between Editor and Admin** — bulk assignment of relationships will be scoped by system level. Editors will be limited to systems at `KEY_SYSTEMS`, `SUBSYSTEMS_AND_PARTS`, `TRASH`; relationships involving `SYSTEM_DOMAIN` or `TECHNOLOGY_UNIT` will be admin-only.
-
-> 🔮 **Coming soon — Phase 2: team-based scoping** — bulk relationship assignment will require responsible-team membership on at least one side of the relationship.
+| 👁️ **Viewer** | `systems-view` | *No access.* View a system's relationships on its *Relationships* and *Graph* tabs in the [Systems Explorer](../systemHierarchy/README.md). |
+| ✏️ **Editor** | `systems-edit` | Filter both tables, select sources and targets, pick a relationship type, create the relationships |
 
 ## Key concepts
 
-- **Relationship** — a directed engineering link between two systems. The link has a *source*, a *target*, and a *type*. Each type has a forward label (source's view) and a reverse label (target's view).
-- **Relationship type** — one of the engineering connection kinds. 9 types exist in total; 8 are assignable in this module (the structural *Has Subsystem* link is implicit from the hierarchy and is not assigned here).
-- **Source system** — the *from* side of the relationship. For `IS_SPARE_FOR` this is the spare unit; for `IS_POWERED_FROM` this is the system *being* powered.
-- **Target system** — the *to* side. For `IS_SPARE_FOR` this is the primary system being covered; for `IS_POWERED_FROM` this is the upstream power source.
-- **Coverage (SP Coverage)** — the spare-parts metric, displayed in the table for each system: a decimal from 0 upwards representing *available spares / required spares*. A value below 1 is shown in red — the system is under-covered.
-- **Spare Parts modal** — read-only popup launched from a row, listing every spare currently assigned to that system. The mirror popup, *Spare Part for Systems*, lists every system this row is a spare for.
+- **Relationship** — a directed engineering link between two systems, with a *source*, a *target* and a *type*. Each type reads one way from the source and the other way from the target.
+- **Source system** — the *from* side. For *Is Spare For* it is the spare; for *Is Powered From* it is the system that receives power.
+- **Target system** — the *to* side. For *Is Spare For* it is the system being covered; for *Is Powered From* it is the power supply.
+- **Spare Parts Coverage** — available spares divided by the required minimum. Rows below 1 are shown in red.
 
-### Relationship types (assignable)
+### Relationship types you can assign
 
-| Type | EN label | Source perspective | Target perspective |
-|---|---|---|---|
-| `IS_SPARE_FOR` | Is Spare For | *Spare for* | *Has spare* |
-| `IS_POWERED_FROM` | Is Powered From | *Powered from* | *Powers* |
-| `IS_COOLED_FROM` | Is Cooled From | *Cooled from* | *Cools* |
-| `IS_CONTROLLED_BY` | Is Controlled By | *Controlled by* | *Controls* |
-| `IS_INTERLOCKED_BY` | Is Interlocked By | *Interlocked by* | *Interlocks* |
-| `PROVIDES_DATA_TO` | Provides Data To | *Provides data to* | *Receives data from* |
-| `DIRECTS_BEAM_TO` | Directs Beam To | *Directs beam to* | *Receives beam from* |
-| `PROVIDES_VACUUM_FOR` | Provides Vacuum For | *Provides vacuum for* | *Receives vacuum from* |
+| Type (as in the dropdown) | Seen from the source | Seen from the target |
+|---|---|---|
+| **Is Spare For** | Spare for | Has spare |
+| **Is Cooled From** | Cooled from | Cools |
+| **Is Powered From** | Powered from | Powers |
+| **Is Controlled By** | Controlled by | Controls |
+| **Is Interlocked By** | Interlocked by | Interlocks |
+| **Provides Data To** | Provides data to | Receives data from |
+| **Directs Beam To** | Directs beam to | Receives beam from |
+| **Provides Vacuum For** | Provides vacuum for | Receives vacuum from |
 
-The ninth type — *Has Subsystem* — is the hierarchical parent-child link. It is not assigned in this module; it follows the tree structure managed in the [Systems Moving](../README.md) module.
+The parent–child link (*Has Subsystem*) is not assigned here; it comes from the hierarchy itself. Change it with [Systems Moving](../systemsMoving/README.md) or [Systems Multi-Move](../systemsMultiMove/README.md).
 
 ## Layout
 
-A two-pane workbench. Each pane is an independent systems table with its own filters, search, column visibility, and multi-select; the action between them is the *Assign Relationship* button.
+Two tables side by side, each with its own search, *Filters*, filter chips, column visibility and pagination. Rows with subsystems can be expanded.
 
-- **Left pane — Source Systems.** Top toolbar: search + filter + column visibility. Below: a multi-select systems table. Rows that are already selected in the right pane are disabled here (a system cannot be source and target at the same time).
-- **Right pane — Target Systems.** Same toolbar layout. Adds a *Relationship Type* dropdown at the right of the toolbar (default starts blank) and the *Assign Relationship* button. Disabled rows are those already selected in the left pane.
-- **Selection chips.** Each pane shows its own active-filter chips and a select-all checkbox in the header. The currently chosen relationship type and the source/target selection counts drive whether *Assign Relationship* is enabled.
+- **Left — *Source Systems*.** A checkbox per row and a select-all checkbox in the header.
+- **Right — *Target Systems*.** The same, plus the **Relationship Type** dropdown (starts on *Is Spare For*) and the **Assign Relationship** button in the toolbar.
+- A system ticked on one side cannot be ticked on the other; its checkbox is disabled there.
+- **Assign Relationship** is enabled once at least one row is ticked on each side.
 
-`[SCREENSHOT PLACEHOLDER: dual-pane layout — left pane Source Systems with three rows selected (checkbox marked), right pane Target Systems with two rows selected, Relationship Type dropdown showing "Is Spare For", Assign Relationship button highlighted]`
+![Source and target rows ticked, with the Relationship Type dropdown and Assign Relationship](./images/relations-selected.png)
 
 ## Common workflows
 
-- [Assigning relationships in bulk](./workflows/assigning-relationships-in-bulk.md) — the dual-table flow: pick sources, pick targets, pick a type, assign.
-- [Assigning spare parts](./workflows/assigning-spare-parts.md) — the `IS_SPARE_FOR` flow with part-number and system-type validation warnings; the data behind the SP Coverage indicator and the [Spare parts coverage report](#) inside individual systems.
-- [Inspecting and removing relationships](./workflows/inspecting-and-removing.md) — view existing spares on either side via the *Spare Parts* / *Spare Part for Systems* modals, and remove a relationship.
+- [Assigning relationships in bulk](./workflows/assigning-relationships-in-bulk.md) — pick sources, pick targets, pick a type, assign.
+- [Assigning spare parts](./workflows/assigning-spare-parts.md) — the *Is Spare For* case, with its part-number and system-type check.
+- [Inspecting and removing relationships](./workflows/inspecting-and-removing.md) — where to check what was created, and how to remove a link.
 
-For the read-only view of relationships on a single system (in either direction) and the graph view, see *Managing relationships* in the [System Hierarchy](../systemHierarchy/README.md) module.
+For one system's relationships in a list or a graph, see *Managing relationships* in the [Systems Explorer](../systemHierarchy/README.md).
 
 ## Coming soon
 
-- 🔮 **Validation rules per type** — type-specific constraints beyond the current part-number / system-type warning for spares (e.g. *Provides Data To* requires both sides to be control-system tagged).
-- 🔮 **Replace relationship in place** — atomic swap to retarget an existing relationship without delete-then-create.
-- 🔮 **Audit log view** — see the history of relationship changes for a system or pair.
-- 🔮 **Permission Phase 1 / Phase 2** — see [Access & Responsibilities](#access--responsibilities) above and [System Hierarchy](../systemHierarchy/README.md#access--responsibilities).
+Nothing announced for this module.
 
-`[VIDEO PLACEHOLDER: 60s end-to-end — open Systems Relations → filter source table to spares of a given catalogue item → filter target table to primary systems in zone A → select sources and targets → pick Is Spare For → click Assign Relationship → see toast confirm three created, one skipped → open a target row's Spare Parts modal to verify]`
+`[VIDEO PLACEHOLDER: 60s end-to-end — open System Relations → filter the source table to spare units of one part number → filter the target table to the systems they cover → tick sources and targets → keep Is Spare For → Assign Relationship → confirm the part-number warning if it appears → read the "Relationships created" toast]`
 
 ## Data model reference
 
 > 🔧 *This section is for engineers reading the docs in the repo. The wiki generator strips it.*
 >
-> Bulk-create is served by `POST /system/relationships/batch` (`systemRelationshipsBatch`). It accepts `sourceUids[]`, `targetUids[]`, and `relationshipType`, and returns `{ created, skipped, skippedDetails[] }`. Per-pair deletion uses the GraphQL `DeleteSystemRelationship` mutation with `SystemDisconnectInput`. Relationship definitions live in `src/modules/systemHierarchy/types/graph.ts` (`RELATIONSHIP_DEFINITIONS`). Spare-parts modals query `SystemsSpareParts` / `SystemSparePartsFor`.
+> Bulk create is `POST /system/relationships/batch` (`systemRelationshipsBatch`) with `sourceUids[]`, `targetUids[]` and `relationshipType`; it returns `{ created, skipped, skippedDetails[] }` (the UI shows only the counts). Relationship definitions live in `src/modules/systemHierarchy/types/graph.ts` (`RELATIONSHIP_DEFINITIONS`).
 
 ## Language
 

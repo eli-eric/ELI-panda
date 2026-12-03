@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { type FC, useState } from 'react'
 import { useIntl } from 'react-intl'
 
+import { HelpLink } from '@/components/help/HelpLink.comp'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -13,6 +14,7 @@ import { AddGroupButton } from './components/AddGroupButton'
 import { AddSystemTypeButton } from './components/AddSystemTypeButton'
 import { SystemTypeGroup } from './components/SystemTypeGroup'
 import { SystemTypeItem } from './components/SystemTypeItem'
+import { SYSTEM_TYPE_GROUPS_QUERY_KEY } from './constants'
 import type { SystemTypesResponse } from './types'
 
 export const SystemTypeEditContainer: FC = () => {
@@ -24,7 +26,7 @@ export const SystemTypeEditContainer: FC = () => {
         refetch: refetchGroups,
         isLoading: isLoadingGroups,
     } = useQuery({
-        queryKey: ['system-type-groups'],
+        queryKey: [SYSTEM_TYPE_GROUPS_QUERY_KEY],
         queryFn: queryFetcher<CodebookType[]>(`systemTypeGroups`),
     })
     const {
@@ -52,7 +54,10 @@ export const SystemTypeEditContainer: FC = () => {
                                     {fm({ id: message.common.systemTypeEdit.manageGroups })}
                                 </CardDescription>
                             </div>
-                            <AddGroupButton refetch={refetchGroups} />
+                            <div className="flex items-center gap-1">
+                                <HelpLink topic="systemTypeEdit" />
+                                <AddGroupButton refetch={refetchGroups} />
+                            </div>
                         </div>
                     </CardHeader>
                     <CardContent className="pt-0 flex-1 min-h-0">
