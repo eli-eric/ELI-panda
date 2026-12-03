@@ -53,6 +53,8 @@ const messages: Record<string, string> = {
     'systemHierarchy.create.validation.nameRequired': 'Name is required',
     'systemHierarchy.create.noAllowedLevels': 'No system levels can be created under this parent.',
     'systemHierarchy.create.close': 'Close',
+    'systemHierarchy.create.isTreeNode': 'Folder (show in tree)',
+    'systemHierarchy.create.isTreeNodeHelp': 'Help',
     'systemHierarchy.systemLevels.SYSTEM_DOMAIN': 'System domain',
     'systemHierarchy.systemLevels.TECHNOLOGY_UNIT': 'Technology unit',
     'systemHierarchy.systemLevels.KEY_SYSTEMS': 'Key systems',
@@ -225,6 +227,7 @@ describe('CreateSystemDialog', () => {
                 parentUid: 'parent-1',
                 name: 'Child',
                 systemLevel: SystemLevel.KeySystems,
+                isTreeNode: false,
             })
         })
         await waitFor(() => {
@@ -279,10 +282,35 @@ describe('CreateSystemDialog', () => {
             expect(createSystem).toHaveBeenCalledWith({
                 name: 'Root',
                 systemLevel: SystemLevel.SystemDomain,
+                isTreeNode: false,
             })
         })
         await waitFor(() => {
             expect(onCreated).toHaveBeenCalledWith(expect.objectContaining({ uid: 'root-uid' }))
+        })
+    })
+
+    it('renders the folder checkbox unchecked by default', () => {
+        renderDialog()
+
+        const checkbox = screen.getByRole('checkbox', { name: 'Folder (show in tree)' })
+        expect(checkbox).not.toBeChecked()
+    })
+
+    it('sends isTreeNode: true when the folder checkbox is checked', async () => {
+        createSystem.mockResolvedValue({ uid: 'folder-uid', name: 'Folder', isTreeNode: true })
+        renderDialog({ onCreated })
+
+        fireEvent.change(screen.getByTestId('create-system-name'), {
+            target: { value: 'Folder' },
+        })
+        fireEvent.click(screen.getByRole('checkbox', { name: 'Folder (show in tree)' }))
+        fireEvent.click(screen.getByTestId('create-system-submit'))
+
+        await waitFor(() => {
+            expect(createSystem).toHaveBeenCalledWith(
+                expect.objectContaining({ name: 'Folder', isTreeNode: true }),
+            )
         })
     })
 })

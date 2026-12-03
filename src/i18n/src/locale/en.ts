@@ -1664,6 +1664,9 @@ export const messages = {
             created: 'System created successfully',
             saveFailed: 'Failed to create system',
             noAllowedLevels: 'No system levels can be created under this parent.',
+            isTreeNode: 'Folder (show in tree)',
+            isTreeNodeHelp:
+                'A folder appears in the system tree even before it has subsystems. Leave unchecked for an end system.',
             validation: {
                 nameRequired: 'Name is required',
             },
