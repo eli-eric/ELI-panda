@@ -16,6 +16,7 @@ import type { SystemDetail } from '@/modules/shared/system/system-detail'
 import {
     CataloguePropertiesSection,
     PhysicalItemFields,
+    PhysicalItemFilesSection,
     PhysicalItemOrdersSection,
     SpareRelationsSection,
     SubsystemsSection,
@@ -182,6 +183,14 @@ export const SystemEditSheet: FC<SystemEditSheetProps> = ({ system, onSelectSyst
                         defaultOpen={false}
                     >
                         <PhysicalItemOrdersSection physicalItemUid={physicalItem.uid} />
+                    </SheetSection>
+                    <SheetSection
+                        id="physicalItemFiles"
+                        title={fm({ id: sheetMessages.files })}
+                        defaultOpen={false}
+                        testId="system-edit-physical-item-files"
+                    >
+                        <PhysicalItemFilesSection physicalItemUid={physicalItem.uid} />
                     </SheetSection>
                 </>
             )}
