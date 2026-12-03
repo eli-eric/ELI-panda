@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 
 import { renderWithProviders } from '@/testutils/wrappers/renderWithProviders'
 
-import { Button, DeleteButton, EditButton } from '../Buttons'
+import { Button, DeleteButton, EditButton, RefreshButton } from '../Buttons'
 
 describe('Button', () => {
     it('renders default button with children', () => {
@@ -64,5 +64,20 @@ describe('DeleteButton / EditButton', () => {
     it('EditButton renders an icon-only button', () => {
         const { container } = render(<EditButton />)
         expect(container.querySelector('svg')).toBeInTheDocument()
+    })
+})
+
+describe('RefreshButton', () => {
+    it('loading: disabled + spinning icon, no extra loader', () => {
+        const { container } = render(<RefreshButton loading />)
+        expect(screen.getByRole('button')).toBeDisabled()
+        expect(container.querySelectorAll('svg')).toHaveLength(1)
+        expect(container.querySelector('svg')).toHaveClass('animate-spin')
+    })
+
+    it('idle: enabled, icon not spinning', () => {
+        const { container } = render(<RefreshButton />)
+        expect(screen.getByRole('button')).toBeEnabled()
+        expect(container.querySelector('svg')).not.toHaveClass('animate-spin')
     })
 })

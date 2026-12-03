@@ -17,5 +17,6 @@ export interface NavigationItem {
 export interface NavigationSubItem {
     title: string
     url: string
-    role: ROLE
+    /** shown when the user has this role, or any of these roles */
+    role: ROLE | ROLE[]
 }

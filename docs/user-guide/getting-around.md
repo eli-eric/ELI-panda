@@ -37,7 +37,7 @@ The sidebar is the main navigation surface. Top to bottom:
 - **Logo** — the PANDA mark and the word *Panda*. Click to return to the dashboard.
 - **Search bar** — opens the global search. Equivalent to pressing *Cmd / Ctrl + K* anywhere in the app.
 - **Modules** — the feature modules visible to you (filtered by your roles): for example *Systems*, *Catalogue*, *Orders*, etc.
-- **Administration** — the *Codebooks* and *Administration* entries.
+- **Administration** — the *Codebooks* and *Administration* entries, plus **Help**, which opens this user manual inside the app.
 - **User profile** — your avatar, name, and email at the bottom; click for the user dropdown.
 
 The sidebar can be collapsed to icon-only mode to free up screen space (see *Keyboard shortcuts* below). On mobile it becomes a sheet drawer hidden behind a menu button.
@@ -112,6 +112,10 @@ The profile dropdown at the bottom of the sidebar contains, in this order:
 - **Profile** — opens your user profile settings page.
 - **Administration** — only for users with the `admin` role. Opens the [Administration](./administration/README.md) dashboard (users, teams, employees sync).
 - **Log out** — ends the session.
+
+## Help (user manual)
+
+This guide is available inside PANDA: click **Help** in the sidebar, or **User manual** at the bottom of the dashboard. Many module headers (Orders, Catalogue, Systems) also have a **?** icon that opens the matching manual page in a new tab.
 
 ## Sessions and timeouts
 

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import type { FC, ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 
+import { HelpLink } from '@/components/help/HelpLink.comp'
 import { Disclosure } from '@/components/ui'
 import { message } from '@/i18n/src/messages'
 import { cn } from '@/lib/utils'
@@ -116,6 +117,7 @@ export const SystemEditSheet: FC<SystemEditSheetProps> = ({ system, onSelectSyst
                         <ExternalLink className="size-3.5" />
                         {fm({ id: sheetMessages.openInExplorer })}
                     </Link>
+                    <HelpLink topic="editSystem" className="size-7" />
                 </div>
                 {system.lastUpdateTime && isValid(new Date(system.lastUpdateTime)) && (
                     <p className="text-xs text-muted-foreground" title={system.lastUpdateTime}>

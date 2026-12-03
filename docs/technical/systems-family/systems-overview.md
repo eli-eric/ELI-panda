@@ -87,7 +87,6 @@ There are no `__tests__` folders inside `src/modules/systems/`; coverage relies 
 ## Deprecated / legacy
 
 - `useSystems` is one of two list flavours; `useSubsystems` (`src/modules/systems/hooks/useSubsystems.ts`) does parent-scoped reads and overlaps with `systemHierarchy`'s `useSystemLeaves`. Consolidate.
-- `src/modules/systems/components/SearchBarButtons.tsx:16` — `// TODO: refetch()???` — the toolbar action handler does not invalidate after a CSV export. Either commit to invalidating or document why not.
 - `src/modules/systems/components/filters/SystemsFilterButton.cont.tsx:37` — supports both the new `side` prop and the legacy `panelSlide` prop. Plan removal.
 
 ## Maintenance recommendations

@@ -145,7 +145,11 @@ export const messages = {
                 codebooks: 'Codebooks',
                 administration: 'Administration',
                 layout: 'Layout',
+                help: 'Help',
             },
+        },
+        helpLink: {
+            openUserManual: 'Open user manual',
         },
         imageGallery: {
             upload: 'Upload',
@@ -353,6 +357,13 @@ export const messages = {
             addType: 'Add Type',
             editGroup: 'Edit Group',
             deleteGroup: 'Delete Group',
+            deleteGroupConfirm: 'Are you sure you want to delete {name}?',
+            deletingGroup: 'Deleting group...',
+            groupDeleted: 'Group {name} was deleted.',
+            deleteGroupFailed: 'Failed to delete group {name}.',
+            deleteGroupConflict: 'Cannot delete group {name}: it still contains {items}.',
+            groupNotEmpty:
+                'Group {name} contains {count, plural, one {# system type} other {# system types}} — move or delete them first.',
             editType: 'Edit Type',
             deleteType: 'Delete Type',
         },
@@ -377,6 +388,13 @@ export const messages = {
             dialog: {
                 title: 'Move System',
                 description: 'Configure the system settings before moving it',
+            },
+            toast: {
+                moving: 'Moving {name}...',
+                moved: 'System {name} was moved under {target}.',
+                moveFailed: 'System {name} was not moved and no changes were saved: {error}',
+                movedButFieldsFailed:
+                    'System {name} was moved under {target}, but its field changes were not saved: {error}',
             },
         },
         systemsRelations: {
@@ -464,6 +482,16 @@ export const messages = {
         quickNavigation: 'Quick navigation',
         generalFiles: 'GENERAL FILES',
         supportFeedback: 'Support / Feedback',
+        userManual: 'User manual',
+    },
+    helpPage: {
+        head: 'ELI Panda - User manual',
+        title: 'User manual',
+        contents: 'Contents',
+        general: 'General',
+        modules: 'Modules',
+        navLabel: 'User manual',
+        unavailableLink: 'This page is not part of the in-app user manual',
     },
     cataloguePage: {
         head: 'ELI Panda - Catalogue',

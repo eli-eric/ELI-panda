@@ -228,7 +228,6 @@ Two `persist`ed stores mean expansion state and graph layout survive navigation 
 
 - `src/modules/systemItem/components/form/SystemForm.cont.tsx:49` — `// TODO: split to update and create form`. The same RHF surface handles both create and edit; mode is inferred from `uid` presence. Splitting would clarify validation and reduce the "if `uid`" branches.
 - `src/modules/systemItem/components/form/SystemForm.fields.ts:98` — `// TODO: add itemConditionStatus`. The physical-item edit on the system form omits `conditionStatus`; the Catalogue Item flow has it. Decide whether systems can edit this field too.
-- `src/modules/systems/components/SearchBarButtons.tsx:16` — `// TODO: refetch()???`. Action follow-through (refetch after CSV export?) is undecided.
 - `src/modules/systems/components/filters/SystemsFilterButton.cont.tsx:37` — `// Support both new 'side' prop and legacy 'panelSlide' prop`. Carry a deprecation warning, plan removal of `panelSlide`.
 - **Direct `graphql-request` calls** in `systemHierarchy/hooks/queries/useSystemDetail.ts` and `systemItem` — bypass `queryFetcher` and the abort-signal plumbing. Either standardise on the `useGraphQL` wrapper (already imported elsewhere) or codify the case for direct calls.
 - Duplicate utility: `useSubsystems` exists in both `src/modules/systems/hooks/` and `src/modules/systemItem/hooks/`. They differ slightly — one fetches via REST endpoint, one via GraphQL. Reconcile.
