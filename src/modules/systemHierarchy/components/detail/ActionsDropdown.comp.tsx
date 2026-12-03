@@ -1,4 +1,4 @@
-import { MoreVertical, Move, Package, SlidersHorizontal, Wrench } from 'lucide-react'
+import { MoreVertical, Move, Package, Plus, SlidersHorizontal, Wrench } from 'lucide-react'
 import type { FC } from 'react'
 import { useIntl } from 'react-intl'
 
@@ -17,6 +17,8 @@ import { useAssignSparesNavigation } from '@/modules/shared/hooks/useAssignSpare
 import type { SystemDetail } from '@/modules/shared/system/system-detail'
 import { ROLE } from '@/types/constants/roles'
 
+import { useCreateSubsystemAction } from '../../hooks/useCreateSubsystemAction'
+import { canCreateUnderLeaf } from '../../utils/predicates'
 import { openSetMinimalSparesModal } from './set-minimal-spares.modal'
 
 interface ActionsDropdownProps {
@@ -28,6 +30,11 @@ export const ActionsDropdown: FC<ActionsDropdownProps> = ({ system }) => {
     // role gate only — responsibility is a soft lock confirmed inside each write
     const canEdit = usePermission([ROLE.SYSTEM_EDIT])
     const hasPhysicalItem = !!system.physicalItem
+    const canCreateSubsystem = canCreateUnderLeaf(system)
+    const { handleCreateSubsystem } = useCreateSubsystemAction()
+    const handleCreateClick = () => {
+        if (system.systemLevel) handleCreateSubsystem(system.uid, system.name, system.systemLevel)
+    }
 
     const handleAssignSpares = useAssignSparesNavigation({
         uid: system.uid,
@@ -43,6 +50,16 @@ export const ActionsDropdown: FC<ActionsDropdownProps> = ({ system }) => {
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" data-testid={`actions-${system.uid}`}>
+                {canCreateSubsystem && (
+                    <DropdownMenuItem
+                        className="cursor-pointer"
+                        disabled={!canEdit}
+                        onClick={handleCreateClick}
+                    >
+                        <Plus className="h-4 w-4 mr-2" />
+                        {fm({ id: message.systemHierarchy.detail.createSubsystem })}
+                    </DropdownMenuItem>
+                )}
                 {hasPhysicalItem && (
                     <DropdownMenuItem
                         className="cursor-pointer"
