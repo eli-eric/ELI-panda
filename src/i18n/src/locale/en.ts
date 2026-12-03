@@ -140,6 +140,18 @@ export const messages = {
         navigation: {
             modules: 'Modules',
             administration: 'Administration',
+            items: {
+                dashboard: 'Dashboard',
+                systems: 'Systems',
+                controlSystems: 'Control Systems',
+                catalogue: 'Catalogue',
+                orders: 'Orders',
+                roomCards: 'Room Cards',
+                publications: 'Publications',
+                services: 'Services',
+                codebooks: 'Codebooks',
+                administration: 'Administration',
+            },
         },
         imageGallery: {
             upload: 'Upload',
@@ -444,7 +456,23 @@ export const messages = {
         },
         alert: { title: 'Wrong username or password.' },
     },
-    dashboardPage: { head: 'ELI Panda - Dashboard' },
+    dashboardPage: {
+        head: 'ELI Panda - Dashboard',
+        recentlyVisited: {
+            title: 'Recently visited',
+            clear: 'Clear',
+            systems: 'Systems',
+            orders: 'Orders',
+            catalogue: 'Catalogue',
+            emptySystems: 'No systems opened yet',
+            emptyOrders: 'No orders opened yet',
+            emptyCatalogue: 'No catalogue items opened yet',
+        },
+        quickNavigation: 'Quick navigation',
+        generalFiles: 'GENERAL FILES',
+        catalogueStatistics: 'Catalogue statistics',
+        supportFeedback: 'Support / Feedback',
+    },
     cataloguePage: {
         head: 'ELI Panda - Catalogue',
         help: 'Select category or use Search bar',
