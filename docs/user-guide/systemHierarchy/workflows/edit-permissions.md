@@ -27,7 +27,9 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 1. **Open a system's detail.** Select a system in the Systems Explorer, or open the *Edit System* sheet from the systems overview.
 
-2. **Check the notice at the top.** If you are not responsible, a banner reads *You're not responsible for this system.* with the line *You can still edit it — you will be asked to confirm once, and your changes are marked in history.* Hover the info icon next to the title to see who is responsible.
+2. **Check the notice at the top.** If you are not responsible, an amber banner reads *You're not responsible for this system.* with the line *You can still edit it — you will be asked to confirm once, and your changes are marked in history.* Hover the info icon next to the title to see who is responsible.
+
+   > ⚠️ *Currently in production the confirmation step is switched off:* the banner says your changes are marked in history, and you can edit without being asked.
 
    `[SCREENSHOT PLACEHOLDER: system detail with the "You're not responsible for this system." banner under the header, the info-icon tooltip open listing a responsible person's name and email, fields below fully editable]`
 

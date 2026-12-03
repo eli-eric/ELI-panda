@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useIntl } from 'react-intl'
 
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { isFeatureEnabled } from '@/config/featureFlags'
 import { message } from '@/i18n/src/messages'
 import { PATH } from '@/types/constants/paths'
 
@@ -19,7 +20,9 @@ interface AdminLink {
 
 const ADMIN_LINKS: AdminLink[] = [
     { key: 'users', href: PATH.ADMIN_USERS, icon: UserCog, ...labels.users },
-    { key: 'teams', href: PATH.ADMIN_TEAMS, icon: Users, ...labels.teams },
+    ...(isFeatureEnabled('enableTeamResponsibility')
+        ? [{ key: 'teams', href: PATH.ADMIN_TEAMS, icon: Users, ...labels.teams }]
+        : []),
 ]
 
 export const AdminLinks = () => {

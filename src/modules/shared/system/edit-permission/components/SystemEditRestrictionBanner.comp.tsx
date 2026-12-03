@@ -7,6 +7,7 @@ import { useIntl } from 'react-intl'
 import { Tooltip } from '@/components/Tooltip'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { isFeatureEnabled } from '@/config/featureFlags'
 import { message } from '@/i18n/src/messages'
 
 import type { SystemEditPermission } from '../hooks/useSystemEditPermission'
@@ -60,7 +61,7 @@ export const SystemEditRestrictionBanner: FC<Props> = ({ status, responsibles, r
     const hasResponsibles = responsibles.length > 0
     return (
         <div className="px-4 pt-2">
-            <Alert data-testid="system-edit-denied">
+            <Alert variant="warning" data-testid="system-edit-denied">
                 <UserX />
                 <AlertTitle className="flex items-center gap-1.5">
                     {fm({ id: message.systemPermission.deniedTitle })}
@@ -71,7 +72,7 @@ export const SystemEditRestrictionBanner: FC<Props> = ({ status, responsibles, r
                                 aria-label={fm({
                                     id: message.systemPermission.deniedResponsiblesTooltip,
                                 })}
-                                className="inline-flex shrink-0 cursor-help text-muted-foreground"
+                                className="inline-flex shrink-0 cursor-help opacity-80 hover:opacity-100"
                             >
                                 <Info className="size-4" />
                             </button>
@@ -79,7 +80,13 @@ export const SystemEditRestrictionBanner: FC<Props> = ({ status, responsibles, r
                     )}
                 </AlertTitle>
                 <AlertDescription>
-                    <p>{fm({ id: message.systemPermission.deniedDescription })}</p>
+                    <p>
+                        {fm({
+                            id: isFeatureEnabled('enableTeamResponsibility')
+                                ? message.systemPermission.deniedDescription
+                                : message.systemPermission.deniedDescriptionNoConfirm,
+                        })}
+                    </p>
                     {!hasResponsibles && (
                         <p>{fm({ id: message.systemPermission.deniedNoResponsibles })}</p>
                     )}

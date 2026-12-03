@@ -11,6 +11,7 @@ import {
     Users,
 } from 'lucide-react'
 
+import { isFeatureEnabled } from '@/config/featureFlags'
 import { PATH } from '@/types/constants/paths'
 import { ROLE } from '@/types/constants/roles'
 
@@ -131,7 +132,9 @@ export const OTHERS_NAV_ITEMS: NavigationItem[] = [
         icon: Users,
         items: [
             { title: 'Users', url: PATH.ADMIN_USERS, role: ROLE.ADMIN },
-            { title: 'Teams', url: PATH.ADMIN_TEAMS, role: ROLE.ADMIN },
+            ...(isFeatureEnabled('enableTeamResponsibility')
+                ? [{ title: 'Teams', url: PATH.ADMIN_TEAMS, role: ROLE.ADMIN }]
+                : []),
         ],
     },
 ]
