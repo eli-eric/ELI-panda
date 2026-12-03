@@ -56,7 +56,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
    `[SCREENSHOT PLACEHOLDER: Subsystems panel with the view switcher (Tree View / Graph View buttons) at the top right of the header, currently in Tree View showing a table of subsystems]`
 
-11. **Click any subsystem row** in the table to open its detail view (or click any node in the graph). The breadcrumb updates and the right sidebar populates with that system's *Quick Info*.
+11. **Click any subsystem row** in the table to open its detail view (in the graph, right-click a node and choose *View Detail*). The breadcrumb updates and the right sidebar populates with that system's *Quick Info*.
 
 12. **Use *View Detail*** in the leaves panel header to open the full detail of the *currently-selected parent itself* (rather than one of its children).
 

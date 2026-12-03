@@ -55,6 +55,12 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 `[VIDEO PLACEHOLDER: 40s — create a folder from the tree, see it selected and empty, click Create subsystem in the empty panel, then right-click a row in the table and Convert to folder]`
 
+### From the relationship graph
+
+8. **Right-click a node in a graph view** (the middle panel's *Graph View* or the *Graph* tab). The menu offers **Create subsystem**, **Convert to folder** and **Convert to leaf**, with the same rules as above. The graph refreshes after each change, and the new subsystem appears under its parent when parent-child edges are shown. While the system tree is still loading, the two convert actions are disabled.
+
+   `[SCREENSHOT PLACEHOLDER: graph node right-clicked, context menu showing View Detail, Edit System, Create subsystem, Convert to folder, Convert to leaf (disabled), Copy / Paste and Delete System]`
+
 ## Limitations
 
 - **Top-level systems always stay in the tree.** Their folder setting can't be changed.

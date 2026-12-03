@@ -190,7 +190,7 @@ Right-click **Delete System** is available on all three system surfaces — tree
 - **Feedback** — `toast.promise` (loading / success / error). On HTTP **409** the backend returns the blocking physical items as a bare `SystemPhysicalItemInfo[]` (read from `err.response.data`); the toast lists up to `MAX_LISTED_ITEMS = 3` item names with a locale-neutral `(+N)` overflow, and falls back to a generic message when the body is empty/unparseable.
 - **Selection reset** — on success, `isOpenOrAncestor(uid)` decides whether to call `clearSelection()` (new `useHierarchyNavigation` action that drops `parent`/`leaf`/`tab` from the URL). It returns true when the deleted uid is the open leaf or selected parent, an **ancestor of the open leaf** (via `useSystemDetail(selectedLeafUid).parentPath` — the leaf can be opened with a stale `parent`), or an **ancestor of the selected parent** (via `findHierarchyPath(nodes, selectedParentUid)`). This stops the detail panel pointing at a node the recursive delete just removed.
 
-Gating convention matches Copy/Paste/Create: tree + table **render the item `disabled`** when `!canEdit`; the graph **omits** it (`useRelationshipGraphContainerState` passes `onDeleteSystem` only when `canEdit`). The graph callback is threaded node-ward through `useRelationshipGraphFlow` → `utils/graphTransformers`, the same path as `onCopySystem`.
+Gating convention matches Copy/Paste/Create: tree + table **render the item `disabled`** when `!canEdit`; the graph **omits** Delete / Copy / Paste (its hierarchy actions render disabled, like the tree) (`useRelationshipGraphContainerState` passes `onDeleteSystem` only when `canEdit`). The graph callback is threaded node-ward through `useRelationshipGraphFlow` → `utils/graphTransformers`, the same path as `onCopySystem`.
 
 `LeavesTable` wraps its content in a Radix `ContextMenu` **only when `onDeleteSystem` is provided** (otherwise the trigger would suppress the native right-click menu with nothing to show). The right-clicked row is captured by a capture-phase reset on the wrapper (clears the target) plus a bubble-phase `onContextMenu` per row (re-sets it) — so right-clicking empty table area leaves the item disabled.
 
@@ -322,6 +322,43 @@ Two surfaces use React Flow:
 Both share node/edge types from `types/graph.ts` and colour helpers from `utils/graphColors.ts`. Layout helpers in `utils/graphLayout.ts` compute force-directed and orthogonal positions.
 
 `useRelationshipGraphApiQuery` is the gate between React Flow node selection and TanStack Query — expanding a node fires a `useRelationshipGraph` query for that uid and merges the result into the persisted store via `addExpanded`.
+
+### Node interactions and hierarchy actions
+
+User-facing companion: [Managing relationships](../../user-guide/systemHierarchy/workflows/managing-relationships.md) and [Folders](../../user-guide/systemHierarchy/workflows/folders.md).
+
+A **plain node click does nothing**. It used to open the Edit System sheet, which users found disruptive; `onNodeClick` was removed from `RelationshipGraphCanvas`, together with the click-suppression `onContextMenuChange` timestamp. Edge click (`EdgeDetailSheet`) is unchanged. Everything else is in the node context menu (`SystemNode`):
+
+| Item | Wiring | Gate |
+|---|---|---|
+| Expand / Load more / View Detail | unchanged | — |
+| **Edit System** | `useRelationshipGraphInteractions.handleEdit` → `useSystemEditSheet` | — (the sheet gates fields) |
+| **Create subsystem** | `GraphNodeHierarchyMenu.onCreateSubsystem` → `useCreateSubsystemAction({ onCreated })` | `canEdit` + `canCreateUnderLeaf(node)` |
+| **Convert to folder / leaf** | `onConvertToFolder` / `onConvertToLeaf` → `useTreeNodeFlagAction` (scoped write, soft lock) | `canEdit` + `getGraphNodeFlagState` |
+| Copy / Paste / Delete | unchanged; delete now passes `onDeleted` | `canEdit` (omitted when false) |
+
+`useGraphHierarchyActions` builds one `GraphNodeHierarchyMenu` per node (`toReactFlowNodes` option `getHierarchyMenu` → `data.hierarchyMenu`), reusing the tree and leaves hooks and predicates.
+
+**What the graph payload lacks.** Graph nodes (`relationshipGraphNodeSchema`) carry only `uid`, `name`, `systemCode`, `systemLevel`, `systemType` and `itemUsageUid`. They have no `isTreeNode`, no parent and no child count. The folder state is therefore derived from the **hierarchy tree query** (`getGraphNodeFlagState` in `utils/predicates.ts`):
+
+| Node | Convert to folder | Convert to leaf |
+|---|---|---|
+| not in the tree (end system) | ✅ | ❌ |
+| in the tree, in `collectConvertibleToLeafUids` (non-root, no children, no direct leaves) | ❌ | ✅ |
+| in the tree otherwise (root, or has subsystems) | ❌ | ❌ |
+| tree still loading / failed | ❌ (title: `graph.actions.hierarchyUnknown`) | ❌ |
+
+The server still validates the flag (400 → toast).
+
+**Refresh.**
+- All three mutations already invalidate `RELATIONSHIP_GRAPH_QUERY_KEY`, which refetches the root graph.
+- `useGraphMutationRefresh` keeps the local expansion state in step:
+  - **create** → `handleExpand(parentUid, true)`. The parent's neighbourhood is re-fetched, as after paste. A new root triggers `refreshGraph` instead.
+  - **delete** → `unregisterExpandedScopeUid(uid)`, so the expanded-scope reload doesn't 404 on it, then `withoutGraphNode` prunes the node and its edges.
+- `useRelationshipGraphExpansionActions.refreshGraph` invalidates the graph queries and re-fetches every expanded scope (`reloadExpandedScopes`, shared with the mount effect).
+- The toolbar button **Refresh graph** calls `refreshGraph`.
+
+A new child shows only when the active relationship-type filter includes `HAS_SUBSYSTEM` (hidden by default in the Detail graph).
 
 ## Cache invalidation for spare flows
 
