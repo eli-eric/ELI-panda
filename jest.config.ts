@@ -26,7 +26,9 @@ const customJestConfig = {
     transform: {
         '^.+\\.tsx?$': 'ts-jest',
     },
-    testPathIgnorePatterns: ['<rootDir>/node_modules/', '<rootDir>/e2e/'],
+    // .claude/worktrees holds agent git worktrees (other branches) — not part of this checkout
+    testPathIgnorePatterns: ['<rootDir>/node_modules/', '<rootDir>/e2e/', '<rootDir>/.claude/'],
+    modulePathIgnorePatterns: ['<rootDir>/.claude/'],
 }
 
 // next/jest appends its default transformIgnorePatterns alongside ours and Jest
