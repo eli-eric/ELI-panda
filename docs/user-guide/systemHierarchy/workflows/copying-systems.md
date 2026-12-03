@@ -8,40 +8,38 @@ The copy is a **structural skeleton only.** New system entities are created with
 
 ## Who can do this
 
-✏️ **Editor / Admin** — requires the `systems-edit` role.
-
-> 🔮 *Coming soon — Phase 1:* the copy action will be scoped by system level. Editors will be able to copy systems at `KEY_SYSTEMS`, `SUBSYSTEMS_AND_PARTS`, and `TRASH` levels only; copying systems at `SYSTEM_DOMAIN` or `TECHNOLOGY_UNIT` will be admin-only.
+✏️ **Editor** — requires the `systems-edit` role. Without it the menu items are disabled in the tree and hidden in the graph.
 
 See [Access & Responsibilities](../README.md#access--responsibilities) for what these personas mean.
 
 ## Prerequisites
 
-- You are looking at the System Hierarchy module.
+- You are in the Systems Explorer.
 - You know which system you want to copy (the **source**) and which existing system will be the new parent (the **destination**).
 - See [Key concepts](../README.md#key-concepts) for terminology (system, subsystem, system level).
 
 ## Steps
 
-The action is available in two surfaces — the left **tree** and the **Leaves Panel Graph** (middle panel, when the leaves view is in graph mode). The interactions are identical in both.
+The action is in two places — the right-click menu of a **tree** node and of a node on a system's **Graph** tab. It works the same in both. The leaves table has no copy / paste.
 
 1. **Right-click the source system.**
-   A context menu opens with **Copy System** and **Paste System** entries.
+   The menu has **Copy System** and **Paste System**.
 
-   `[SCREENSHOT PLACEHOLDER: tree node right-clicked, context menu open with "Copy System" and "Paste System" entries visible]`
+   ![Tree node context menu with Copy System and Paste System](../images/tree-context-menu-copy.png)
 
 2. **Click *Copy System*.**
-   The source system is now held in the copy buffer. There is no on-screen indicator — the buffer is invisible until you paste. (Only one system can be in the buffer at a time; copying another system replaces it.)
+   Nothing visible happens — the system is remembered until you paste. Copying another system replaces it.
 
 3. **Right-click the destination system** — the system you want to be the new parent.
 
 4. **Click *Paste System*.**
-   The **Copy System** dialog opens.
+   The **Copy System** dialog opens (*Copy system structure to a new parent*). *Paste System* is disabled until something is copied, and on the copied system itself.
 
-   `[SCREENSHOT PLACEHOLDER: Copy System dialog showing Source block (system name + level badge + parent breadcrumb) above a Destination block, two checkboxes below, Cancel and Copy buttons at the bottom]`
+   ![Copy System dialog with Source, Destination and the two copy options](../images/copy-system-dialog.png)
 
 5. **Review the source and destination blocks** in the dialog. Each shows the system name, system-level badge, and the full parent path so you can confirm you've picked the right systems.
 
-6. **Choose the copy options.** Two checkboxes, both default to ON. Their interaction:
+6. **Choose the copy options.** Two checkboxes, both ticked by default: *Copy only children of source system* and *Copy recursively (include all nested subsystems)*:
 
    | *Copy only children…* | *Copy recursively…* | Result |
    |---|---|---|
@@ -51,7 +49,7 @@ The action is available in two surfaces — the left **tree** and the **Leaves P
    | ON  | ON  | **Default.** Each direct child of the source is copied **with its full subtree**. The source itself is skipped. Useful for grafting a parent's contents into a sibling. |
 
 7. **Click *Copy*.**
-   A toast appears with the progress: *Copying system…* → *System copied successfully* (or an error toast on failure).
+   A toast shows *Copying system...* → *System copied successfully* (or *Failed to copy system*).
 
    The destination subtree refreshes to show the newly created systems. If the destination was collapsed in the tree, it expands.
 
@@ -63,7 +61,7 @@ The copy is a **structural skeleton.** Only the bare minimum needed to recreate 
 
 **✅ What carries over to each new copy:**
 - **Name** of the source system (verbatim).
-- **System level** (e.g. `KEY_SYSTEMS`, `SUBSYSTEMS_AND_PARTS`).
+- **System level**.
 - **System type** — the new copy points at the same system-type record as the original (the type itself is not duplicated; it's just an assignment).
 - **Facility** — the copy is placed in the same facility as the source.
 - **Parent-child structure** — the internal hierarchy among copied nodes is preserved (only when *Copy recursively* is ON).
@@ -84,18 +82,18 @@ After the copy succeeds you typically need to revisit each new system and fill i
 ## Limitations
 
 - **Same facility only.** Source and destination must belong to the same facility. Copying across facilities is not supported.
-- **50-level recursion cap.** The recursive copy walks at most 50 levels of parent-child depth from the source. In practice this is well above any real hierarchy, but if you have a pathologically deep tree, anything below level 50 is silently skipped.
-- **Atomic operation.** The whole copy either succeeds or fails as one transaction — you will not end up with a half-built subtree.
+- **Up to 50 levels deep.** A recursive copy stops after 50 levels below the source — far deeper than any real branch.
+- **All or nothing.** A copy either succeeds completely or not at all.
 
 ## Tips & gotchas
 
-- **Pasting onto the source** is silently ignored. The dialog does not open if destination equals source.
-- **Pasting without copying first** is silently ignored. The *Paste System* item only triggers a dialog when the buffer holds a system.
+- **No level check.** Copying does not apply the [level rules](./creating-systems.md#allowed-parent--child-levels) used when creating; make sure the destination's level fits.
+- **Not marked as outside responsibility.** Copies are not checked against who is responsible for the destination.
 - **The copy is not a link.** After copying, edits to the source do not propagate to the copy and vice versa.
 - **Plan to fill in the gaps.** Because only structure + name + level + system-type carry over, expect to revisit each new copy and assign location, zone, responsible team, items, and any engineering relationships you need.
 - **Reuse names with care.** Names are copied verbatim. If you copy a subtree under a sibling and then look at the wider hierarchy, you will see duplicate names — rename copies that need disambiguation.
 - **Bulk copies can be slow.** Recursive copy of a deep subtree creates many new systems server-side; expect the *Copying system…* toast to sit for a few seconds on large branches.
-- **Use the Graph view** in the Leaves Panel for copy/paste when you want to see siblings while choosing the destination — the visual layout often surfaces a better target than a flat tree expansion.
+- **The copied system is kept until you reload the page** or copy another one.
 
 ## Related
 
