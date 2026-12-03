@@ -26,6 +26,7 @@ from a locally running app with real (dev) data.
    ```
 
    Options: `--base-url <url>` (default `http://localhost:5001`, or `DOCS_BASE_URL`),
+   `--api-url <url>` (default `http://localhost:50000/v1`, or `DOCS_API_URL`),
    `--scale <1|2>` (device scale factor, default 2), `--headed` (watch it run).
 
    When the session has expired the script exits with code 2 and prints the login command.
@@ -37,7 +38,9 @@ from a locally running app with real (dev) data.
 
 Shots live in `shots.mjs`. Each one has an `id`, an output `file` (relative to
 `docs/user-guide/`), a `url`, optional `steps(page, h)` (clicks, right-clicks, typing),
-and an optional `clip` selector (or list of selectors) to crop to.
+and an optional `clip` selector (or list of selectors) to crop to. `url` can be a function of
+the demo *targets*: `findTargets()` asks the API once per run for suitable systems (one with a
+physical item, one with spares, …), so shots don't hard-code data that changes.
 
 Every shot runs in a fresh tab at 1440×900. Before the screenshot the runner waits for network
 idle and for skeletons (`[data-slot="skeleton"]`, `.animate-pulse`, `[aria-busy]`) to disappear.

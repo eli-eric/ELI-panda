@@ -7,7 +7,8 @@
 //   node scripts/docs-screenshots/capture.mjs --only <id>     # one shot (repeatable / comma list)
 //   node scripts/docs-screenshots/capture.mjs --module <dir>  # shots writing into docs/user-guide/<dir>
 //   node scripts/docs-screenshots/capture.mjs --list          # print shot ids
-// Options: --base-url <url> (default http://localhost:5001), --scale <1|2> (default 2), --headed
+// Options: --base-url <url> (default http://localhost:5001), --api-url <url> (default
+// http://localhost:50000/v1, used to find demo systems), --scale <1|2> (default 2), --headed
 
 import { access, mkdir } from 'node:fs/promises'
 import path from 'node:path'
@@ -15,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 
 import { chromium } from '@playwright/test'
 
-import { SHOTS } from './shots.mjs'
+import { findTargets, SHOTS } from './shots.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '..', '..')
@@ -26,8 +27,9 @@ const SETTLE_TIMEOUT_MS = 30_000
 const EXIT_SESSION_EXPIRED = 2
 
 // Hides toasts, the Next.js dev indicator and animations so shots are stable.
+const HIDE_TOASTS_CSS = '[data-sonner-toaster] { display: none !important; }'
 const STABILIZE_CSS = `
-    [data-sonner-toaster], nextjs-portal { display: none !important; }
+    nextjs-portal { display: none !important; }
     *, *::before, *::after {
         animation-duration: 0s !important; animation-delay: 0s !important;
         transition-duration: 0s !important; transition-delay: 0s !important;
@@ -41,6 +43,7 @@ const argValues = name =>
 const argValue = name => argValues(name)[0]
 
 const BASE_URL = argValue('--base-url') ?? process.env.DOCS_BASE_URL ?? 'http://localhost:5001'
+const API_URL = argValue('--api-url') ?? process.env.DOCS_API_URL ?? 'http://localhost:50000/v1'
 const SCALE = Number(argValue('--scale') ?? 2)
 const ONLY = new Set(argValues('--only').filter(Boolean))
 const MODULES = new Set(argValues('--module').filter(Boolean))
@@ -82,7 +85,25 @@ async function assertLoggedIn(page) {
     if (new URL(page.url()).pathname === '/') throw new SessionExpiredError()
 }
 
-const helpers = page => ({
+// Calls the PANDA API directly with the session's token (used to find suitable demo data).
+async function apiGet(context, apiPath, query = {}) {
+    const session = await (await context.request.get(`${BASE_URL}/api/auth/session`)).json()
+    const url = new URL(`${API_URL}${apiPath}`)
+    Object.entries(query).forEach(([key, value]) =>
+        url.searchParams.set(key, typeof value === 'string' ? value : JSON.stringify(value)),
+    )
+    const response = await context.request.get(url.toString(), {
+        headers: { Authorization: `Bearer ${session?.user?.apiAccessToken}` },
+    })
+    if (!response.ok()) throw new Error(`GET ${apiPath} → ${response.status()}`)
+    return response.json()
+}
+
+let targetsPromise
+const helpers = (page, context, findTargets) => ({
+    api: (apiPath, query) => apiGet(context, apiPath, query),
+    // Demo data discovered once per run (see findTargets in shots.mjs).
+    targets: () => (targetsPromise ??= findTargets({ api: (p, q) => apiGet(context, p, q) })),
     settle: () => settle(page),
     // Visible element by data-testid (layouts render some test ids twice: desktop + mobile).
     byTestId: testId => page.getByTestId(testId).filter({ visible: true }).first(),
@@ -133,9 +154,10 @@ async function captureShot(context, shot) {
             }
             if (document.head) inject()
             else document.addEventListener('DOMContentLoaded', inject)
-        }, STABILIZE_CSS)
-        const h = helpers(page)
-        await h.goto(shot.url)
+        }, shot.showToasts ? STABILIZE_CSS : STABILIZE_CSS + HIDE_TOASTS_CSS)
+        const h = helpers(page, context, findTargets)
+        const url = typeof shot.url === 'function' ? shot.url(await h.targets()) : shot.url
+        await h.goto(url)
         if (shot.steps) await shot.steps(page, h)
         await settle(page)
         if (!shot.keepPointer) await page.mouse.move(0, 0).catch(() => {})
