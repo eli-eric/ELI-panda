@@ -80,7 +80,7 @@ export const useDeleteSystemAction = () => {
     )
 
     const handleDeleteSystem = useCallback(
-        async (uid: string, name: string) => {
+        async (uid: string, name: string, parentUid?: string | null) => {
             if (!canEdit || isPending) return
             // Soft lock: not being responsible doesn't block — the note is merged
             // into the delete confirm, and confirming it counts for this system.
@@ -88,7 +88,9 @@ export const useDeleteSystemAction = () => {
 
             const runDelete = () => {
                 if (outsideNote) markSystemEditConfirmed(uid)
-                toast.promise(mutateAsync({ uid }), {
+                // the selected tree node is the best guess when the row carries no parent
+                const parent = parentUid ?? selectedParentUid ?? undefined
+                toast.promise(mutateAsync({ uid, parentUid: parent }), {
                     loading: fm({ id: messages.deleting }),
                     success: () => {
                         if (isOpenOrAncestor(uid)) clearSelection()
@@ -110,6 +112,7 @@ export const useDeleteSystemAction = () => {
             canEdit,
             queryClient,
             isPending,
+            selectedParentUid,
             withWarningModal,
             fm,
             mutateAsync,

@@ -56,9 +56,7 @@ describe('useDeleteSystem', () => {
         )
         expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['systems'] })
         expect(
-            invalidateSpy.mock.calls.filter(
-                ([arg]) => arg?.queryKey?.[0] === 'systemsHierarchy',
-            ),
+            invalidateSpy.mock.calls.filter(([arg]) => arg?.queryKey?.[0] === 'systemsHierarchy'),
         ).toHaveLength(2)
     })
 
@@ -73,10 +71,18 @@ describe('useDeleteSystem', () => {
         })
         // Only the immediate round; the failed recalc must not trigger a second one.
         expect(
-            invalidateSpy.mock.calls.filter(
-                ([arg]) => arg?.queryKey?.[0] === 'systemsHierarchy',
-            ),
+            invalidateSpy.mock.calls.filter(([arg]) => arg?.queryKey?.[0] === 'systemsHierarchy'),
         ).toHaveLength(1)
         expect(invalidateSpy).not.toHaveBeenCalledWith({ queryKey: ['systemDetail'] })
+    })
+
+    it('refreshes the given parent detail when the deleted system was never loaded', async () => {
+        const { result } = renderHook(() => useDeleteSystem(), { wrapper: createWrapper() })
+
+        await result.current.mutateAsync({ uid: 'leaf-1', parentUid: 'parent-1' })
+
+        expect(invalidateSpy).toHaveBeenCalledWith({
+            queryKey: ['systemDetail', { uid: 'parent-1' }],
+        })
     })
 })

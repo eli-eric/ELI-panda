@@ -33,7 +33,7 @@ jest.mock('@/modules/shared/table/PaginationV2', () => ({ PaginationV2: () => nu
 
 const leaves = [
     { uid: 'leaf-1', name: 'Pump A', systemLevel: 'KEY_SYSTEMS' },
-    { uid: 'leaf-2', name: 'Valve B', systemLevel: 'SUBSYSTEMS_AND_PARTS' },
+    { uid: 'leaf-2', name: 'Valve B', systemLevel: 'SUBSYSTEMS_AND_PARTS', parentUid: 'p-2' },
     { uid: 'leaf-trash', name: 'Bin', systemLevel: 'TRASH' },
 ]
 
@@ -76,7 +76,7 @@ describe('LeavesTableComponent context menu', () => {
         expect(deleteItem).not.toHaveAttribute('data-disabled')
 
         fireEvent.click(deleteItem)
-        expect(onDeleteSystem).toHaveBeenCalledWith('leaf-2', 'Valve B')
+        expect(onDeleteSystem).toHaveBeenCalledWith('leaf-2', 'Valve B', 'p-2')
     })
 
     it('disables Delete when right-clicking outside a row (no row captured)', () => {

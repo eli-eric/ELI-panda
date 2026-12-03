@@ -34,7 +34,7 @@ interface LeavesTableProps {
     toolbar?: ReactNode
     emptyState?: ReactNode
     canEdit?: boolean
-    onDeleteSystem?: (uid: string, name: string) => void
+    onDeleteSystem?: (uid: string, name: string, parentUid?: string | null) => void
     onConvertToFolder?: (uid: string, name: string) => void
     onCreateSubsystem?: (parentUid: string, parentName: string, parentLevel: SystemLevel) => void
 }
@@ -160,7 +160,11 @@ export const LeavesTableComponent: FC<LeavesTableProps> = ({
                             data-testid="context-delete-system"
                             onSelect={() =>
                                 contextSystem &&
-                                onDeleteSystem(contextSystem.uid, contextSystem.name)
+                                onDeleteSystem(
+                                    contextSystem.uid,
+                                    contextSystem.name,
+                                    contextSystem.parentUid,
+                                )
                             }
                         >
                             {fm({ id: message.systemHierarchy.delete.menuItem })}
