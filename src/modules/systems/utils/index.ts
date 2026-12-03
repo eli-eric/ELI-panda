@@ -1,9 +1,3 @@
-import { toast } from 'sonner'
-
-import axiosInstance from '@/core/axios/axiosInstance'
-import { useEndpoint } from '@/hooks/fetch/useEndpoint'
-import useQueryManager from '@/hooks/useQueryManager'
-import { BASE_URL } from '@/types/constants/common'
 import type { SystemDetail, SystemsResponse } from '@/types/responses/systems'
 
 export const addSubsystems = (
@@ -173,29 +167,4 @@ export const updateSubSystem = (prev: SystemDetail[], newSystem: SystemDetail): 
     const newData: SystemDetail[] = prev.map(cloneSystemDetail)
     // Recursively clone and update
     return cloneAndUpdate(newData)
-}
-
-export const useSystemsRefresh = tableId => {
-    const query = useQueryManager(tableId)
-    const { systemsList } = useEndpoint({ ...query })
-
-    const systemsRefresh = async (systems: SystemsResponse | undefined) => {
-        try {
-            const newSystems = await axiosInstance.get(BASE_URL + systemsList)
-            const newSubSystems = await Promise.all<SystemDetail[]>(
-                newSystems?.data?.data?.map(async system => {
-                    const newSubSystem = await axiosInstance.get<SystemDetail[]>(
-                        BASE_URL + '/system/' + system.uid + '/subsystems',
-                    )
-                    return { ...system, subSystems: newSubSystem.data }
-                }),
-            )
-            return { ...newSystems.data, data: newSubSystems }
-        } catch (error) {
-            toast.error('Something went wrong while refreshing systems')
-            return systems
-        }
-    }
-
-    return systemsRefresh
 }

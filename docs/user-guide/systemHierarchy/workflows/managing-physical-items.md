@@ -4,13 +4,11 @@
 
 Attach a concrete piece of hardware (a *physical item*) to the currently-selected system, or move a hardware item from one system to another while preserving its identity, parameters, and service history. Physical items represent the real-world equipment installed against the abstract systems in the hierarchy.
 
-This workflow covers two actions exposed from the system detail's **Actions** menu: **Assign Item** and **Move Item**.
+This workflow covers the **Physical Item** tab and two entries of the **Actions** menu (⋮ in the detail header): **Assign Item** (shown when the system has no item) and **Move Item** (shown when it has one). The same menu also has **Assign Spares** and **Set Minimal Spares** — see [Managing spare parts](./managing-spare-parts.md).
 
 ## Who can do this
 
-✏️ **Editor / Admin** — both Assign Item and Move Item require the `systems-edit` role.
-
-> ✅ Editing a physical item's fields requires that you are **responsible** for its system (now enforced) — see [Understanding edit permissions](./edit-permissions.md). Level-based scoping (Phase 1) is still upcoming.
+✏️ **Editor** — the *Actions* menu items and editing the item's fields require the `systems-edit` role; without it they are disabled. Edits outside your responsibility are marked in history — see [Understanding edit permissions](./edit-permissions.md).
 
 See [Access & Responsibilities](../README.md#access--responsibilities) for what these personas mean.
 
@@ -27,9 +25,9 @@ Before doing the action, here is where physical items come from. The catalogue /
 1. **Catalogue** — every item starts as a *catalogue item*, an abstract product spec with properties, supplier, and manufacturer link.
 2. **Order** — when procuring hardware, an order is created with order lines; each delivered order line produces a *physical item* in the system.
 3. **Assignment** *(this workflow)* — the item is assigned to a system.
-4. **Movement** *(this workflow)* — the item can later be reassigned to a different system without losing its identity, EUN, serial number, condition status, notes, or service history.
+4. **Movement** *(this workflow)* — the item can later be moved to a different system without losing its identity, EUN, serial number, condition status, notes, or service history.
 
-> 💡 **Cardinality.** A system has **at most one** physical item. The relationship is *1 system : 0..1 item* — assigning an item to a system that already has one requires moving the existing item out first (or using the *exchange* path of the Move Item wizard).
+> 💡 **One item per system.** A system holds at most one physical item. To put an item on a system that already has one, use *Move Item* — the wizard asks where the existing item should go.
 
 > The **Physical Item** tab lets you inline-edit the item's key fields — *Serial Number*, *Item Usage*, *Condition Status*, and *Item notes* — and review its catalogue properties read-only. These edits are recorded in the system's change history. Deeper attributes and the full service log are managed in the Catalogue / Items module. System Hierarchy still handles which system an item is on.
 
@@ -43,7 +41,7 @@ The **Physical Item** tab is the read/edit surface for the hardware attached to 
 
 2. **Below the fields, the *Catalogue Properties* block** lists the technical parameters the item inherits from its catalogue item — grouped by category (for example *Other*, *TMP parameters*, *Flanges*). These are read-only.
 
-   `[SCREENSHOT PLACEHOLDER: Physical Item tab showing the editable fields at top and a "Catalogue Properties" section below with grouped property rows, one row marked as modified with a strikethrough original value]`
+   ![Physical Item tab with the item fields and its catalogue properties](../images/physical-item-tab.png)
 
 3. **Properties changed by a service are flagged.** When a service has rewritten a catalogue value, the row shows the **current** value with the original struck-through next to it (e.g. *240V ⚠ was 220V*), and the section header carries a **Modified** badge. Parameters a service added that the catalogue never had are listed as normal rows.
 
@@ -55,7 +53,7 @@ The **Assign Item** action attaches an existing physical item to the currently-s
 
 1. **Open the system in detail view.** In the detail header, expand the **Actions** menu and pick *Assign Item*.
 
-   `[SCREENSHOT PLACEHOLDER: detail view header with the Actions dropdown open and "Assign Item" highlighted]`
+   ![Actions menu in the system detail header (this system already has an item, so it shows Move Item instead of Assign Item)](../images/actions-menu.png)
 
 2. **The Assign Item modal opens** as a wide dialog with two steps.
 
@@ -77,40 +75,27 @@ The **Assign Item** action attaches an existing physical item to the currently-s
 
 ## Moving an item
 
-The **Move Item** action transfers the physical item currently attached to the selected system to a different system.
+**Move Item** moves the item on the selected system to another system.
 
-The wizard has a dynamic step count (3 to 5 steps) depending on the destination's state.
+1. **Open *Actions* → *Move Item*.** It is only there when the system has an item.
 
-1. **Move Item is only visible** when the current system has a physical item to move. If the system has no item, the action is hidden in the menu.
+2. **Choose how to move it.** The wizard offers two paths:
+   - **Select Destination System for Item** — pick an existing system from a searchable table.
+   - **Create New System for Item** — pick a parent and create a new system to hold the item.
 
-2. **Open the wizard.** From the **Actions** menu, pick *Move Item*. The wizard opens.
+   ![Move Item dialog offering Create New System for Item or Select Destination System for Item](../images/move-item-dialog.png)
 
-3. **Step — Pick the move mode.** Choose between:
-   - *Move to a new (empty) system.*
-   - *Move to a destination system that already has its own item* (this triggers an *exchange*: the destination's existing item has to go somewhere too).
+3. **Follow the steps.** If the destination already has an item of its own, the wizard asks where that item should go, since a system holds only one item.
 
-4. **Step — Select destination system.** A searchable, filterable hierarchy table; click a system to highlight it as the destination.
+4. **Check the *Summary*** and confirm. The source and destination update.
 
-   `[SCREENSHOT PLACEHOLDER: Move Item wizard step showing the system selection table with one destination row highlighted in orange, search and filters at the top]`
-
-5. **Step — System detail (if creating context).** Confirm or fill in destination metadata.
-
-6. **(Exchange only) Step — Pick parent for the displaced item.** When the destination already has an item, the wizard asks where its current item should go. Pick a parent system to receive it.
-
-7. **Step — Final summary.** Review:
-   - The item being moved.
-   - Source system → destination system.
-   - In the exchange path: the destination's old item and where it will land.
-
-8. **Confirm.** Toast confirms; both the source and destination subtrees refresh.
-
-`[VIDEO PLACEHOLDER: 45s — open Actions on a system that has an item, click Move Item, walk through the wizard for an exchange (pick a destination that has its own item, pick where the displaced item should go), confirm, then verify the source system now has the new item]`
+`[VIDEO PLACEHOLDER: 45s — open Actions on a system that has an item, click Move Item, choose Select Destination System for Item, pick a destination that has its own item, choose where that item goes, confirm the summary]`
 
 ## What carries over on a move
 
 When an item is moved:
 
-- ✅ **Identity** preserved — same database record, same UID.
+- ✅ **Identity** preserved — it is the same item, not a copy.
 - ✅ **EUN, serial number, notes, condition status, item usage** all carry over.
 - ✅ **Service history** preserved.
 - ✅ The catalogue item the physical item is based on is unchanged.
@@ -119,12 +104,12 @@ Only the *which system holds this item* assignment changes.
 
 ## Tips & gotchas
 
-- **You cannot create new items from System Hierarchy.** Assignment picks from items that already exist in the system somewhere. New items come from orders.
-- **The 1:0..1 cardinality is enforced** — you cannot stack two items onto one system. The Move Item wizard's exchange path is the supported way to swap items between systems.
+- **You cannot create new items here.** Assignment picks from items that already exist in the system somewhere. New items come from orders.
+- **The 1:0..1 cardinality is enforced** — you cannot stack two items onto one system. Moving onto a system that has an item lets you decide where that item goes.
 - **Service history travels with the item**, not with the system. If you move an item, the destination system's *History* timeline picks up the move event; the item's full service log stays attached to the item itself in the Items module.
 - **Filter by EUN or serial number** in the leaves panel ([Searching and filtering](./searching-and-filtering.md)) when you're trying to track down which system currently holds a specific piece of hardware.
 - **Item Usage and Condition Status are editable** directly on the *Physical Item* tab. After a move you may want to update them to reflect the item's new placement.
-- **Use the *Use Spare* flow when the move is a spare-part swap** — that path moves both items at once and routes the old one toward the nearest TRASH ancestor automatically. See [Managing spare parts](./managing-spare-parts.md). The action lives on the *Spare Parts* tab; in production it stays disabled until the `enableSparePartsAssignment` feature flag is enabled.
+- **Use the *Use Spare* flow when the move is a spare-part swap** — that path moves both items at once and routes the old one toward the nearest *Trash* system automatically. See [Managing spare parts](./managing-spare-parts.md). The action lives on the *Spare Parts* tab; it is not yet available in production.
 
 ## Related
 

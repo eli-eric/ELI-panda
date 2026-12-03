@@ -7,6 +7,9 @@ import { renderWithProviders } from '@/testutils/wrappers/renderWithProviders'
 import { useSystemEditSectionsStore } from '../store/useSystemEditSectionsStore'
 import { SystemEditContainer } from '../system-edit.cont'
 
+// recent-visit recording reads the session; signed out = no recording
+jest.mock('next-auth/react', () => ({ useSession: () => ({ data: null }) }))
+
 jest.mock('@/modules/shared/system/system-detail', () => {
     const actual = jest.requireActual('@/modules/shared/system/system-detail')
     const stub = (testId: string) => {

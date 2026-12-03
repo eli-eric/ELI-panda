@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 
-import OrdersContainer from '../Orders.cont'
 import { useOrders } from '../hooks/useOrders'
+import OrdersContainer from '../Orders.cont'
 
 jest.mock('../hooks/useOrders', () => ({
     useOrders: jest.fn(),
@@ -32,6 +32,10 @@ jest.mock('@/modules/shared/form/FilterBadges', () => ({
 
 jest.mock('@/modules/shared/table/ColumnVisibilityDropdown.comp', () => ({
     ColumnVisibilityDropdown: () => <div data-testid="col-visibility" />,
+}))
+
+jest.mock('@/components/help/HelpLink.comp', () => ({
+    HelpLink: ({ topic }: { topic: string }) => <a data-testid="help-link" data-topic={topic} />,
 }))
 
 jest.mock('@/modules/shared/table/PaginationV2', () => ({
@@ -85,6 +89,7 @@ describe('OrdersContainer', () => {
         expect(screen.getByTestId('header-buttons')).toBeInTheDocument()
         expect(screen.getByTestId('col-visibility')).toBeInTheDocument()
         expect(screen.getByTestId('filter-badges')).toBeInTheDocument()
+        expect(screen.getByTestId('help-link')).toHaveAttribute('data-topic', 'orders')
     })
 
     it('renders PandaTableV2 + Pagination when no error', () => {

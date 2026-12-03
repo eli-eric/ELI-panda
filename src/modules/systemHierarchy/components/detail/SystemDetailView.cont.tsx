@@ -4,6 +4,7 @@ import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { message } from '@/i18n/src/messages'
+import { useRecordSystemVisit } from '@/modules/shared/recentVisits'
 import {
     SystemEditRestrictionBanner,
     useSystemEditPermission,
@@ -31,6 +32,7 @@ export const SystemDetailViewContainer: FC = () => {
     const { system, isLoading, isFetching, isSeeded, isNotFound, error, refetch } =
         useSystemDetail(selectedLeafUid)
     const editPermission = useSystemEditPermission(selectedLeafUid)
+    useRecordSystemVisit(system, !isSeeded)
 
     if (isLoading) {
         return (

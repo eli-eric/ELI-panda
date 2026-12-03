@@ -1,6 +1,13 @@
 import type { ROLE } from '@/types/constants/roles'
 
-import type { NavigationItem } from './types'
+import type { NavigationItem, NavigationSubItem } from './types'
+
+/** Normalizes a nav item's `role` (single or any-of list) to a list. */
+export const toNavRoles = (role: NavigationSubItem['role']): ROLE[] =>
+    Array.isArray(role) ? role : [role]
+
+export const hasAnyNavRole = (role: NavigationSubItem['role'], userRoles: ROLE[]): boolean =>
+    toNavRoles(role).some(r => userRoles.includes(r))
 
 /**
  * Filters navigation items based on user roles
@@ -21,7 +28,7 @@ export function filterNavigationByPermission(
         .map(item => {
             if (item.items) {
                 const filteredSubItems = item.items.filter(subItem =>
-                    userRoles.includes(subItem.role),
+                    hasAnyNavRole(subItem.role, userRoles),
                 )
 
                 return {

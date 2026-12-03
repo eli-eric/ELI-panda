@@ -81,6 +81,8 @@ interface SearchBarButtonsProps {
     handleRefresh: () => void
     handleAdd: () => void
     editRole: ROLE
+    /** spins + disables the Refresh button */
+    isRefreshing?: boolean
     children?: React.ReactNode
 }
 
@@ -88,6 +90,7 @@ export const SearchBarButtonsComponent = ({
     editRole,
     handleRefresh,
     handleAdd,
+    isRefreshing,
     children,
 }: SearchBarButtonsProps) => {
     const canEdit = usePermission([editRole])
@@ -95,7 +98,7 @@ export const SearchBarButtonsComponent = ({
         <div className="flex gap-1">
             <Tooltip content="Refresh">
                 <div>
-                    <RefreshButton onClick={handleRefresh} />
+                    <RefreshButton onClick={handleRefresh} loading={isRefreshing} />
                 </div>
             </Tooltip>
             {canEdit && (

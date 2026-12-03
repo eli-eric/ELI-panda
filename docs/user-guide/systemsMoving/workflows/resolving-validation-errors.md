@@ -1,87 +1,60 @@
-# Resolving move validation errors
+# Resolving move errors
 
 ## What this is for
 
-Understand the rejections you may hit while moving a system, and what to do about each one. The Systems Moving module enforces a small but strict set of rules to keep the hierarchy a tree (no cycles) and to avoid no-op operations (dropping a system on itself). When a drop is refused, the dialog does not open and an error toast appears instead — this workflow walks through the toasts and the fix for each.
+Understand the messages you can get while moving a system, and what to do about each one.
 
 ## Who can do this
 
-👁️ All personas — the validation messages surface for anyone attempting to drag, regardless of role. Only `systems-edit` can complete a valid move.
+✏️ **Editor** — requires the `systems-edit` role (the page is not available without it).
 
 See [Access & Responsibilities](../README.md#access--responsibilities) for what these personas mean.
 
 ## Prerequisites
 
-- You are on the **Systems Moving** page.
-- You have attempted a drag-and-drop and received an error toast, or you want to understand the rules before attempting.
-- See [Key concepts](../README.md#key-concepts) for terminology (cycle, source, destination).
+- You are on **Systems → Moving** and got an error toast, or want to know the rules first.
+- See [Key concepts](../README.md#key-concepts) for *source* and *target*.
 
-## The validations
+## The errors
 
-### 1. Dropping on a descendant — cycle
+### 1. Dropped on itself or on something beneath it
 
-**Symptom.** You drag system A onto a row that turns out to be inside A's own subtree. The dialog never opens; you see an error toast:
-
-> *System cannot be moved under itself or its sub-systems*
-
-**Why.** The hierarchy is a tree — every system has exactly one parent. Allowing a system to become a descendant of itself would create a cycle, breaking every tree walk in the application (breadcrumbs, search-up-the-path, role inheritance, copy walks).
-
-**How to fix.**
-- **Identify the destination's ancestors.** Look at its breadcrumb in the pane — anywhere in that path is forbidden as a source.
-- **Move the destination first** if the relocation you want is genuinely *swap parent and child*. Re-parent the destination to a neutral ancestor, then move A normally, then put the previous destination back where you want it. Each step is a normal move.
-- **Re-think the structure.** If you find yourself wanting to put a key system inside one of its own subsystems, the model usually wants you to introduce a third *common parent* and make both systems siblings under it.
-
-`[SCREENSHOT PLACEHOLDER: error toast reading "System cannot be moved under itself or its sub-systems" with the tree behind it showing the source A and the highlighted descendant target]`
-
-### 2. Dropping on the source — self-move
-
-**Symptom.** You drag system A and release on the same row A. The dialog never opens; the same toast appears:
+**What you see.** The dialog does not open, and a toast says:
 
 > *System cannot be moved under itself or its sub-systems*
 
-**Why.** The destination must be different from the source. A self-move is a no-op.
+**Why.** Every system has exactly one parent. Putting a system under itself, or under one of its own subsystems, would create a loop.
 
-**How to fix.** Pick a different destination row. If you only wanted to *edit* fields on the source (rename, change responsible, etc.) use the system's detail page in the [System Hierarchy](../../systemHierarchy/README.md) module instead — the Moving page is not a general editor.
+**What to do.**
+- **Pick another target.** Hover the target's name to see its path; if the system you are moving appears in it, that target is not allowed.
+- **Swapping parent and child?** Move the child out to a neutral place first, then move the former parent under it.
 
-### 3. Server-side rejection — *Failed to move system*
+![Error toast "System cannot be moved under itself or its sub-systems"](../images/move-error-toast.png)
 
-**Symptom.** The dialog opens, you click *Save*, and you receive a toast:
+### 2. The move failed — *… was not moved and no changes were saved*
 
-> *Failed to move system: <reason>*
+**What you see.** After **Save**, a toast *System <name> was not moved and no changes were saved:* followed by the reason. The dialog stays open.
 
-**Why.** A condition the client did not check has been violated server-side. Typical causes:
-- Another user re-parented the source or deleted it between your page load and your save.
-- A transient database / connectivity error.
-- An auth check failed (token expired mid-session).
+**Why.** The move was refused — for example because someone else moved or deleted the system in the meantime, a connection problem, or an expired session. Nothing was changed.
 
-**How to fix.**
-- **Refresh both panes.** The *Refresh* button on each pane forces a refetch; you may see the source has already moved or been removed.
-- **Re-attempt the move.** If the source still exists in its expected location, run the workflow again.
-- **Sign in again** if the error mentions authentication.
+**What to do.** Read the reason, close the dialog, reload the page and check where the system is now. Then drag again.
 
-### 4. Server-side rejection — *Failed to update system*
+### 3. Moved, but the fields were not saved — *… but its field changes were not saved*
 
-**Symptom.** The dialog opens, you click *Save*, and a toast appears:
+**What you see.** A toast *System <name> was moved under <new parent>, but its field changes were not saved:* followed by the reason. The dialog closes.
 
-> *Failed to update system: <reason>*
+**Why.** The move worked; saving the changed fields afterwards failed.
 
-**Why.** The dialog runs an *update* before the *move*. If the update fails (validation error on a changed field, conflict with concurrent edits), the move does not proceed.
-
-**How to fix.**
-- **Read the reason in the toast.** It will name the failing field or the conflict.
-- **Reload the dialog.** Close it, drag again, the fields will refresh.
-- **Make the edits in the detail page first**, then come back here and run the move with no edits.
+**What to do.** The system is already in its new place. Open it in the Systems Explorer and apply the field changes there.
 
 ## Tips & gotchas
 
-- **No partial state.** If the move fails server-side, neither the parent edge nor the field updates are applied — the operation is atomic.
-- **The toast wording is generic.** It does not always identify which sub-rule was hit; check the source / destination panes for the most likely cause (the destination is inside the source's subtree, the source has been deleted by another user, etc.).
-- **Validation is client- *and* server-side.** The cycle and self-move checks fire in the browser before opening the dialog. Server-side checks fire on save and may include conditions that change between page load and save.
-- **There is no undo affordance for a refused move.** Nothing has changed; the toast is the only side effect.
-- **Sense-check before you grab.** Hovering the candidate destination shows you its parent path in the pane — if the source's name appears anywhere in that path, the move will be refused.
+- **The move is saved first, the fields second.** A failed move changes nothing; a failed field save leaves the system moved with its old field values.
+- **Path tooltip.** Hovering a system's name shows its full path — the quickest way to check a target.
+- **A refused drop changes nothing.** The toast is the only effect.
 
 ## Related
 
 - [Moving a system to a new parent](./moving-a-system.md)
-- *Navigating the tree* and *Editing system details* → see the [System Hierarchy](../../systemHierarchy/README.md) module.
-- Multi-system relocate → see [Systems Multi-Move](../../README.md).
+- *Navigating the tree* and *Editing system details* → see the [Systems Explorer](../../systemHierarchy/README.md) module.
+- [Systems Multi-Move](../../systemsMultiMove/README.md)

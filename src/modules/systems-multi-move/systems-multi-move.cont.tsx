@@ -51,6 +51,7 @@ export const SystemsMultiMoveContainer = () => {
                 tableId={movingSystemsTableId}
                 canSelectRow={canSelectMovingSystem}
                 tableHeading="Systems to Move"
+                helpTopic="systemsMultiMove"
             />
             <MovingSystemsTable
                 tableId={destinationSystemsTableId}

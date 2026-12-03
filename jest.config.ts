@@ -14,6 +14,39 @@ const ESM_PACKAGES_TO_TRANSFORM = [
     'd3-timer',
     // nuqs v2 is ESM-only (no CJS build), so it has to go through the transform.
     'nuqs',
+    // react-markdown + remark-gfm + rehype-slug and their unified ecosystem are ESM-only
+    // (in-app user manual, src/modules/help). Entries are regex fragments.
+    'react-markdown',
+    'remark-[^/]+',
+    'rehype-[^/]+',
+    'unified',
+    'bail',
+    'trough',
+    'devlop',
+    'zwitch',
+    'ccount',
+    'is-plain-obj',
+    'longest-streak',
+    'markdown-table',
+    'trim-lines',
+    'github-slugger',
+    'property-information',
+    'html-url-attributes',
+    'space-separated-tokens',
+    'comma-separated-tokens',
+    'stringify-entities',
+    'parse-entities',
+    'decode-named-character-reference',
+    'estree-util-[^/]+',
+    'character-[^/]+',
+    'is-(alphabetical|alphanumerical|decimal|hexadecimal)',
+    '@ungap/structured-clone',
+    'micromark[^/]*',
+    'mdast-util-[^/]+',
+    'hast-util-[^/]+',
+    'unist-util-[^/]+',
+    'vfile[^/]*',
+    'escape-string-regexp',
 ]
 
 const customJestConfig = {
@@ -26,7 +59,9 @@ const customJestConfig = {
     transform: {
         '^.+\\.tsx?$': 'ts-jest',
     },
-    testPathIgnorePatterns: ['<rootDir>/node_modules/', '<rootDir>/e2e/'],
+    // .claude/worktrees holds agent git worktrees (other branches) — not part of this checkout
+    testPathIgnorePatterns: ['<rootDir>/node_modules/', '<rootDir>/e2e/', '<rootDir>/.claude/'],
+    modulePathIgnorePatterns: ['<rootDir>/.claude/'],
 }
 
 // next/jest appends its default transformIgnorePatterns alongside ours and Jest

@@ -8,7 +8,9 @@
     "scripts": {
         "preinstall": "node ./scripts/enforce-package-manager.cjs",
         "prepare": "husky",
+        "predev": "node scripts/copy-help-images.cjs",
         "dev": "PORT=5001 next dev",
+        "prebuild": "node scripts/copy-help-images.cjs",
         "build": "next build",
         "start": "PORT=5001 next start --hostname 0.0.0.0",
         "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
@@ -22,7 +24,9 @@
         "e2e:headed": "playwright test --headed",
         "e2e:ui": "playwright test --ui",
         "e2e:report": "playwright show-report",
-        "e2e:install": "playwright install chromium"
+        "e2e:install": "playwright install chromium",
+        "docs:screenshots": "node scripts/docs-screenshots/capture.mjs",
+        "docs:screenshots:test": "node --test scripts/docs-screenshots/anonymize.unit.mjs"
     },
     "dependencies": {
         "@apollo/server": "^5.5.0",
@@ -83,8 +87,11 @@
         "react-error-boundary": "^4.0.11",
         "react-hook-form": "^7.90.0",
         "react-intl": "^6.5.5",
+        "react-markdown": "10.1.0",
         "react-range-slider-input": "^3.0.7",
         "react-resizable-panels": "^4.14.6",
+        "rehype-slug": "6.0.0",
+        "remark-gfm": "4.0.1",
         "sharp": "^0.35.5",
         "sonner": "^2.0.8",
         "tailwind-merge": "^3.7.0",
