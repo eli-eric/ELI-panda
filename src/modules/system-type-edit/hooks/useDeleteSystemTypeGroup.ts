@@ -7,7 +7,7 @@ import { message } from '@/i18n/src/messages'
 import type { AxiosError } from '@/types/http'
 import { queryFetcher, type QueryFetcherKey, queryMutate } from '@/utils/fetcher'
 
-import { SYSTEM_TYPE_GROUPS_QUERY_KEY } from '../constants'
+import { SYSTEM_TYPE_GROUPS_QUERY_KEY, SYSTEM_TYPE_GROUPS_TREE_QUERY_KEY } from '../constants'
 import type { SystemTypesResponse } from '../types'
 
 const messages = message.common.systemTypeEdit
@@ -89,6 +89,7 @@ export const useDeleteSystemTypeGroup = ({ onDeleted }: Options = {}) => {
                 loading: fm({ id: messages.deletingGroup }),
                 success: () => {
                     queryClient.invalidateQueries({ queryKey: [SYSTEM_TYPE_GROUPS_QUERY_KEY] })
+                    queryClient.invalidateQueries({ queryKey: [SYSTEM_TYPE_GROUPS_TREE_QUERY_KEY] })
                     onDeleted?.(uid)
                     return fm({ id: messages.groupDeleted }, { name })
                 },

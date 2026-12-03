@@ -71,6 +71,8 @@ describe('useDeleteSystemTypeGroup', () => {
         expect(toast.promise).toHaveBeenCalledTimes(1)
         lastToastOptions().success()
         expect(invalidate).toHaveBeenCalledWith({ queryKey: ['system-type-groups'] })
+        // system type pickers elsewhere read the groups tree
+        expect(invalidate).toHaveBeenCalledWith({ queryKey: ['system-type-groups-tree'] })
         expect(onDeleted).toHaveBeenCalledWith('g1')
     })
 
