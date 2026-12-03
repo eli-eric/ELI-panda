@@ -46,5 +46,6 @@ if (require.main === module) {
         path.join(root, 'docs', 'user-guide'),
         path.join(root, 'public', 'help-images'),
     )
+    // eslint-disable-next-line no-console
     console.log(`[help] copied ${copied.length} user-guide images to public/help-images`)
 }

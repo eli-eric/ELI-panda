@@ -145,7 +145,11 @@ export const messages = {
                 codebooks: 'Codebooks',
                 administration: 'Administration',
                 layout: 'Layout',
+                help: 'Help',
             },
+        },
+        helpLink: {
+            openUserManual: 'Open user manual',
         },
         imageGallery: {
             upload: 'Upload',
@@ -464,6 +468,15 @@ export const messages = {
         quickNavigation: 'Quick navigation',
         generalFiles: 'GENERAL FILES',
         supportFeedback: 'Support / Feedback',
+        userManual: 'User manual',
+    },
+    helpPage: {
+        head: 'ELI Panda - User manual',
+        title: 'User manual',
+        contents: 'Contents',
+        general: 'General',
+        modules: 'Modules',
+        unavailableLink: 'This page is not part of the in-app user manual',
     },
     cataloguePage: {
         head: 'ELI Panda - Catalogue',
