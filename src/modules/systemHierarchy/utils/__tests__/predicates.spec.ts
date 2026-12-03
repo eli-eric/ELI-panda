@@ -1,9 +1,11 @@
 import type { SystemDetail } from '@/modules/shared/system/system-detail'
 import { SystemLevel } from '@/types/constants/systemLevel'
 
+import type { HierarchyNode } from '../../types'
 import {
     canCreateUnderLeaf,
     canOfferCreateInEmptyFolder,
+    collectConvertibleToLeafUids,
     hasPhysicalItem,
     hasSpareFor,
     hasSpareParts,
@@ -110,5 +112,28 @@ describe('canOfferCreateInEmptyFolder', () => {
 
     it('false when search / filters may be hiding existing subsystems', () => {
         expect(canOfferCreateInEmptyFolder({ ...base, hasNarrowedQuery: true })).toBe(false)
+    })
+})
+
+describe('collectConvertibleToLeafUids', () => {
+    const node = (uid: string, children: HierarchyNode[] = [], hasLeafChildren = false) => ({
+        uid,
+        name: uid,
+        systemLevel: SystemLevel.KeySystems,
+        hasLeafChildren,
+        children,
+    })
+
+    it('includes only non-root nodes without any subsystems', () => {
+        const tree = [
+            node('root-empty'),
+            node('root', [
+                node('empty'),
+                node('with-leaves', [], true),
+                node('with-folder', [node('deep')]),
+            ]),
+        ]
+
+        expect([...collectConvertibleToLeafUids(tree)].sort()).toEqual(['deep', 'empty'])
     })
 })

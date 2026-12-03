@@ -28,7 +28,11 @@ const setup = (readOnly = false) => {
 describe('SystemTreeNodeField', () => {
     it('reflects the current flag', () => {
         setup()
-        renderWithProviders(<SystemTreeNodeField system={makeSystemDetail({ isTreeNode: true })} />)
+        renderWithProviders(
+            <SystemTreeNodeField
+                system={makeSystemDetail({ parentUid: 'parent', isTreeNode: true })}
+            />,
+        )
 
         expect(screen.getByRole('switch', { name: 'Folder (show in tree)' })).toBeChecked()
     })
@@ -36,7 +40,9 @@ describe('SystemTreeNodeField', () => {
     it('saves isTreeNode through the system patch', async () => {
         setup()
         renderWithProviders(
-            <SystemTreeNodeField system={makeSystemDetail({ isTreeNode: false })} />,
+            <SystemTreeNodeField
+                system={makeSystemDetail({ parentUid: 'parent', isTreeNode: false })}
+            />,
         )
 
         fireEvent.click(screen.getByRole('switch'))
@@ -47,7 +53,11 @@ describe('SystemTreeNodeField', () => {
     it('swallows a rejected save (declined soft lock / server error already toasted)', async () => {
         setup()
         saveSystem.mockRejectedValue(new Error('declined'))
-        renderWithProviders(<SystemTreeNodeField system={makeSystemDetail({ isTreeNode: true })} />)
+        renderWithProviders(
+            <SystemTreeNodeField
+                system={makeSystemDetail({ parentUid: 'parent', isTreeNode: true })}
+            />,
+        )
 
         fireEvent.click(screen.getByRole('switch'))
 
@@ -58,7 +68,11 @@ describe('SystemTreeNodeField', () => {
         setup()
         renderWithProviders(
             <SystemTreeNodeField
-                system={makeSystemDetail({ isTreeNode: true, statistics: statistics(2) })}
+                system={makeSystemDetail({
+                    parentUid: 'parent',
+                    isTreeNode: true,
+                    statistics: statistics(2),
+                })}
             />,
         )
 
@@ -70,7 +84,11 @@ describe('SystemTreeNodeField', () => {
         setup()
         renderWithProviders(
             <SystemTreeNodeField
-                system={makeSystemDetail({ isTreeNode: true, statistics: statistics(0) })}
+                system={makeSystemDetail({
+                    parentUid: 'parent',
+                    isTreeNode: true,
+                    statistics: statistics(0),
+                })}
             />,
         )
 
@@ -80,8 +98,21 @@ describe('SystemTreeNodeField', () => {
 
     it('is disabled without the edit role', () => {
         setup(true)
-        renderWithProviders(<SystemTreeNodeField system={makeSystemDetail()} />)
+        renderWithProviders(
+            <SystemTreeNodeField system={makeSystemDetail({ parentUid: 'parent' })} />,
+        )
 
         expect(screen.getByRole('switch')).toBeDisabled()
+    })
+
+    it('is disabled with an explanation for a top-level system', () => {
+        setup()
+        renderWithProviders(<SystemTreeNodeField system={makeSystemDetail({ parentUid: null })} />)
+
+        expect(screen.getByRole('switch')).toBeDisabled()
+        expect(screen.getByTestId('system-tree-node-locked')).toHaveAttribute(
+            'data-lock-reason',
+            'root',
+        )
     })
 })

@@ -1,28 +1,42 @@
 import { makeSystemDetail } from '@/testutils/factories/systemDetail'
 
-import { isTreeNodeLocked } from '../treeNodePredicates'
+import { getTreeNodeLockReason, isTreeNodeLocked } from '../treeNodePredicates'
 
 const withChildren = (count: number) => ({
     ...makeSystemDetail().statistics,
     directSubsystemsCount: count,
 })
 
-describe('isTreeNodeLocked', () => {
+const child = (overrides: Parameters<typeof makeSystemDetail>[0]) =>
+    makeSystemDetail({ parentUid: 'parent', ...overrides })
+
+describe('getTreeNodeLockReason', () => {
     it('locks a folder that has subsystems', () => {
         expect(
-            isTreeNodeLocked(makeSystemDetail({ isTreeNode: true, statistics: withChildren(2) })),
-        ).toBe(true)
+            getTreeNodeLockReason(child({ isTreeNode: true, statistics: withChildren(2) })),
+        ).toBe('hasSubsystems')
     })
 
-    it('does not lock an empty folder', () => {
-        expect(
-            isTreeNodeLocked(makeSystemDetail({ isTreeNode: true, statistics: withChildren(0) })),
-        ).toBe(false)
+    it('locks a parentless root (always in the tree)', () => {
+        expect(getTreeNodeLockReason(makeSystemDetail({ parentUid: null }))).toBe('root')
     })
 
-    it('does not lock a leaf (turning it on is always allowed)', () => {
+    it('does not lock an empty child folder', () => {
         expect(
-            isTreeNodeLocked(makeSystemDetail({ isTreeNode: false, statistics: withChildren(3) })),
-        ).toBe(false)
+            getTreeNodeLockReason(child({ isTreeNode: true, statistics: withChildren(0) })),
+        ).toBe(null)
+    })
+
+    it('does not lock a child leaf (turning it on is always allowed)', () => {
+        expect(
+            getTreeNodeLockReason(child({ isTreeNode: false, statistics: withChildren(3) })),
+        ).toBe(null)
+    })
+})
+
+describe('isTreeNodeLocked', () => {
+    it('is true whenever there is a lock reason', () => {
+        expect(isTreeNodeLocked(makeSystemDetail({ parentUid: null }))).toBe(true)
+        expect(isTreeNodeLocked(child({ isTreeNode: true }))).toBe(false)
     })
 })

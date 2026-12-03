@@ -14,6 +14,20 @@ export const hasSpareFor = (system: SystemCounts) => system.statistics.sparesFor
 export const hasTreeNodeSubsystems = (node: Pick<HierarchyNode, 'children' | 'hasLeafChildren'>) =>
     node.children.length > 0 || node.hasLeafChildren
 
+/**
+ * Tree nodes that may become a leaf: not a parentless root (roots always stay in the
+ * tree) and no subsystems. Built from the UNFILTERED tree — search drops children.
+ */
+export const collectConvertibleToLeafUids = (nodes: HierarchyNode[]): ReadonlySet<string> => {
+    const uids = new Set<string>()
+    const visit = (node: HierarchyNode, isRoot: boolean) => {
+        if (!isRoot && !hasTreeNodeSubsystems(node)) uids.add(node.uid)
+        node.children.forEach(child => visit(child, false))
+    }
+    nodes.forEach(node => visit(node, true))
+    return uids
+}
+
 /** A leaves-list row (loosely typed level) can take children under the level rules. */
 export const canCreateUnderLeaf = (leaf: { systemLevel?: string | null }) =>
     isSystemLevel(leaf.systemLevel) && canCreateUnder(leaf.systemLevel)

@@ -294,11 +294,10 @@ describe('TreeNode', () => {
         })
 
         describe('Convert to leaf', () => {
-            const emptyFolder = { ...baseNode, hasLeafChildren: false, children: [] }
-
-            it('calls the handler with uid and name for an empty folder', () => {
+            // enablement comes from the container (unfiltered tree), not the rendered node
+            it('calls the handler with uid and name when the node may become a leaf', () => {
                 const onConvertToLeaf = jest.fn()
-                renderTreeNode({ node: emptyFolder, onConvertToLeaf, canEdit: true })
+                renderTreeNode({ onConvertToLeaf, canConvertToLeaf: true, canEdit: true })
 
                 fireEvent.contextMenu(screen.getByTestId('tree-node-node-1').firstChild!)
                 const item = screen.getByTestId('context-convert-to-leaf')
@@ -308,25 +307,20 @@ describe('TreeNode', () => {
                 expect(onConvertToLeaf).toHaveBeenCalledWith('node-1', 'Node 1')
             })
 
-            it('is disabled when the node has child folders', () => {
-                renderTreeNode({
-                    node: { ...emptyFolder, children: [{ ...emptyFolder, uid: 'child' }] },
-                    onConvertToLeaf: jest.fn(),
-                    canEdit: true,
-                })
+            it('is disabled with an explanation when the node may not become a leaf', () => {
+                const onConvertToLeaf = jest.fn()
+                renderTreeNode({ onConvertToLeaf, canConvertToLeaf: false, canEdit: true })
 
                 fireEvent.contextMenu(screen.getByTestId('tree-node-node-1').firstChild!)
-                expect(screen.getByTestId('context-convert-to-leaf')).toHaveAttribute(
-                    'data-disabled',
-                )
+                const item = screen.getByTestId('context-convert-to-leaf')
+                expect(item).toHaveAttribute('data-disabled')
+                expect(item).toHaveAttribute('title', 'Only an empty folder')
+                fireEvent.click(item)
+                expect(onConvertToLeaf).not.toHaveBeenCalled()
             })
 
-            it('is disabled when the node has end systems directly under it', () => {
-                renderTreeNode({
-                    node: { ...emptyFolder, hasLeafChildren: true },
-                    onConvertToLeaf: jest.fn(),
-                    canEdit: true,
-                })
+            it('is disabled by default (no lookup given)', () => {
+                renderTreeNode({ onConvertToLeaf: jest.fn(), canEdit: true })
 
                 fireEvent.contextMenu(screen.getByTestId('tree-node-node-1').firstChild!)
                 expect(screen.getByTestId('context-convert-to-leaf')).toHaveAttribute(
@@ -335,7 +329,11 @@ describe('TreeNode', () => {
             })
 
             it('is disabled without edit rights', () => {
-                renderTreeNode({ node: emptyFolder, onConvertToLeaf: jest.fn(), canEdit: false })
+                renderTreeNode({
+                    onConvertToLeaf: jest.fn(),
+                    canConvertToLeaf: true,
+                    canEdit: false,
+                })
 
                 fireEvent.contextMenu(screen.getByTestId('tree-node-node-1').firstChild!)
                 expect(screen.getByTestId('context-convert-to-leaf')).toHaveAttribute(

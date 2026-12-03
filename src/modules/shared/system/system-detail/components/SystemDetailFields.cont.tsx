@@ -23,7 +23,7 @@ import { isSystemLevel, SystemLevel } from '@/types/constants/systemLevel'
 
 import { toNullableText, toUidRef, useSystemFieldSave } from '../hooks/useSystemFieldSave'
 import type { SystemDetail } from '../types'
-import { isTreeNodeLocked } from '../utils/treeNodePredicates'
+import { getTreeNodeLockReason, type TreeNodeLockReason } from '../utils/treeNodePredicates'
 import { SystemCodeActions } from './SystemCodeActions.cont'
 
 interface SystemFieldProps {
@@ -76,6 +76,11 @@ export const SystemDescriptionField: FC<SystemFieldProps> = ({ system, className
     )
 }
 
+const LOCK_TOOLTIPS: Record<TreeNodeLockReason, string> = {
+    root: fields.isTreeNodeRootTooltip,
+    hasSubsystems: fields.isTreeNodeLockedTooltip,
+}
+
 // Rejection = declined soft lock or a failed save, both already surfaced to the user.
 const ignoreRejection = () => undefined
 
@@ -83,7 +88,7 @@ const ignoreRejection = () => undefined
 export const SystemTreeNodeField: FC<SystemFieldProps> = ({ system, className }) => {
     const { formatMessage: fm } = useIntl()
     const { saveSystem, readOnly, isPending } = useSystemFieldSave(system.uid)
-    const isLocked = isTreeNodeLocked(system)
+    const lockReason = getTreeNodeLockReason(system)
     const label = fm({ id: fields.isTreeNode })
 
     const toggle = (
@@ -93,7 +98,7 @@ export const SystemTreeNodeField: FC<SystemFieldProps> = ({ system, className })
             onCheckedChange={checked =>
                 void saveSystem({ isTreeNode: checked }).catch(ignoreRejection)
             }
-            disabled={readOnly || isPending || isLocked}
+            disabled={readOnly || isPending || !!lockReason}
             data-testid="system-tree-node-switch"
         />
     )
@@ -101,10 +106,14 @@ export const SystemTreeNodeField: FC<SystemFieldProps> = ({ system, className })
     return (
         <InlineFieldRow label={label} disabled={readOnly} className={className}>
             <div className="flex h-8 items-center">
-                {isLocked ? (
-                    <Tooltip content={fm({ id: fields.isTreeNodeLockedTooltip })} sideOffset={4}>
+                {lockReason ? (
+                    <Tooltip content={fm({ id: LOCK_TOOLTIPS[lockReason] })} sideOffset={4}>
                         {/* a disabled button fires no pointer events — the span hosts the tooltip */}
-                        <span tabIndex={0} data-testid="system-tree-node-locked">
+                        <span
+                            tabIndex={0}
+                            data-testid="system-tree-node-locked"
+                            data-lock-reason={lockReason}
+                        >
                             {toggle}
                         </span>
                     </Tooltip>

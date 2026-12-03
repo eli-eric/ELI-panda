@@ -20,7 +20,6 @@ import { getFontBySystemLevel } from '@/utils/systemLevel'
 
 import { useSystemLeavesCount } from '../../hooks/queries/useSystemLeavesCount'
 import type { HierarchyNode } from '../../types'
-import { hasTreeNodeSubsystems } from '../../utils/predicates'
 
 interface TreeNodeProps {
     node: HierarchyNode
@@ -38,6 +37,8 @@ interface TreeNodeProps {
     onCreateSubsystem?: (parentUid: string, parentName: string, parentLevel: SystemLevel) => void
     onDeleteSystem?: (uid: string, name: string) => void
     onConvertToLeaf?: (uid: string, name: string) => void
+    /** from the unfiltered tree: not a root and no subsystems */
+    canConvertToLeaf?: boolean
 }
 
 export const TreeNode: FC<TreeNodeProps> = ({
@@ -56,6 +57,7 @@ export const TreeNode: FC<TreeNodeProps> = ({
     onCreateSubsystem,
     onDeleteSystem,
     onConvertToLeaf,
+    canConvertToLeaf = false,
 }) => {
     const { formatMessage: fm } = useIntl()
     const hasChildren = node.children.length > 0
@@ -77,7 +79,6 @@ export const TreeNode: FC<TreeNodeProps> = ({
 
     const canPaste = !!copiedSystemUid && copiedSystemUid !== node.uid
     const canCreate = canCreateUnder(node.systemLevel)
-    const hasSubsystems = hasTreeNodeSubsystems(node)
     const hasContextMenu =
         !!onCopySystem ||
         !!onPasteSystem ||
@@ -178,9 +179,9 @@ export const TreeNode: FC<TreeNodeProps> = ({
                         {onConvertToLeaf && (
                             <ContextMenuItem
                                 onSelect={() => onConvertToLeaf(node.uid, node.name)}
-                                disabled={!canEdit || hasSubsystems}
+                                disabled={!canEdit || !canConvertToLeaf}
                                 title={
-                                    hasSubsystems
+                                    !canConvertToLeaf
                                         ? fm({
                                               id: message.systemHierarchy.treeNode
                                                   .convertToLeafDisabled,

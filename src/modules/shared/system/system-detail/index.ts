@@ -54,4 +54,5 @@ export {
     isNotFoundError,
     isStaleConflict,
 } from './utils/systemErrors'
-export { isTreeNodeLocked } from './utils/treeNodePredicates'
+export type { TreeNodeLockReason } from './utils/treeNodePredicates'
+export { getTreeNodeLockReason, isTreeNodeLocked } from './utils/treeNodePredicates'

@@ -1623,6 +1623,7 @@ export const messages = {
             team: 'Team',
             attribute: 'Attribute',
             isTreeNode: 'Folder (show in tree)',
+            isTreeNodeRootTooltip: 'Top-level systems always show in the tree.',
             isTreeNodeLockedTooltip:
                 'A system with subsystems is always a folder. Move or delete its subsystems first.',
             noneEntered: 'None entered',
@@ -1674,7 +1675,8 @@ export const messages = {
         treeNode: {
             convertToFolder: 'Convert to folder',
             convertToLeaf: 'Convert to leaf',
-            convertToLeafDisabled: 'Only a folder without subsystems can become a leaf',
+            convertToLeafDisabled:
+                'Only a folder without subsystems can become a leaf. Top-level systems always stay in the tree.',
             converting: 'Converting system...',
             convertedToFolder: '"{name}" is now a folder',
             convertedToLeaf: '"{name}" is now a leaf',
