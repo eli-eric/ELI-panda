@@ -46,7 +46,6 @@ export const getEndpoints = ({
         system: `/system${uidPart}`,
         systemCodeGenerate: `/system/systemCode${query}`,
         systemImage: `/system/${uid}/image`,
-        catalogueCategoryCopy: `/catalogue/category/${uid}/copy`,
         systemDetail: uid ? `/system/${uid}` : null,
         systemCanEdit: uid ? `/system/${uid}/can-edit` : null,
         systemPhysicalItem: uid ? `/system/${uid}/physical-item` : null,

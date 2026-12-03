@@ -15,8 +15,6 @@ import usePermission from '@/hooks/usePermission'
 import useWarningModal from '@/hooks/useWarningModal'
 import { message } from '@/i18n/src/messages'
 import { cn } from '@/lib/utils'
-import { useCategoryUid } from '@/modules/catalogue/hooks/useCategoryUid'
-import { useDynamicModalStore } from '@/store/useDynamicModalStore'
 import { FALLBACK_IMAGE } from '@/types/constants/general'
 import { ROLE } from '@/types/constants/roles'
 import type { GetCategoriesQuery } from '@/types/gql/graphql'
@@ -24,12 +22,8 @@ import type { CodebookType } from '@/types/responses/codebook'
 import { queryMutate } from '@/utils/fetcher'
 
 import { useCategoryList } from '../../hooks/useCategoryList'
-import { CopyCategoryButton } from '../categoryEdit/components/CopyCategoryButton'
 import { DeleteCategoryButton } from '../categoryEdit/components/DeleteCategoryButton'
-import {
-    EditCategoryButton,
-    EditCategorySheetContent,
-} from '../categoryEdit/components/EditCategoryButton'
+import { EditCategoryButton } from '../categoryEdit/components/EditCategoryButton'
 
 interface Props {
     category: GetCategoriesQuery['catalogueCategories'][0]
@@ -56,35 +50,6 @@ const CategoryItemActions = ({ uid }: { uid: string }) => {
         withWarningModal(mutate, fm({ id: message.catalogue.category.confirmDelete }))({})
     }
 
-    const parentUID = useCategoryUid()
-
-    const { mutate: copyCategory } = useMutation({
-        mutationFn: queryMutate<string, undefined>('catalogueCategoryCopy', 'post', { uid }),
-
-        onSuccess: ({ data }) => {
-            const { openModal } = useDynamicModalStore.getState()
-            openModal('sheet', {
-                id: `category-edit-${data}`,
-                component: EditCategorySheetContent,
-                props: {
-                    uid: data,
-                    parentUID,
-                    title: fm({ id: message.catalogue.category.editCopied }),
-                },
-                onClose: undefined,
-            })
-            refetch()
-        },
-    })
-
-    const handleCopyCategory = e => {
-        e.stopPropagation()
-        withWarningModal(
-            copyCategory,
-            fm({ id: message.catalogue.category.confirmCopy }),
-        )(undefined)
-    }
-
     if (!canEdit) return null
     return (
         <div className="flex items-center pl-2">
@@ -102,7 +67,6 @@ const CategoryItemActions = ({ uid }: { uid: string }) => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" sideOffset={4}>
                     <EditCategoryButton uid={uid} />
-                    <CopyCategoryButton handleCopyCategory={handleCopyCategory} />
                     <DeleteCategoryButton handleDelete={handleDelete} />
                 </DropdownMenuContent>
             </DropdownMenu>

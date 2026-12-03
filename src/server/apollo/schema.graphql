@@ -146,7 +146,8 @@ type ParentPathItem @authentication {
     systemLevel: SystemLevel
 }
 
-type CatalogueCategory @authentication {
+# Category tree is frozen: no GraphQL writes (REST edits existing categories).
+type CatalogueCategory @authentication @mutation(operations: []) {
     uid: ID! @id
     code: String!
     name: String!
@@ -192,7 +193,7 @@ type CatalogueCategoryPropertyGroup @authentication {
     uid: String!
     name: String!
     catalogueCategoriesHasGroup: [CatalogueCategory!]!
-        @relationship(type: "HAS_GROUP", direction: IN)
+        @relationship(type: "HAS_GROUP", direction: IN, nestedOperations: [CONNECT, DISCONNECT])
     containsPropertyCatalogueCategoryProperties: [CatalogueCategoryProperty!]!
         @relationship(type: "CONTAINS_PROPERTY", direction: OUT)
 }
@@ -204,7 +205,8 @@ type CatalogueCategoryPropertyType @authentication {
 }
 
 type CatalogueItem @authentication {
-    catalogueCategory: CatalogueCategory! @relationship(type: "BELONGS_TO_CATEGORY", direction: OUT)
+    catalogueCategory: CatalogueCategory!
+        @relationship(type: "BELONGS_TO_CATEGORY", direction: OUT, nestedOperations: [CONNECT, DISCONNECT])
     catalogueNumber: String!
     description: String
     relatedCatalogueItems: [CatalogueItem!]! @relationship(type: "IS_RELATED_TO", direction: OUT)

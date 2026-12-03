@@ -1867,14 +1867,10 @@ export const messages = {
     catalogue: {
         category: {
             badge: 'category',
-            copy: 'Copy Category',
             delete: 'Delete Category',
-            addNew: 'Add New Category',
             saved: 'Category {name} saved',
             errorSaving: 'Error saving category',
             confirmDelete: 'Are you sure you want to remove this Category?',
-            confirmCopy: 'Are you sure you want to copy this Category?',
-            editCopied: 'Edit Copied Category',
             editCategory: 'Edit Category',
             save: 'Save Category',
             saving: 'Saving category...',
@@ -1957,11 +1953,8 @@ export const messages = {
             noCategories: 'No categories found',
             noResults: 'No matching categories',
             searchPlaceholder: 'Search categories...',
-            createSubCategory: 'Create Sub-category',
             createItem: 'Create Catalogue Item',
             editCategory: 'Edit Category',
-            copyCategory: 'Copy Category',
-            pasteCategory: 'Paste as Sub-category',
             deleteCategory: 'Delete Category',
         },
         detail: {
@@ -2006,7 +1999,6 @@ export const messages = {
             emDash: '—',
         },
         quickCreate: {
-            categoryTitle: 'Create sub-category',
             itemTitle: 'Create catalogue item',
             nameLabel: 'Name',
             codeLabel: 'Code',
