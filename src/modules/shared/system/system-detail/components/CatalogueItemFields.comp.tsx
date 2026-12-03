@@ -38,7 +38,10 @@ export const CatalogueItemFields: FC<CatalogueItemFieldsProps> = ({ catalogueIte
 
     return (
         <>
-            <InlineFieldRow label={fm({ id: itemMessages.catalogueItem })}>
+            <InlineFieldRow
+                label={fm({ id: itemMessages.catalogueItem })}
+                disabled={!catalogueItem}
+            >
                 {catalogueItem ? (
                     <CatalogueItemNameLink catalogueItem={catalogueItem} />
                 ) : (
