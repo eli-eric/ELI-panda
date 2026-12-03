@@ -42,19 +42,9 @@ Eight engineering types plus the structural parent-child relationship. The graph
 
 ## Surfaces
 
-There are three surfaces where relationships are visible. They share the same data; the difference is in scope and interaction.
+There are two surfaces where relationships are visible. They share the same data; the difference is in scope and interaction.
 
-### 1. Leaves Panel Graph (middle panel)
-
-Shown when the leaves panel is in **Graph View** instead of *Tree View* (toggle in the panel header — see [Navigating the tree](./navigating-the-tree.md)).
-
-- **Nodes:** the *children* of the currently-selected parent system (the same set as the leaves table).
-- **Edges:** all 9 relationship types, including parent-child, between those children.
-- **Use case:** see how the children of a hierarchy node are interconnected — handy when reorganizing a subtree.
-
-`[SCREENSHOT PLACEHOLDER: Leaves panel in Graph View showing several child systems as colored nodes with directed edges of multiple types between them, legend at the side]`
-
-### 2. Detail → Graph tab
+### 1. Detail → Graph tab
 
 Open from the **Graph** tab inside the system detail view.
 
@@ -64,7 +54,7 @@ Open from the **Graph** tab inside the system detail view.
 
 `[SCREENSHOT PLACEHOLDER: Detail Graph tab with the current system as the central node, engineering relationships radiating to neighbors, legend showing colored edge types]`
 
-### 3. Detail → Relationships tab (list view)
+### 2. Detail → Relationships tab (list view)
 
 A flat, grouped list. Acts as the read-only / mobile fallback to the graph.
 
@@ -85,11 +75,15 @@ A flat, grouped list. Acts as the read-only / mobile fallback to the graph.
 
 3. **Filter the graph.** The graph header has filter controls: by system level, by system type, and by relationship type. The relationship-type filter on the Detail Graph persists between sessions.
 
-4. **Click a node** in the graph to navigate to that system.
+4. **Right-click a node** in the graph for its actions: *View Detail* opens the system, *Edit System* opens the quick-edit sheet. A plain click on a node does nothing, so you can pan and select freely. Clicking an **edge** still opens its details.
+
+   The same menu offers the hierarchy actions: *Create subsystem*, *Convert to folder*, *Convert to leaf*, *Copy System* / *Paste System* and *Delete System*. They follow the same rules as in the tree. See [Organizing systems into folders](./folders.md).
+
+   After any of these changes the graph refreshes by itself. To refetch it manually, use the **Refresh graph** button (circular arrow) in the graph toolbar.
 
 ### Creating an edge
 
-5. **Switch to a graph view** (Leaves Panel Graph or Detail Graph tab) — edges cannot be created from the list view.
+5. **Switch to the *Graph* tab** — edges cannot be created from the list view.
 
 6. **Initiate edge creation** by dragging from a node's connector handle to the target node, or via the node action menu (depends on the connector). The graph offers a *Source* and *Target* selection prompt — confirm both.
 
@@ -113,9 +107,9 @@ A flat, grouped list. Acts as the read-only / mobile fallback to the graph.
 
 ## Tips & gotchas
 
+- **A subsystem created from the graph appears there only if parent-child edges are shown.** They are hidden by default in the Detail Graph.
 - **Parent-child is hidden by default in Detail Graph.** If you want to see the structural edge, enable it in the relationship-type filter — but for browsing the hierarchy, the tree on the left is faster.
 - **Direction matters.** *Cooled from A* means the cooling supply flows *from* A into this system. Read the direction label carefully; the graph also shows direction with arrows.
-- **Use the Leaves Panel Graph when reorganizing.** It shows children of the current parent, so you see siblings at a glance — useful when you need to move dependencies during a refactor.
 - **Spare relationships** appear here too, but the Spare Parts table on its own tab is a more useful view if you only care about coverage. See [Managing spare parts](./managing-spare-parts.md).
 - **Edge counts on the side panel** include all relationship types — if a number looks high, the parent-child edge is included.
 - **Deletion is permanent.** Edges have no soft-delete; the only way to restore one is to recreate it.

@@ -22,10 +22,6 @@ jest.mock('@/hooks/useWarningModal', () => ({
     default: jest.fn(() => (cb: () => void) => () => cb()),
 }))
 
-jest.mock('@/modules/catalogue/hooks/useCategoryUid', () => ({
-    useCategoryUid: jest.fn(() => 'parent-1'),
-}))
-
 jest.mock('../../../hooks/useCategoryList', () => ({
     useCategoryList: jest.fn(() => ({ refetch: jest.fn() })),
 }))
@@ -38,15 +34,11 @@ jest.mock('@tanstack/react-query', () => {
     }
 })
 
-jest.mock('../../categoryEdit/components/CopyCategoryButton', () => ({
-    CopyCategoryButton: () => <button>copy</button>,
-}))
 jest.mock('../../categoryEdit/components/DeleteCategoryButton', () => ({
     DeleteCategoryButton: () => <button>delete</button>,
 }))
 jest.mock('../../categoryEdit/components/EditCategoryButton', () => ({
     EditCategoryButton: () => <button>edit</button>,
-    EditCategorySheetContent: () => null,
 }))
 
 const mockUsePermission = usePermission as unknown as jest.Mock

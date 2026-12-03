@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/context-menu'
 import { message } from '@/i18n/src/messages'
 
+import type { GraphNodeHierarchyMenu } from '../../types/graph'
+
 interface SystemNodeData {
     name: string
     systemCode?: string | null
@@ -24,12 +26,33 @@ interface SystemNodeData {
     onExpand?: (uid: string) => void
     onLoadMore?: (uid: string) => void
     onViewDetail?: (uid: string) => void
-    onContextMenuChange?: (open: boolean) => void
+    onEdit?: (uid: string) => void
+    hierarchyMenu?: GraphNodeHierarchyMenu
     onCopySystem?: (uid: string) => void
     onPasteSystem?: (uid: string) => void
+    onDeleteSystem?: (uid: string, name: string) => void
     copiedSystemUid?: string | null
     hiddenRelationshipsCount?: number
     [key: string]: unknown
+}
+
+// Graph only offers creating a subsystem (same rules as the tree / leaves menus);
+// folder/leaf conversion lives in the tree, the leaves table and the detail.
+const HierarchyMenuItems = ({ menu }: { menu: GraphNodeHierarchyMenu }) => {
+    const { formatMessage: fm } = useIntl()
+
+    return (
+        <>
+            <ContextMenuSeparator />
+            <ContextMenuItem
+                onSelect={menu.onCreateSubsystem}
+                disabled={!menu.canEdit || !menu.canCreate}
+                data-testid="context-create-system"
+            >
+                {fm({ id: message.systemHierarchy.treeNode.createSubsystem })}
+            </ContextMenuItem>
+        </>
+    )
 }
 
 const SystemNodeComponent = ({ id, data }: NodeProps) => {
@@ -45,9 +68,11 @@ const SystemNodeComponent = ({ id, data }: NodeProps) => {
         onExpand,
         onLoadMore,
         onViewDetail,
-        onContextMenuChange,
+        onEdit,
+        hierarchyMenu,
         onCopySystem,
         onPasteSystem,
+        onDeleteSystem,
         copiedSystemUid,
         hiddenRelationshipsCount,
     } = data as unknown as SystemNodeData
@@ -57,7 +82,7 @@ const SystemNodeComponent = ({ id, data }: NodeProps) => {
     const canPaste = !!copiedSystemUid && copiedSystemUid !== id
 
     return (
-        <ContextMenu onOpenChange={onContextMenuChange}>
+        <ContextMenu>
             <ContextMenuTrigger asChild>
                 <div
                     className={`group relative rounded-lg border-2 shadow-sm px-3 py-2 min-w-[160px] max-w-[220px] ${nodeClasses} ${selectionRing}`}
@@ -121,6 +146,12 @@ const SystemNodeComponent = ({ id, data }: NodeProps) => {
                 >
                     {fm({ id: message.systemHierarchy.graph.actions.viewDetail })}
                 </ContextMenuItem>
+                {onEdit && (
+                    <ContextMenuItem onSelect={() => onEdit(id)} data-testid="context-edit-system">
+                        {fm({ id: message.systemHierarchy.graph.actions.edit })}
+                    </ContextMenuItem>
+                )}
+                {hierarchyMenu && <HierarchyMenuItems menu={hierarchyMenu} />}
                 {(onCopySystem || onPasteSystem) && <ContextMenuSeparator />}
                 {onCopySystem && (
                     <ContextMenuItem
@@ -138,6 +169,18 @@ const SystemNodeComponent = ({ id, data }: NodeProps) => {
                     >
                         {fm({ id: message.systemHierarchy.copy.pasteSystem })}
                     </ContextMenuItem>
+                )}
+                {onDeleteSystem && (
+                    <>
+                        <ContextMenuSeparator />
+                        <ContextMenuItem
+                            onSelect={() => onDeleteSystem(id, name)}
+                            className="text-destructive focus:text-destructive"
+                            data-testid="context-delete-system"
+                        >
+                            {fm({ id: message.systemHierarchy.delete.menuItem })}
+                        </ContextMenuItem>
+                    </>
                 )}
             </ContextMenuContent>
         </ContextMenu>

@@ -23,6 +23,7 @@ interface UseRelationshipGraphScopesResult {
     loadMoreLoading: Record<string, boolean>
     expandedScopeUids: string[]
     registerExpandedScopeUid: (uid: string) => void
+    dropExpandedScope: (uid: string) => void
     setActiveScopeKey: (scopeKey: string | null) => void
     setNodeScopeMeta: (uid: string, meta?: RelationshipGraphMeta) => void
     setNodeScopesMeta: (nodeScopes: Record<string, RelationshipGraphMeta | undefined>) => void
@@ -81,6 +82,23 @@ export const useRelationshipGraphScopes = ({
         setExpandedScopeUids(prev => (prev.includes(uid) ? prev : [...prev, uid]))
     }, [])
 
+    // A deleted system's scope: not re-fetched (404), no stale load-more state, and the
+    // load-more panel falls back to the graph scope if it was the active one.
+    const dropExpandedScope = useCallback(
+        (uid: string) => {
+            const scopeKey = toNodeScopeKey(uid)
+            setExpandedScopeUids(prev => prev.filter(scopeUid => scopeUid !== uid))
+            setScopeStates(prev => {
+                if (!(scopeKey in prev)) return prev
+                const next = { ...prev }
+                delete next[scopeKey]
+                return next
+            })
+            setActiveScopeKey(prev => (prev === scopeKey ? graphScopeKey : prev))
+        },
+        [graphScopeKey],
+    )
+
     const setNodeScopeMeta = useCallback((uid: string, meta?: RelationshipGraphMeta) => {
         const scopeKey = toNodeScopeKey(uid)
         setScopeStates(prev => ({
@@ -129,6 +147,7 @@ export const useRelationshipGraphScopes = ({
             loadMoreLoading,
             expandedScopeUids,
             registerExpandedScopeUid,
+            dropExpandedScope,
             setActiveScopeKey,
             setNodeScopeMeta,
             setNodeScopesMeta,
@@ -141,6 +160,7 @@ export const useRelationshipGraphScopes = ({
             loadMoreLoading,
             expandedScopeUids,
             registerExpandedScopeUid,
+            dropExpandedScope,
             setActiveScopeKey,
             setNodeScopeMeta,
             setNodeScopesMeta,

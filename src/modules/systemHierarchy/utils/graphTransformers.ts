@@ -4,6 +4,7 @@ import type { SystemGraphResponse } from '@/modules/shared/d3/graph/types'
 
 import type {
     GraphLayoutMode,
+    GraphNodeHierarchyMenu,
     RelationshipGraphEdge,
     RelationshipGraphMeta,
     RelationshipGraphNode,
@@ -22,9 +23,11 @@ interface ToReactFlowNodesOptions {
     onExpand?: (uid: string) => void
     onLoadMore?: (uid: string) => void
     onViewDetail?: (uid: string) => void
-    onContextMenuChange?: (open: boolean) => void
+    onEdit?: (uid: string) => void
+    getHierarchyMenu?: (node: RelationshipGraphNode) => GraphNodeHierarchyMenu
     onCopySystem?: (uid: string) => void
     onPasteSystem?: (uid: string) => void
+    onDeleteSystem?: (uid: string, name: string) => void
     copiedSystemUid?: string | null
     hiddenRelationshipsByNodeUid?: Record<string, number>
 }
@@ -50,13 +53,25 @@ export const toReactFlowNodes = (
             onExpand: options?.onExpand,
             onLoadMore: options?.onLoadMore,
             onViewDetail: options?.onViewDetail,
-            onContextMenuChange: options?.onContextMenuChange,
+            onEdit: options?.onEdit,
+            hierarchyMenu: options?.getHierarchyMenu?.(node),
             onCopySystem: options?.onCopySystem,
             onPasteSystem: options?.onPasteSystem,
+            onDeleteSystem: options?.onDeleteSystem,
             copiedSystemUid: options?.copiedSystemUid,
             hiddenRelationshipsCount: options?.hiddenRelationshipsByNodeUid?.[node.uid] ?? 0,
         },
     }))
+
+/** The local expansion state without a (deleted) node and its edges. */
+export const withoutGraphNode = (
+    nodes: RelationshipGraphNode[],
+    edges: RelationshipGraphEdge[],
+    uid: string,
+) => ({
+    nodes: nodes.filter(node => node.uid !== uid),
+    edges: edges.filter(edge => edge.source !== uid && edge.target !== uid),
+})
 
 export const toReactFlowEdges = (apiEdges: RelationshipGraphEdge[]): Edge[] =>
     apiEdges.map(edge => ({
@@ -117,6 +132,7 @@ export const fromSystemGraphResponse = (raw: SystemGraphResponse): RelationshipG
                               name: n.properties.systemType ?? '',
                           }
                         : null,
+                itemUsageUid: n.properties.itemUsageUid ?? null,
             }),
         ),
         links: raw.links

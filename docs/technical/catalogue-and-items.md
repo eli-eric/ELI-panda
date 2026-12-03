@@ -134,7 +134,7 @@ flowchart LR
     F --> Stats["CatalogueStatistics"]
 ```
 
-`Catalogue.cont.tsx` hosts a category browser on the left (`CategoryList`), a filter sheet, and a shared `CatalogueTable` for items. The selected category is held in the URL via `?category=...` (`useQueryState('category', …)` from `next-usequerystate`); `useCatalogueItems(tableId, undefined, true)` honours that filter alongside the rest of the table state.
+`Catalogue.cont.tsx` hosts a category browser on the left (`CategoryList`), a filter sheet, and a shared `CatalogueTable` for items. The selected category is held in the URL via `?category=...` (`useQueryState('category', …)` from `nuqs`); `useCatalogueItems(tableId, undefined, true)` honours that filter alongside the rest of the table state.
 
 `CatalogueItem.cont.tsx` is the detail / edit page. It mounts:
 
@@ -151,11 +151,10 @@ All catalogue reads and writes go through REST endpoints from `src/utils/getEndp
 | Endpoint key | Path | Used by |
 |---|---|---|
 | `catalogueCategories` | `/catalogue/categories${path}` | Category list |
-| `catalogueCategoryEdit` | `/catalogue/category{uid?}` | Category create/edit |
+| `catalogueCategoryEdit` | `/catalogue/category/{uid}` | Category read/edit/delete (create is disabled — API returns 403) |
 | `catalogueCategoryImage` | `/catalogue/category/{uid}/image` | Category image |
 | `catalogueCategoryProperties` | `/catalogue/category/{uid}/properties${query}` | Property schema hydration |
 | `cataloguePhysicalItemProperties` | `/catalogue/category/{uid}/physical-item-properties` | Physical-item form fields |
-| `catalogueCategoryCopy` | `/catalogue/category/{uid}/copy` | Category copy |
 | `catalogueItems` | `/catalogue/items${query}` | Items list (filterable, paginated) |
 | `catalogueItem` | `/catalogue/item{uid?}` | Item create / read / update |
 | `catalogueItemImage` | `/catalogue/item/{uid}/image` | Item image |

@@ -1,7 +1,12 @@
 import type { Edge, Node } from '@xyflow/react'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 
-import type { GraphLayoutMode, RelationshipGraphEdge, RelationshipGraphNode } from '../types/graph'
+import type {
+    GraphLayoutMode,
+    GraphNodeHierarchyMenu,
+    RelationshipGraphEdge,
+    RelationshipGraphNode,
+} from '../types/graph'
 import { GRAPH_LAYOUT_MODES } from '../types/graph'
 import { SYSTEM_LEVEL_LABELS } from '../utils/graphColors'
 import { applyHorizontalLayout, applyVerticalLayout } from '../utils/graphLayout'
@@ -16,9 +21,11 @@ interface UseRelationshipGraphFlowParams {
     onExpand: (uid: string) => void
     onNodeLoadMore: (uid: string) => void
     onViewDetail: (uid: string) => void
-    onContextMenuChange: (open: boolean) => void
+    onEdit: (uid: string) => void
+    getHierarchyMenu?: (node: RelationshipGraphNode) => GraphNodeHierarchyMenu
     onCopySystem?: (uid: string) => void
     onPasteSystem?: (uid: string) => void
+    onDeleteSystem?: (uid: string, name: string) => void
     copiedSystemUid?: string | null
     onGraphChanged: () => void
 }
@@ -40,9 +47,11 @@ export const useRelationshipGraphFlow = ({
     onExpand,
     onNodeLoadMore,
     onViewDetail,
-    onContextMenuChange,
+    onEdit,
+    getHierarchyMenu,
     onCopySystem,
     onPasteSystem,
+    onDeleteSystem,
     copiedSystemUid,
     onGraphChanged,
 }: UseRelationshipGraphFlowParams): UseRelationshipGraphFlowResult => {
@@ -57,9 +66,11 @@ export const useRelationshipGraphFlow = ({
                 onExpand,
                 onLoadMore: onNodeLoadMore,
                 onViewDetail,
-                onContextMenuChange,
+                onEdit,
+                getHierarchyMenu,
                 onCopySystem,
                 onPasteSystem,
+                onDeleteSystem,
                 copiedSystemUid,
                 hiddenRelationshipsByNodeUid,
             }),
@@ -69,9 +80,11 @@ export const useRelationshipGraphFlow = ({
             onExpand,
             onNodeLoadMore,
             onViewDetail,
-            onContextMenuChange,
+            onEdit,
+            getHierarchyMenu,
             onCopySystem,
             onPasteSystem,
+            onDeleteSystem,
             copiedSystemUid,
             hiddenRelationshipsByNodeUid,
         ],

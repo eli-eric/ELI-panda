@@ -25,7 +25,6 @@ interface RelationshipGraphComponentProps {
     isRefreshing?: boolean
     isRelationshipFilterActive?: boolean
     onInit?: (instance: ReactFlowInstance) => void
-    onNodeClick?: (event: React.MouseEvent, node: Node) => void
     onEdgeClick?: (event: React.MouseEvent, edge: Edge) => void
     nodeTypes?: NodeTypes
     edgeTypes?: EdgeTypes
@@ -52,7 +51,6 @@ export const RelationshipGraphComponent: FC<RelationshipGraphComponentProps> = (
     isRefreshing = false,
     isRelationshipFilterActive = false,
     onInit,
-    onNodeClick,
     onEdgeClick,
     nodeTypes,
     edgeTypes,
@@ -97,7 +95,6 @@ export const RelationshipGraphComponent: FC<RelationshipGraphComponentProps> = (
                 nodes={nodes}
                 edges={edges}
                 onInit={onInit}
-                onNodeClick={onNodeClick}
                 onEdgeClick={onEdgeClick}
                 nodeTypes={nodeTypes}
                 edgeTypes={edgeTypes}
