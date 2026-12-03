@@ -22,9 +22,9 @@ describe('buildQuickNavItems', () => {
             PATH.ROOM_CARDS,
             PATH.PUBLICATIONS,
             PATH.SERVICES,
+            PATH.LAYOUT,
             PATH.CODEBOOKS,
             PATH.ADMIN_USERS,
-            PATH.LAYOUT,
         ])
     })
 
@@ -40,14 +40,14 @@ describe('buildQuickNavItems', () => {
             i => i.title,
         )
 
-        expect(titles).toEqual(['Orders', 'Services', 'Codebooks', 'Layout'])
+        expect(titles).toEqual(['Orders', 'Services', 'Layout', 'Codebooks'])
     })
 
-    it('offers Layout to every user (basics role), but not in the sidebar', () => {
+    it('offers Layout to every user (basics role), in the sidebar too', () => {
         expect(buildQuickNavItems(ALL_ITEMS, [ROLE.BASICS]).map(i => i.url)).toContain(
             PATH.LAYOUT,
         )
-        expect(SIDEBAR_URLS).not.toContain(PATH.LAYOUT)
+        expect(SIDEBAR_URLS).toContain(PATH.LAYOUT)
     })
 
     it('returns nothing without roles', () => {

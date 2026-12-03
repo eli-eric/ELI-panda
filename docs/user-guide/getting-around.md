@@ -59,7 +59,7 @@ The dashboard is the landing page after sign-in (click the logo in the sidebar t
 | Section | What it shows |
 |---|---|
 | **Recently visited** | Three columns — *Systems*, *Orders*, *Catalogue* — each with the 5 entities whose detail you opened most recently: name, code / number when there is one, and how long ago. Click an entry to reopen its detail (systems open in the Systems Explorer, catalogue items in the Catalogue Explorer). **Clear** empties the list. |
-| **Quick navigation** | A compact link per module you have access to — the same modules, labels and role rules as the sidebar. *Systems* and *Catalogue* open their explorers. Plus a **Layout** link (facility layout), available to everyone and not in the sidebar. |
+| **Quick navigation** | A compact link per module you have access to — the same modules, labels and role rules as the sidebar. *Systems* and *Catalogue* open their explorers. This includes **Layout** (facility layout), available to everyone. |
 | **GENERAL FILES** | Shared documents and links. Uploading is limited to the dashboard-files administrators. |
 | **Physical Items Statistics** | Counts of physical items by usage (spare parts, in-system parts, stock, …), filterable by facility. |
 | **Support / Feedback** | A mail link at the bottom of the page for feedback on the app. |
