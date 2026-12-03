@@ -13,7 +13,7 @@ Manage the taxonomy here so the rest of the application has a stable vocabulary.
 - `system-types-edit` — full edit. Create, rename, and delete groups; create, rename, and delete types; edit the per-type *code*, *mask*, and *system attribute*.
 - `admin` alone does **not** open the page — the API accepts only `system-types-edit` for group / type changes. Admins who manage the taxonomy need `system-types-edit` too.
 
-The *System Type Edit* sidebar entry (under *Systems*) is shown to exactly these two roles.
+The page opens for anyone with `system-types-view` or `system-types-edit`. The *System Type Edit* sidebar entry shows for the same two roles, but it sits under the *Systems* group, which itself needs `systems-view` — without it, open the page via its URL (`/system/type-edit`). The group and type lists are also read with `systems-view`, so in practice users need `systems-view` too.
 
 **Personas (today):**
 

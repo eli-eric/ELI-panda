@@ -82,7 +82,7 @@ The two panes are independent — typically you set them up so one shows the sou
 ## Tips & gotchas
 
 - **Filter aggressively before dragging.** With wide trees the destination can be many screens of scrolling away from the source. Filter the destination pane to the right area first.
-- **Refresh after another user's move.** Page state is not pushed; if a teammate moves a system you are about to drag, your view may be stale. The *Refresh* button on each pane forces a refetch.
+- **Refresh after another user's move.** Page state is not pushed; if a teammate moves a system you are about to drag, your view may be stale. The panes have no *Refresh* button — reload the page to refetch.
 - **Edit during the move only when ownership genuinely changes.** Use the move dialog for the minimum field changes needed (typically a new responsible person/team); leave bigger edits for the detail page so they show up cleanly in the change history.
 - **The source's subtree comes along.** Moving a key system also moves every child beneath it. Be sure to inspect the destination before dropping — you are relocating a branch, not just a row.
 - **Audit trail is preserved.** If you change your mind, the previous parent is recorded; you can drag the system back without losing identity.
