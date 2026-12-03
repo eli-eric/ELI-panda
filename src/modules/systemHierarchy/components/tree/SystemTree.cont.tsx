@@ -13,7 +13,9 @@ import { useCreateSubsystemAction } from '../../hooks/useCreateSubsystemAction'
 import { useDeleteSystemAction } from '../../hooks/useDeleteSystemAction'
 import { useHierarchyNavigation } from '../../hooks/useHierarchyNavigation'
 import { useSystemCopyPaste } from '../../hooks/useSystemCopyPaste'
+import { useTreeNodeFlagAction } from '../../hooks/useTreeNodeFlagAction'
 import { useHierarchyStore } from '../../store/useHierarchyStore'
+import { collectConvertibleToLeafUids } from '../../utils/predicates'
 import { findHierarchyPath } from '../../utils/treePath'
 import { collectAllNodeUids, filterTree } from '../../utils/treeSearch'
 import { SystemTreeComponent } from './SystemTree.comp'
@@ -28,6 +30,7 @@ export const SystemTreeContainer: FC = () => {
     const { copiedSystemUid, canEdit, handleCopySystem, handlePasteSystem } = useSystemCopyPaste()
     const { handleCreateSubsystem } = useCreateSubsystemAction()
     const { handleDeleteSystem } = useDeleteSystemAction()
+    const { handleConvertToLeaf } = useTreeNodeFlagAction()
 
     const [searchInput, setSearchInput] = useState('')
     const [search, setSearch] = useState('')
@@ -41,6 +44,8 @@ export const SystemTreeContainer: FC = () => {
     }, [searchInput])
 
     const filteredNodes = useMemo(() => filterTree(nodes, search), [nodes, search])
+    // from the full tree: search drops children, which would wrongly enable Convert to leaf
+    const convertibleToLeafUids = useMemo(() => collectConvertibleToLeafUids(nodes), [nodes])
 
     const handleSelect = useCallback(
         (uid: string) => {
@@ -133,6 +138,8 @@ export const SystemTreeContainer: FC = () => {
                         onPasteSystem={handlePasteSystem}
                         onCreateSubsystem={handleCreateSubsystem}
                         onDeleteSystem={handleDeleteSystem}
+                        onConvertToLeaf={handleConvertToLeaf}
+                        convertibleToLeafUids={convertibleToLeafUids}
                     />
                 )}
             </div>

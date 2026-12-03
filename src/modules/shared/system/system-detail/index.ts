@@ -18,6 +18,7 @@ export {
     SystemClassificationFields,
     SystemDescriptionField,
     SystemNameField,
+    SystemTreeNodeField,
 } from './components/SystemDetailFields.cont'
 export { SystemImagePanel } from './components/SystemImagePanel.comp'
 export { hasEmployeeAssignments, SystemPeopleFields } from './components/SystemPeopleFields.cont'
@@ -53,3 +54,5 @@ export {
     isNotFoundError,
     isStaleConflict,
 } from './utils/systemErrors'
+export type { TreeNodeLockReason } from './utils/treeNodePredicates'
+export { getTreeNodeLockReason, isTreeNodeLocked } from './utils/treeNodePredicates'

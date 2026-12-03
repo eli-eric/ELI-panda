@@ -36,6 +36,12 @@ const renderNode = (props = defaultProps) =>
                 'systemHierarchy.copy.copySystem': 'Copy System',
                 'systemHierarchy.copy.pasteSystem': 'Paste System',
                 'systemHierarchy.delete.menuItem': 'Delete System',
+                'systemHierarchy.graph.actions.edit': 'Edit System',
+                'systemHierarchy.graph.actions.hierarchyUnknown': 'Tree still loading',
+                'systemHierarchy.treeNode.createSubsystem': 'Create subsystem',
+                'systemHierarchy.treeNode.convertToFolder': 'Convert to folder',
+                'systemHierarchy.treeNode.convertToLeaf': 'Convert to leaf',
+                'systemHierarchy.treeNode.convertToLeafDisabled': 'Only an empty folder',
             }}
         >
             <ReactFlowProvider>
@@ -226,5 +232,87 @@ describe('SystemNode', () => {
         fireEvent.contextMenu(screen.getByTestId('system-node'))
         fireEvent.click(screen.getByText('Delete System'))
         expect(onDeleteSystem).toHaveBeenCalledWith('n1', 'Pump A')
+    })
+
+    it('calls onEdit with node id when Edit System is clicked', () => {
+        const onEdit = jest.fn()
+        renderNode({ ...defaultProps, data: { ...defaultProps.data, onEdit } } as any)
+        fireEvent.contextMenu(screen.getByTestId('system-node'))
+        fireEvent.click(screen.getByText('Edit System'))
+        expect(onEdit).toHaveBeenCalledWith('n1')
+    })
+
+    describe('hierarchy actions', () => {
+        const menu = (overrides: Record<string, unknown> = {}) => ({
+            canEdit: true,
+            canCreate: true,
+            isFlagKnown: true,
+            canConvertToFolder: true,
+            canConvertToLeaf: false,
+            onCreateSubsystem: jest.fn(),
+            onConvertToFolder: jest.fn(),
+            onConvertToLeaf: jest.fn(),
+            ...overrides,
+        })
+        const renderWithMenu = (hierarchyMenu: ReturnType<typeof menu>) => {
+            renderNode({ ...defaultProps, data: { ...defaultProps.data, hierarchyMenu } } as any)
+            fireEvent.contextMenu(screen.getByTestId('system-node'))
+        }
+
+        it('omits the actions when no hierarchy menu is given', () => {
+            renderNode()
+            fireEvent.contextMenu(screen.getByTestId('system-node'))
+            expect(screen.queryByTestId('context-create-system')).not.toBeInTheDocument()
+            expect(screen.queryByTestId('context-convert-to-folder')).not.toBeInTheDocument()
+        })
+
+        it('creates a subsystem and converts to folder through the bound handlers', () => {
+            const hierarchyMenu = menu()
+            renderWithMenu(hierarchyMenu)
+
+            fireEvent.click(screen.getByTestId('context-create-system'))
+            expect(hierarchyMenu.onCreateSubsystem).toHaveBeenCalled()
+        })
+
+        it('enables only the allowed conversion', () => {
+            renderWithMenu(menu())
+            expect(screen.getByTestId('context-convert-to-folder')).not.toHaveAttribute(
+                'data-disabled',
+            )
+            expect(screen.getByTestId('context-convert-to-leaf')).toHaveAttribute('data-disabled')
+            expect(screen.getByTestId('context-convert-to-leaf')).toHaveAttribute(
+                'title',
+                'Only an empty folder',
+            )
+        })
+
+        it('converts to leaf when allowed', () => {
+            const hierarchyMenu = menu({ canConvertToFolder: false, canConvertToLeaf: true })
+            renderWithMenu(hierarchyMenu)
+            fireEvent.click(screen.getByTestId('context-convert-to-leaf'))
+            expect(hierarchyMenu.onConvertToLeaf).toHaveBeenCalled()
+        })
+
+        it('disables create when the level allows no children', () => {
+            renderWithMenu(menu({ canCreate: false }))
+            expect(screen.getByTestId('context-create-system')).toHaveAttribute('data-disabled')
+        })
+
+        it('disables everything without edit rights', () => {
+            renderWithMenu(menu({ canEdit: false, canConvertToLeaf: true }))
+            expect(screen.getByTestId('context-create-system')).toHaveAttribute('data-disabled')
+            expect(screen.getByTestId('context-convert-to-folder')).toHaveAttribute('data-disabled')
+            expect(screen.getByTestId('context-convert-to-leaf')).toHaveAttribute('data-disabled')
+        })
+
+        it('explains disabled conversions while the tree is still loading', () => {
+            renderWithMenu(
+                menu({ isFlagKnown: false, canConvertToFolder: false, canConvertToLeaf: false }),
+            )
+            expect(screen.getByTestId('context-convert-to-folder')).toHaveAttribute(
+                'title',
+                'Tree still loading',
+            )
+        })
     })
 })

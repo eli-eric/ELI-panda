@@ -1622,6 +1622,10 @@ export const messages = {
             owner: 'Owner',
             team: 'Team',
             attribute: 'Attribute',
+            isTreeNode: 'Folder (show in tree)',
+            isTreeNodeRootTooltip: 'Top-level systems always show in the tree.',
+            isTreeNodeLockedTooltip:
+                'A system with subsystems is always a folder. Move or delete its subsystems first.',
             noneEntered: 'None entered',
             clickToEdit: 'Click to edit',
         },
@@ -1661,9 +1665,24 @@ export const messages = {
             created: 'System created successfully',
             saveFailed: 'Failed to create system',
             noAllowedLevels: 'No system levels can be created under this parent.',
+            isTreeNode: 'Folder (show in tree)',
+            isTreeNodeHelp:
+                'A folder appears in the system tree even before it has subsystems. Leave unchecked for an end system.',
             validation: {
                 nameRequired: 'Name is required',
             },
+        },
+        treeNode: {
+            convertToFolder: 'Convert to folder',
+            convertToLeaf: 'Convert to leaf',
+            convertToLeafDisabled:
+                'Only a folder without subsystems can become a leaf. Top-level systems always stay in the tree.',
+            converting: 'Converting system...',
+            convertedToFolder: '"{name}" is now a folder',
+            convertedToLeaf: '"{name}" is now a leaf',
+            hasSubsystems: 'Cannot convert "{name}" to a leaf: it still has subsystems.',
+            error: 'Failed to convert "{name}".',
+            createSubsystem: 'Create subsystem',
         },
         delete: {
             menuItem: 'Delete System',
@@ -1847,7 +1866,10 @@ export const messages = {
             actions: {
                 expand: 'Expand',
                 viewDetail: 'View Detail',
+                edit: 'Edit System',
                 loadMore: 'Load 10 More',
+                hierarchyUnknown: 'The system tree is still loading — try again in a moment.',
+                refresh: 'Refresh graph',
             },
             loadMore: {
                 title: 'More Relationships',

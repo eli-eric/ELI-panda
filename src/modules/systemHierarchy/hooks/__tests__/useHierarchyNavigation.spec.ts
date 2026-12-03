@@ -56,6 +56,14 @@ describe('useHierarchyNavigation', () => {
         expect(lastPushedQuery()).toEqual({ parent: 'A', leaf: 'X', tab: 'detail' })
     })
 
+    it('openLeafUnderParent moves the parent and opens the leaf in one navigation', () => {
+        mockQuery = { parent: 'X', page: '3' }
+        const { result } = renderHook(() => useHierarchyNavigation(), { wrapper })
+        act(() => result.current.openLeafUnderParent('P', 'X'))
+        expect(mockPush).toHaveBeenCalledTimes(1)
+        expect(lastPushedQuery()).toEqual({ parent: 'P', leaf: 'X', tab: 'detail' })
+    })
+
     describe('sticky tab', () => {
         it('selectLeaf from leaves table opens the last tab the user picked', () => {
             useHierarchyStore.setState({ lastTab: 'physical-item' })

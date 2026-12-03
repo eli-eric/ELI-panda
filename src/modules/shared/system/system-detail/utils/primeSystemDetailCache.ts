@@ -20,6 +20,8 @@ const buildPlaceholderDetail = (uid: string, hint: OptimisticSystemHint): System
     systemAlias: null,
     systemLevel: hint.systemLevel ?? null,
     lastUpdateTime: null,
+    // unknown until the real fetch lands
+    isTreeNode: false,
     parentUid: hint.parentPath?.at(-1)?.uid ?? null,
     parentPath: hint.parentPath ?? [],
     systemType: null,

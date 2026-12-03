@@ -25,7 +25,6 @@ interface RelationshipGraphCanvasProps {
     showBackToGraph: boolean
     onBackToGraph: () => void
     onLoadMore: (type: string) => void
-    onNodeClick: (event: MouseEvent, node: Node) => void
     onEdgeClick: (event: MouseEvent, edge: Edge) => void
 }
 
@@ -41,7 +40,6 @@ export const RelationshipGraphCanvas: FC<RelationshipGraphCanvasProps> = ({
     showBackToGraph,
     onBackToGraph,
     onLoadMore,
-    onNodeClick,
     onEdgeClick,
 }) => (
     <div className="flex-1 relative">
@@ -52,7 +50,6 @@ export const RelationshipGraphCanvas: FC<RelationshipGraphCanvasProps> = ({
                 isLoading={isLoading}
                 isRefreshing={isRefreshing}
                 isRelationshipFilterActive={isRelationshipFilterActive}
-                onNodeClick={onNodeClick}
                 onEdgeClick={onEdgeClick}
                 nodeTypes={nodeTypes}
                 edgeTypes={edgeTypes}

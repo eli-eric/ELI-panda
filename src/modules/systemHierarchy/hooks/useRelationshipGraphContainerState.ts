@@ -8,6 +8,8 @@ import { isNodeScopeKey, toGraphScopeKey } from '../utils/graphScope'
 import { useRelationshipGraph } from './queries/useRelationshipGraph'
 import { useDeleteSystemAction } from './useDeleteSystemAction'
 import type { GraphFiltersApi } from './useGraphFilters'
+import { useGraphHierarchyActions } from './useGraphHierarchyActions'
+import { useGraphMutationRefresh } from './useGraphMutationRefresh'
 import { useHierarchyNavigation } from './useHierarchyNavigation'
 import { useRelationshipGraphApiQuery } from './useRelationshipGraphApiQuery'
 import { useRelationshipGraphExpansionActions } from './useRelationshipGraphExpansionActions'
@@ -80,6 +82,7 @@ export const useRelationshipGraphContainerState = ({
         loadMoreLoading,
         expandedScopeUids,
         registerExpandedScopeUid,
+        dropExpandedScope,
         setActiveScopeKey,
         setNodeScopeMeta,
         setNodeScopesMeta,
@@ -118,39 +121,54 @@ export const useRelationshipGraphContainerState = ({
         loadMoreLoading,
     })
 
-    const { handleContextMenuChange, handleViewDetail, handleNodeClick, handleEdgeClick } =
-        useRelationshipGraphInteractions({
-            mergedNodes,
-            mergedEdges,
-            selectLeaf,
-            openSystemEdit,
-            openModal,
-        })
+    const { handleViewDetail, handleEdit, handleEdgeClick } = useRelationshipGraphInteractions({
+        mergedNodes,
+        mergedEdges,
+        selectLeaf,
+        openSystemEdit,
+        openModal,
+    })
 
-    const { handleExpand, handleLoadMore, handleNodeLoadMore } =
-        useRelationshipGraphExpansionActions({
-            apiFilterQuery,
-            initialScopeQuery,
-            graphScopeKey,
-            expandedScopeUids,
-            activeScopeKey,
-            scopeStates,
-            relationshipTypeFilters: filters.relationshipTypes,
-            addGraphExpanded: addExpanded,
-            setGraphExpanded: setExpanded,
-            registerExpandedScopeUid,
-            setNodeScopeMeta,
-            setNodeScopesMeta,
-            applyPageToScopeState,
-            setLoadMoreTypeLoading,
-            setActiveScopeKey,
-            onGraphChanged,
-        })
+    const {
+        handleExpand,
+        handleLoadMore,
+        handleNodeLoadMore,
+        refreshGraph,
+        handleNodeDeleted,
+        isRefreshing: isRefreshingGraph,
+    } = useRelationshipGraphExpansionActions({
+        apiFilterQuery,
+        initialScopeQuery,
+        graphScopeKey,
+        expandedScopeUids,
+        expandedNodes,
+        expandedEdges,
+        activeScopeKey,
+        scopeStates,
+        relationshipTypeFilters: filters.relationshipTypes,
+        addGraphExpanded: addExpanded,
+        setGraphExpanded: setExpanded,
+        registerExpandedScopeUid,
+        dropExpandedScope,
+        setNodeScopeMeta,
+        setNodeScopesMeta,
+        applyPageToScopeState,
+        setLoadMoreTypeLoading,
+        setActiveScopeKey,
+        onGraphChanged,
+    })
 
     const { copiedSystemUid, canEdit, handleCopySystem, handlePasteSystem } = useSystemCopyPaste({
         onExpandNode: handleExpand,
     })
-    const { handleDeleteSystem } = useDeleteSystemAction()
+
+    // graph mutations stay in the graph and keep its expansion state in step
+    const { handleSystemCreated, handleSystemDeleted } = useGraphMutationRefresh({
+        handleExpand,
+        handleNodeDeleted,
+    })
+    const { getHierarchyMenu } = useGraphHierarchyActions({ onCreated: handleSystemCreated })
+    const { handleDeleteSystem } = useDeleteSystemAction({ onDeleted: handleSystemDeleted })
 
     const { layoutMode, systemLevels, rfNodes, rfEdges, handleLayoutChange } =
         useRelationshipGraphFlow({
@@ -162,7 +180,8 @@ export const useRelationshipGraphContainerState = ({
             onExpand: handleExpand,
             onNodeLoadMore: handleNodeLoadMore,
             onViewDetail: handleViewDetail,
-            onContextMenuChange: handleContextMenuChange,
+            onEdit: handleEdit,
+            getHierarchyMenu,
             onCopySystem: canEdit ? handleCopySystem : undefined,
             onPasteSystem: canEdit ? handlePasteSystem : undefined,
             onDeleteSystem: canEdit ? handleDeleteSystem : undefined,
@@ -186,6 +205,9 @@ export const useRelationshipGraphContainerState = ({
             onSystemTypeChange: setSystemType,
             onToggleRelationshipType: toggleRelationshipType,
             onResetFilters: resetFilters,
+            onRefresh: () => void refreshGraph(),
+            // the whole refresh (root + expanded scopes), not only the root query
+            isRefreshing: isRefreshingGraph || isFetching,
         }),
         [
             filters,
@@ -198,6 +220,9 @@ export const useRelationshipGraphContainerState = ({
             setSystemType,
             toggleRelationshipType,
             resetFilters,
+            refreshGraph,
+            isRefreshingGraph,
+            isFetching,
         ],
     )
 
@@ -214,7 +239,6 @@ export const useRelationshipGraphContainerState = ({
             showBackToGraph: isNodeScopeKey(activeScopeKey ?? graphScopeKey),
             onBackToGraph,
             onLoadMore: handleLoadMore,
-            onNodeClick: handleNodeClick,
             onEdgeClick: handleEdgeClick,
         }),
         [
@@ -231,7 +255,6 @@ export const useRelationshipGraphContainerState = ({
             graphScopeKey,
             onBackToGraph,
             handleLoadMore,
-            handleNodeClick,
             handleEdgeClick,
         ],
     )

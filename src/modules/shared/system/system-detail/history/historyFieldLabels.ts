@@ -15,6 +15,7 @@ export const FIELD_MESSAGE_KEYS: Record<string, string> = {
     responsibleTeam: message.systemHierarchy.fields.team,
     operators: message.systemHierarchy.persons.authorizedOperators,
     maintainedBy: message.systemHierarchy.persons.maintainedBy,
+    isTreeNode: message.systemHierarchy.fields.isTreeNode,
     minimalSpareParstCount: message.systemsPage.systemDetail.form.minimalSpareParstCount.label,
     serialNumber: message.systemsPage.systemDetail.form.physicalItem.serialNumber.label,
     notes: message.systemsPage.systemDetail.form.physicalItem.notes.label,

@@ -115,7 +115,7 @@ describe('useDeleteSystemAction', () => {
         await act(async () => result.current.handleDeleteSystem('sys-1', 'Pump A'))
 
         expect(lastConfirmMessage).toBe('systemHierarchy.delete.confirm|Pump A')
-        expect(mutateAsync).toHaveBeenCalledWith({ uid: 'sys-1' })
+        expect(mutateAsync).toHaveBeenCalledWith({ uid: 'sys-1', parentUid: undefined })
         expect(mockToastPromise).toHaveBeenCalledTimes(1)
     })
 
@@ -244,6 +244,33 @@ describe('useDeleteSystemAction', () => {
         )
         expect(lastConfirmMessage).toBe('systemHierarchy.delete.confirm|Pump A NOT_RESPONSIBLE')
         expect(mockMarkConfirmed).toHaveBeenCalledWith('sys-1')
-        expect(mutateAsync).toHaveBeenCalledWith({ uid: 'sys-1' })
+        expect(mutateAsync).toHaveBeenCalledWith({ uid: 'sys-1', parentUid: undefined })
+    })
+
+    it('passes the row parent so its detail (subsystem count) refreshes', async () => {
+        const { result } = renderHook(() => useDeleteSystemAction())
+
+        await act(async () => result.current.handleDeleteSystem('leaf-1', 'Pump A', 'parent-1'))
+
+        expect(mutateAsync).toHaveBeenCalledWith({ uid: 'leaf-1', parentUid: 'parent-1' })
+    })
+
+    it('falls back to the selected tree node as parent', async () => {
+        setNavigation({ selectedParentUid: 'selected' })
+        const { result } = renderHook(() => useDeleteSystemAction())
+
+        await act(async () => result.current.handleDeleteSystem('leaf-1', 'Pump A'))
+
+        expect(mutateAsync).toHaveBeenCalledWith({ uid: 'leaf-1', parentUid: 'selected' })
+    })
+
+    it('notifies onDeleted after a successful delete', async () => {
+        const onDeleted = jest.fn()
+        const { result } = renderHook(() => useDeleteSystemAction({ onDeleted }))
+
+        await act(async () => result.current.handleDeleteSystem('sys-1', 'Pump A'))
+        getToastHandlers().success()
+
+        expect(onDeleted).toHaveBeenCalledWith('sys-1')
     })
 })
