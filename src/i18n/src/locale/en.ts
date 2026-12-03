@@ -383,6 +383,13 @@ export const messages = {
                 title: 'Move System',
                 description: 'Configure the system settings before moving it',
             },
+            toast: {
+                moving: 'Moving {name}...',
+                moved: 'System {name} was moved under {target}.',
+                moveFailed: 'System {name} was not moved and no changes were saved: {error}',
+                movedButFieldsFailed:
+                    'System {name} was moved under {target}, but its field changes were not saved: {error}',
+            },
         },
         systemsRelations: {
             assignRelation: 'Assign Relationship',
