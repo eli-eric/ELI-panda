@@ -82,7 +82,7 @@ export const useRelationshipGraphContainerState = ({
         loadMoreLoading,
         expandedScopeUids,
         registerExpandedScopeUid,
-        unregisterExpandedScopeUid,
+        dropExpandedScope,
         setActiveScopeKey,
         setNodeScopeMeta,
         setNodeScopesMeta,
@@ -129,25 +129,34 @@ export const useRelationshipGraphContainerState = ({
         openModal,
     })
 
-    const { handleExpand, handleLoadMore, handleNodeLoadMore, refreshGraph } =
-        useRelationshipGraphExpansionActions({
-            apiFilterQuery,
-            initialScopeQuery,
-            graphScopeKey,
-            expandedScopeUids,
-            activeScopeKey,
-            scopeStates,
-            relationshipTypeFilters: filters.relationshipTypes,
-            addGraphExpanded: addExpanded,
-            setGraphExpanded: setExpanded,
-            registerExpandedScopeUid,
-            setNodeScopeMeta,
-            setNodeScopesMeta,
-            applyPageToScopeState,
-            setLoadMoreTypeLoading,
-            setActiveScopeKey,
-            onGraphChanged,
-        })
+    const {
+        handleExpand,
+        handleLoadMore,
+        handleNodeLoadMore,
+        refreshGraph,
+        handleNodeDeleted,
+        isRefreshing: isRefreshingGraph,
+    } = useRelationshipGraphExpansionActions({
+        apiFilterQuery,
+        initialScopeQuery,
+        graphScopeKey,
+        expandedScopeUids,
+        expandedNodes,
+        expandedEdges,
+        activeScopeKey,
+        scopeStates,
+        relationshipTypeFilters: filters.relationshipTypes,
+        addGraphExpanded: addExpanded,
+        setGraphExpanded: setExpanded,
+        registerExpandedScopeUid,
+        dropExpandedScope,
+        setNodeScopeMeta,
+        setNodeScopesMeta,
+        applyPageToScopeState,
+        setLoadMoreTypeLoading,
+        setActiveScopeKey,
+        onGraphChanged,
+    })
 
     const { copiedSystemUid, canEdit, handleCopySystem, handlePasteSystem } = useSystemCopyPaste({
         onExpandNode: handleExpand,
@@ -155,13 +164,8 @@ export const useRelationshipGraphContainerState = ({
 
     // graph mutations stay in the graph and keep its expansion state in step
     const { handleSystemCreated, handleSystemDeleted } = useGraphMutationRefresh({
-        expandedNodes,
-        expandedEdges,
-        setExpanded,
-        unregisterExpandedScopeUid,
         handleExpand,
-        refreshGraph,
-        onGraphChanged,
+        handleNodeDeleted,
     })
     const { getHierarchyMenu } = useGraphHierarchyActions({ onCreated: handleSystemCreated })
     const { handleDeleteSystem } = useDeleteSystemAction({ onDeleted: handleSystemDeleted })
@@ -202,7 +206,8 @@ export const useRelationshipGraphContainerState = ({
             onToggleRelationshipType: toggleRelationshipType,
             onResetFilters: resetFilters,
             onRefresh: () => void refreshGraph(),
-            isRefreshing: isFetching,
+            // the whole refresh (root + expanded scopes), not only the root query
+            isRefreshing: isRefreshingGraph || isFetching,
         }),
         [
             filters,
@@ -216,6 +221,7 @@ export const useRelationshipGraphContainerState = ({
             toggleRelationshipType,
             resetFilters,
             refreshGraph,
+            isRefreshingGraph,
             isFetching,
         ],
     )

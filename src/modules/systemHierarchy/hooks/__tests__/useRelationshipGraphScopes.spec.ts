@@ -31,14 +31,30 @@ describe('useRelationshipGraphScopes', () => {
         expect(result.current.scopeStates['graph:g-1']).toBeDefined()
     })
 
-    it('unregisterExpandedScopeUid drops a deleted node scope', () => {
+    it('dropExpandedScope forgets a deleted node scope, its state and active focus', () => {
         const { result } = renderHook(() => useRelationshipGraphScopes(baseProps))
         act(() => {
             result.current.registerExpandedScopeUid('a')
             result.current.registerExpandedScopeUid('b')
+            result.current.setNodeScopeMeta('a', { relationshipStats: {} } as any)
+            result.current.setNodeScopeMeta('b', { relationshipStats: {} } as any)
+            result.current.setActiveScopeKey('node:a')
         })
-        act(() => result.current.unregisterExpandedScopeUid('a'))
+        act(() => result.current.dropExpandedScope('a'))
         expect(result.current.expandedScopeUids).toEqual(['b'])
+        expect(result.current.scopeStates['node:a']).toBeUndefined()
+        expect(result.current.scopeStates['node:b']).toBeDefined()
+        expect(result.current.activeScopeKey).toBe('graph:g-1')
+    })
+
+    it('dropExpandedScope keeps the active scope when another one is dropped', () => {
+        const { result } = renderHook(() => useRelationshipGraphScopes(baseProps))
+        act(() => {
+            result.current.registerExpandedScopeUid('a')
+            result.current.setActiveScopeKey('node:a')
+        })
+        act(() => result.current.dropExpandedScope('b'))
+        expect(result.current.activeScopeKey).toBe('node:a')
     })
 
     it('registerExpandedScopeUid dedupes added uid', () => {

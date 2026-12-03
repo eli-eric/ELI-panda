@@ -48,7 +48,7 @@ interface GraphNodeFlagContext {
  * Folder/leaf actions for a graph node. The graph API carries no `isTreeNode`, parent
  * or child count, so membership in the hierarchy tree decides: in the tree = folder,
  * root or has subsystems (leaf only if `convertibleToLeafUids` says so); not in the
- * tree = end system (may become a folder). Unknown until the tree has loaded.
+ * tree = end system (may become a folder). Unknown while the tree loads or refetches.
  */
 export const getGraphNodeFlagState = (uid: string, context: GraphNodeFlagContext) => {
     if (!context.isHierarchyReady) {

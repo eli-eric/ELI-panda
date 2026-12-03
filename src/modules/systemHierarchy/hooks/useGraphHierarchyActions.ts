@@ -27,15 +27,16 @@ interface UseGraphHierarchyActionsOptions {
 export const useGraphHierarchyActions = ({ onCreated }: UseGraphHierarchyActionsOptions) => {
     const { handleCreateSubsystem } = useCreateSubsystemAction({ onCreated })
     const { canEdit, handleConvertToFolder, handleConvertToLeaf } = useTreeNodeFlagAction()
-    const { nodes, isLoading, error } = useSystemHierarchy()
+    const { nodes, isLoading, isFetching, error } = useSystemHierarchy()
 
     const flagContext = useMemo(
         () => ({
-            isHierarchyReady: !isLoading && !error,
+            // a refetch means the cached tree may be stale (e.g. right after a convert)
+            isHierarchyReady: !isLoading && !isFetching && !error,
             treeNodeUids: collectTreeNodeUids(nodes),
             convertibleToLeafUids: collectConvertibleToLeafUids(nodes),
         }),
-        [nodes, isLoading, error],
+        [nodes, isLoading, isFetching, error],
     )
 
     const getHierarchyMenu = useCallback(

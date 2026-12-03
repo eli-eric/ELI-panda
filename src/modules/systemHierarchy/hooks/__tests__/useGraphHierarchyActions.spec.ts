@@ -113,6 +113,23 @@ describe('useGraphHierarchyActions', () => {
         )
     })
 
+    it('marks the flag unknown while a stale hierarchy refetches (e.g. right after a convert)', () => {
+        mockUseSystemHierarchy.mockReturnValue({
+            nodes: [treeNode('root', [treeNode('folder')])],
+            isLoading: false,
+            isFetching: true,
+        })
+        const { result } = renderHook(() => useGraphHierarchyActions({ onCreated: jest.fn() }))
+
+        expect(result.current.getHierarchyMenu(graphNode('folder'))).toEqual(
+            expect.objectContaining({
+                isFlagKnown: false,
+                canConvertToFolder: false,
+                canConvertToLeaf: false,
+            }),
+        )
+    })
+
     it('reports the edit role', () => {
         mockUseTreeNodeFlagAction.mockReturnValue({
             canEdit: false,
