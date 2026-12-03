@@ -24,18 +24,12 @@ jest.mock('../../../hooks/useCategoryList', () => ({
     useCategoryList: () => ({ refetch: jest.fn() }),
 }))
 
-jest.mock('@/modules/catalogue/hooks/useCategoryUid', () => ({
-    useCategoryUid: () => 'parent-uid',
-}))
-
-
 jest.mock('../../categoryEdit/components/DeleteCategoryButton', () => ({
     DeleteCategoryButton: () => <button data-testid="delete-btn">del</button>,
 }))
 
 jest.mock('../../categoryEdit/components/EditCategoryButton', () => ({
     EditCategoryButton: () => <button data-testid="edit-btn">edit</button>,
-    EditCategorySheetContent: () => null,
 }))
 
 jest.mock('@/components/ui/dropdown-menu', () => ({
