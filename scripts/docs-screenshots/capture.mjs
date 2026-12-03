@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Captures the user-guide screenshots declared in shots.mjs against a running app,
-// reusing the session saved by login.mjs.
+// reusing the session saved by login.mjs. All domain data is anonymised on the network
+// layer (see anonymize.mjs) and every shot is scanned for leaks before it is written.
 //
 // Usage:
 //   node scripts/docs-screenshots/capture.mjs                 # all shots
@@ -16,6 +17,7 @@ import { fileURLToPath } from 'node:url'
 
 import { chromium } from '@playwright/test'
 
+import { createAnonymizer, findLeaks } from './anonymize.mjs'
 import { findTargets, SHOTS } from './shots.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -49,6 +51,59 @@ const ONLY = new Set(argValues('--only').filter(Boolean))
 const MODULES = new Set(argValues('--module').filter(Boolean))
 
 class SessionExpiredError extends Error {}
+
+const anonymizer = createAnonymizer()
+const APP_ORIGIN = new URL(BASE_URL).origin
+const APP_STATIC = /^\/(_next\/|favicon|images\/|icons\/|[\w-]+\.(svg|png|ico|webp)$)/
+const PLACEHOLDER_IMAGE = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120">
+<rect width="160" height="120" fill="#e4e4e7"/><path d="M50 82l22-26 16 18 10-12 16 20z" fill="#a1a1aa"/>
+<circle cx="104" cy="44" r="8" fill="#a1a1aa"/></svg>`
+
+const isAppStatic = url => url.origin === APP_ORIGIN && APP_STATIC.test(url.pathname)
+const isDataRequest = (request, url) =>
+    url.href.startsWith(API_URL) ||
+    (url.origin === APP_ORIGIN && url.pathname.startsWith('/api/')) ||
+    ['fetch', 'xhr'].includes(request.resourceType())
+
+const fulfillPlaceholderImage = route =>
+    route.fulfill({ body: PLACEHOLDER_IMAGE, contentType: 'image/svg+xml', status: 200 })
+
+// Anonymises every data response and replaces every non-app image (photos, avatars).
+async function anonymizeRoute(route) {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (request.resourceType() === 'image' && !isAppStatic(url)) return fulfillPlaceholderImage(route)
+    if (!isDataRequest(request, url)) return route.continue()
+
+    const postData = request.postData()
+    const response = await route.fetch({
+        postData: postData ? anonymizer.restoreReal(postData) : undefined,
+        url: anonymizer.restoreReal(request.url()),
+    })
+    const contentType = response.headers()['content-type'] ?? ''
+    if (contentType.startsWith('image/')) return fulfillPlaceholderImage(route)
+    if (!contentType.includes('json')) return route.fulfill({ response })
+    const body = await response.json().catch(() => undefined)
+    if (body === undefined) return route.fulfill({ response })
+    return route.fulfill({ json: anonymizer.anonymize(body), response })
+}
+
+// Fails the shot when any real value (or a non-example.com email) is rendered.
+async function assertNoLeaks(page) {
+    const text = await page.evaluate(() =>
+        [
+            document.body.innerText,
+            ...[...document.querySelectorAll('input, textarea')].map(input => input.value),
+            ...[...document.querySelectorAll('[title], [aria-label], img[alt]')].map(element =>
+                [element.getAttribute('title'), element.getAttribute('aria-label'), element.getAttribute('alt')].join(' '),
+            ),
+        ].join('\n'),
+    )
+    const leaks = findLeaks(text, anonymizer.originals)
+    if (leaks.length) {
+        throw new Error(`LEAK: ${leaks.length} real value(s) rendered, PNG not written (e.g. "${leaks[0].slice(0, 3)}…")`)
+    }
+}
 
 const fail = (message, code = 1) => {
     console.error(`\n✖ ${message}`)
@@ -161,6 +216,7 @@ async function captureShot(context, shot) {
         if (shot.steps) await shot.steps(page, h)
         await settle(page)
         if (!shot.keepPointer) await page.mouse.move(0, 0).catch(() => {})
+        await assertNoLeaks(page)
 
         const file = path.join(USER_GUIDE, shot.file)
         await mkdir(path.dirname(file), { recursive: true })
@@ -197,6 +253,7 @@ async function main() {
         storageState: STATE_PATH,
         viewport: VIEWPORT,
     })
+    await context.route('**/*', anonymizeRoute)
 
     const failures = []
     try {

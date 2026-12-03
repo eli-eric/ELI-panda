@@ -23,7 +23,8 @@
         "e2e:ui": "playwright test --ui",
         "e2e:report": "playwright show-report",
         "e2e:install": "playwright install chromium",
-        "docs:screenshots": "node scripts/docs-screenshots/capture.mjs"
+        "docs:screenshots": "node scripts/docs-screenshots/capture.mjs",
+        "docs:screenshots:test": "node --test scripts/docs-screenshots/anonymize.unit.mjs"
     },
     "dependencies": {
         "@apollo/server": "^5.5.0",

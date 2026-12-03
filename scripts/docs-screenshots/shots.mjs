@@ -10,9 +10,13 @@
 //   keepPointer  optional; keep the mouse where steps left it (for hover tooltips)
 //   showToasts   optional; don't hide toasts (for shots that document a toast)
 //
-// Shots use real dev data. findTargets() picks suitable systems through the API once per
-// run, so the shots keep working as data changes. Steps never save anything: they open
-// menus and dialogs and stop before Save / Create / Continue.
+// Shots run against the dev stack, but every response is anonymised by capture.mjs (see
+// anonymize.mjs), so only fake names, codes and people are rendered. findTargets() picks
+// suitable systems through the API once per run (real uids, never rendered). Steps never
+// save anything: they open menus and dialogs and stop before Save / Create / Continue.
+// Anything typed into a field is a fake value.
+
+import { FAKE_SYSTEM_NAME } from './anonymize.mjs'
 
 const MENU = '[role="menu"]'
 const DIALOG = '[role="dialog"]'
@@ -45,13 +49,10 @@ export async function findTargets({ api }) {
     const targets = {
         candidates: systems.slice(0, 40).map(system => system.uid),
         keySystem: keySystem?.uid,
-        keySystemName: keySystem?.name,
         spareFor: spareFor?.uid,
         withItem: withItem?.uid,
-        withItemName: withItem?.name,
         withItemParent: parentOf(withItem),
         withSpares: withSpares?.uid,
-        withSparesName: withSpares?.name,
     }
     console.log('  targets:', JSON.stringify({ ...targets, candidates: systems.length }))
     return targets
@@ -88,8 +89,13 @@ const tickRows = async (page, tableIndex, count) => {
     }
 }
 
-const typeSearch = async (page, h, text, nth = 0) => {
-    await page.getByPlaceholder(/search/i).nth(nth).fill(text)
+// Searches for the (fake) name of the first visible row, so the typed term is never real.
+// The network layer translates it back to the real value before it reaches the API.
+const searchFirstRowName = async (page, h, nth = 0) => {
+    const rowText = await page.locator('table').nth(nth).locator('tbody tr').first().innerText()
+    const fakeName = rowText.match(FAKE_SYSTEM_NAME)?.[0]
+    if (!fakeName) throw new Error('no fake system name found in the first row')
+    await page.getByPlaceholder(/search/i).nth(nth).fill(fakeName)
     await page.waitForTimeout(800)
     await h.settle()
 }
@@ -175,7 +181,7 @@ const overview = [
         id: 'overview-search',
         file: 'systems/images/overview-search.png',
         url: '/systems/overview',
-        steps: async (page, h) => typeSearch(page, h, 'pump'),
+        steps: async (page, h) => searchFirstRowName(page, h),
     },
     {
         id: 'overview-filter-sheet',
@@ -483,7 +489,7 @@ const moving = [
         id: 'moving-search-source',
         file: 'systemsMoving/images/moving-search.png',
         url: '/systems/moving',
-        steps: async (page, h) => typeSearch(page, h, 'pump'),
+        steps: async (page, h) => searchFirstRowName(page, h),
     },
     {
         id: 'moving-dialog',
@@ -576,7 +582,7 @@ const relations = [
         file: 'systemsRelations/images/relations-sources.png',
         url: '/systems/relations',
         steps: async (page, h) => {
-            await typeSearch(page, h, 'pump', 0)
+            await searchFirstRowName(page, h, 0)
             await tickRows(page, 0, 2)
         },
         clip: 'table >> nth=0',
@@ -593,7 +599,41 @@ const relations = [
     },
 ]
 
+// Re-captures the module landing images that predate anonymisation (same file names).
+const landingPages = [
+    {
+        id: 'landing-explorer',
+        file: 'systemHierarchy/images/hierarchy-tree.png',
+        url: t => `/systems/explorer?parent=${requireTarget(t, 'withItemParent')}`,
+    },
+    {
+        id: 'landing-tree-expanded',
+        file: 'systemHierarchy/images/tree-expanded.png',
+        url: t => `/systems/explorer?parent=${requireTarget(t, 'withItemParent')}`,
+        clip: '[data-testid="system-hierarchy-tree-panel"]',
+    },
+    { id: 'landing-overview', file: 'systems/images/systems-overview.png', url: '/systems/overview' },
+    { id: 'landing-moving', file: 'systemsMoving/images/moving-page.png', url: '/systems/moving' },
+    {
+        id: 'landing-multi-move',
+        file: 'systemsMultiMove/images/multi-move-page.png',
+        url: '/systems/multi-move',
+    },
+    {
+        id: 'landing-relations',
+        file: 'systemsRelations/images/relations-page.png',
+        url: '/systems/relations',
+    },
+    {
+        id: 'landing-type-edit',
+        file: 'systemTypeEdit/images/type-edit-page.png',
+        url: '/system/type-edit',
+        steps: async (page, h) => selectFirstTypeGroup(page, h),
+    },
+]
+
 export const SHOTS = [
+    ...landingPages,
     ...systemTypeEdit,
     ...overview,
     ...systemHierarchy,

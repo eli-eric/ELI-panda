@@ -1,7 +1,8 @@
 # User-guide screenshots
 
 Playwright scripts that capture the screenshots used in `docs/user-guide/<module>/images/`
-from a locally running app with real (dev) data.
+from a locally running app connected to the dev stack. The repository and its wiki are
+**public**, so every screenshot is anonymised — see [Anonymisation](#anonymisation).
 
 ## Flow
 
@@ -48,3 +49,34 @@ Toasts, the Next.js dev indicator and animations are hidden by injected CSS.
 
 Steps must not save anything: open dialogs and menus, type into fields, but stop before
 *Save* / *Create* / *Continue*.
+
+## Anonymisation
+
+The app runs against real dev data, but nothing real may appear in a screenshot. `capture.mjs`
+routes every request of the browser through `anonymize.mjs`:
+
+- **Data responses** — REST calls to the API (`--api-url`, called directly by the browser),
+  Next.js `/api/*` routes including `/api/graphql` and the next-auth session — are fetched,
+  deep-walked and rewritten before the app sees them.
+- **Deny by default.** Every string is replaced unless its key is structural (`uid`, `*Uid`,
+  dates, `type`, `systemLevel`, `relationshipType`, roles, the API token, …), it looks like an
+  enum (`KEY_SYSTEMS`), or it sits in a UI-vocabulary subtree (`itemUsage`, `conditionStatus`,
+  `importance`, `systemType`, catalogue categories and properties, …). Teams, people,
+  locations, zones, suppliers and manufacturers are organisational data and are replaced.
+- **Deterministic and shape-preserving.** Fakes come from a hash of the original: the same
+  system always gets the same fake name (`Vacuum Module 42`); codes, EUNs, serial and order
+  numbers keep their format with scrambled letters/digits; people become plausible names with
+  `@example.com` emails; prices stay numbers.
+- **Search terms.** Shots only type fake values; the router maps them back to the real value
+  before the request leaves the browser, so searches still return results.
+- **Images.** Every image that is not an app asset (`/_next/…`, icons) — system, item and
+  catalogue photos, thumbnails, avatars — is replaced by a neutral placeholder.
+- **Safety net.** Every original that was replaced is remembered. Before a PNG is written, the
+  page text, input values, titles, aria labels and alt texts are scanned; if any original (or an
+  email outside `example.com`) is found, the shot fails with `LEAK` and no file is written.
+
+When a shot needs data from a new endpoint, check the payload: anything rendered must be
+replaced. Extend `KEEP_KEYS` / `VOCABULARY_KEYS` only for values that are safe to publish.
+Still look through the PNGs before committing them.
+
+Unit tests: `yarn docs:screenshots:test`.

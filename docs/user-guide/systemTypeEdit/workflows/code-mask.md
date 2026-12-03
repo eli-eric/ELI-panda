@@ -38,9 +38,9 @@ Type code, zone code, a hyphen, and a 3-digit running number. With type code `TM
 | `{STC}` | The **code** of the system's type (set on this page). | `TMP` |
 | `{ZC}` | The **code** of the system's zone. | `01` |
 | `{SZC}` | The sub-zone code, when the system's zone has one. | `03` |
-| `{ZN}` | The zone's full **name**. Long — use sparingly. | `L1 laser system` |
-| `{LC}` | The **code** of the system's location. | `L.00.01` |
-| `{LN}` | The location's **name**. | `HVAC plant room` |
+| `{ZN}` | The zone's full **name**. Long — use sparingly. | `Zone A` |
+| `{LC}` | The **code** of the system's location. | `A.01.02` |
+| `{LN}` | The location's **name**. | `Plant room` |
 | `{FC}` | The **facility** code. | `B` |
 | `{serial(N)}` | The next free running number, padded to *N* digits. Counted separately for each prefix the rest of the mask produces. | `007` |
 
