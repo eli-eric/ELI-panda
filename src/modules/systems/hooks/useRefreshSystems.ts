@@ -9,6 +9,7 @@ import {
     collectLoadedSubtreeUids,
     type LoadedSubtree,
     mergeLoadedSubtrees,
+    resolveSubtrees,
 } from '../utils/loadedSubtrees'
 
 const fetchSystemsList = queryFetcher<SystemsResponse>('systemsList')
@@ -21,7 +22,8 @@ const isFulfilled = <T>(result: PromiseSettledResult<T>): result is PromiseFulfi
  * Overview "Refresh": refetches the systems list plus every subtree the user has
  * expanded (those are lazily loaded and merged into the list cache), then writes
  * the result in one go so expanded rows keep their (fresh) children.
- * Errors surface via `useSystems` (query error toast); the old data stays.
+ * A subtree whose refetch fails keeps its cached children; rows expanded during the
+ * refresh keep theirs too. Errors surface via `useSystems` (query error toast); the old data stays.
  */
 export const useRefreshSystems = (queryKey: QueryFetcherKey) => {
     const queryClient = useQueryClient()
@@ -51,13 +53,14 @@ export const useRefreshSystems = (queryKey: QueryFetcherKey) => {
             if (list.status === 'rejected') throw list.reason
             const loaded = (subtrees as PromiseSettledResult<LoadedSubtree>[]).filter(isFulfilled)
             const value = list.value as SystemsResponse
-            return {
-                ...value,
-                data: mergeLoadedSubtrees(
-                    value.data,
-                    loaded.map(r => r.value),
-                ),
-            }
+            // re-read: rows may have been expanded while we were fetching
+            const current = queryClient.getQueryData<SystemsResponse>(queryKey)?.data
+            const subtreesToApply = resolveSubtrees(
+                current,
+                expandedUids,
+                loaded.map(r => r.value),
+            )
+            return { ...value, data: mergeLoadedSubtrees(value.data, subtreesToApply) }
         }
 
         setIsRefreshing(true)

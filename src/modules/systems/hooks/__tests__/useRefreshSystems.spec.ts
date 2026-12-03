@@ -83,7 +83,7 @@ describe('useRefreshSystems', () => {
         expect(result.current.isRefreshing).toBe(false)
     })
 
-    it('drops a subtree whose refetch fails, keeps the fresh list', async () => {
+    it('keeps the previous subtree when its refetch fails', async () => {
         fetchMock.mockImplementation(async (url: string) => {
             if (url.includes('/subsystems')) throw new Error('gone')
             return { totalCount: 1, data: [sys('a', 'A new')] }
@@ -96,7 +96,35 @@ describe('useRefreshSystems', () => {
 
         const data = qc.getQueryData<SystemsResponse>(queryKey)?.data
         expect(data?.[0].name).toBe('A new')
-        expect(data?.[0].subSystems ?? []).toEqual([])
+        expect(data?.[0].subSystems?.map(s => s.name)).toEqual(['A1 old'])
+    })
+
+    it('keeps a subtree expanded (loaded) while the refresh was running', async () => {
+        fetchMock.mockImplementation(async (url: string) => {
+            if (url.includes('/system/a/subsystems')) return [sys('a1', 'A1 new')]
+            // user expands "b" while the list request is in flight
+            qc.setQueryData<SystemsResponse>(queryKey, prev =>
+                prev
+                    ? {
+                          ...prev,
+                          data: prev.data.map(s =>
+                              s.uid === 'b' ? { ...s, subSystems: [sys('b1', 'B1')] } : s,
+                          ),
+                      }
+                    : prev,
+            )
+            return { totalCount: 2, data: [sys('a', 'A new'), sys('b', 'B new')] }
+        })
+        const { result } = renderHook(() => useRefreshSystems(queryKey), { wrapper })
+
+        await act(async () => {
+            await result.current.refresh()
+        })
+
+        const data = qc.getQueryData<SystemsResponse>(queryKey)?.data
+        expect(data?.[0].subSystems?.map(s => s.name)).toEqual(['A1 new'])
+        expect(data?.[1].name).toBe('B new')
+        expect(data?.[1].subSystems?.map(s => s.name)).toEqual(['B1'])
     })
 
     it('does not throw and keeps the old data when the list refetch fails', async () => {

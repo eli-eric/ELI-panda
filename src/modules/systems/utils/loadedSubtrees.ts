@@ -18,6 +18,33 @@ export const collectLoadedSubtreeUids = (data: SystemDetail[] | undefined): stri
         .filter(hasLoadedChildren)
         .flatMap(system => [system.uid, ...collectLoadedSubtreeUids(system.subSystems)])
 
+const findSystem = (data: SystemDetail[] | undefined, uid: string): SystemDetail | undefined => {
+    for (const system of data ?? []) {
+        if (system.uid === uid) return system
+        const nested = findSystem(system.subSystems, uid)
+        if (nested) return nested
+    }
+    return undefined
+}
+
+/**
+ * Subtrees to re-attach after a refresh: fresh ones where available, otherwise the
+ * children currently in the cache (refetch failed, or the row was expanded meanwhile).
+ * Parents first.
+ */
+export const resolveSubtrees = (
+    current: SystemDetail[] | undefined,
+    refetchedUids: string[],
+    fresh: LoadedSubtree[],
+): LoadedSubtree[] => {
+    const freshByUid = new Map(fresh.map(subtree => [subtree.uid, subtree.subsystems]))
+    const uids = [...new Set([...refetchedUids, ...collectLoadedSubtreeUids(current)])]
+    return uids.flatMap(uid => {
+        const subsystems = freshByUid.get(uid) ?? findSystem(current, uid)?.subSystems
+        return subsystems?.length ? [{ uid, subsystems }] : []
+    })
+}
+
 /** Re-attaches subtrees to a freshly fetched list; order must be parents first. */
 export const mergeLoadedSubtrees = (
     data: SystemDetail[],

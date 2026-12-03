@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import type { SystemDetail, SystemsResponse } from '@/types/responses/systems'
 import type { QueryFetcherKey } from '@/utils/fetcher'
@@ -44,5 +44,30 @@ export const useSubsystems = (tableId: string, enableQueryURL: boolean = false) 
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [response])
 
-    return { setUid, pending, queryKey: queryKeySubsystems }
+    /**
+     * Expanding the row already loaded last time doesn't change `uid`, so the effect
+     * above wouldn't run; if a refresh dropped its children the row stays empty.
+     * Re-apply the cached children right away and refetch them.
+     */
+    const expand = useCallback(
+        (nextUid: string | null) => {
+            if (nextUid && nextUid === uid) {
+                const subsystemsKey: QueryFetcherKey = ['subsystems', { uid: nextUid }]
+                const cached = queryClient.getQueryData<SystemDetail[]>(subsystemsKey)
+                if (cached) {
+                    queryClient.setQueryData<SystemsResponse>(
+                        queryKey,
+                        prev =>
+                            prev && { ...prev, data: addSubsystems(prev.data, cached, nextUid) },
+                        { updatedAt: Date.now() },
+                    )
+                }
+                queryClient.invalidateQueries({ queryKey: subsystemsKey })
+            }
+            setUid(nextUid)
+        },
+        [uid, queryClient, queryKey],
+    )
+
+    return { setUid: expand, pending, queryKey: queryKeySubsystems }
 }
