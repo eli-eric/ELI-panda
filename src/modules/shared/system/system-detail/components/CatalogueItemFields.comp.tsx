@@ -5,7 +5,7 @@ import { useIntl } from 'react-intl'
 
 import { InlineFieldRow, InlineFieldValue } from '@/components/ui/inline-field'
 import { message } from '@/i18n/src/messages'
-import { getCatalogueExplorerItemPath } from '@/modules/catalogueExplorer/utils/catalogueLinks'
+import { PATH } from '@/types/constants/paths'
 
 import type { SystemDetailCatalogueItem } from '../types'
 
@@ -18,7 +18,9 @@ const CatalogueItemNameLink: FC<{ catalogueItem: SystemDetailCatalogueItem }> = 
     const { formatMessage: fm } = useIntl()
     return (
         <Link
-            href={getCatalogueExplorerItemPath(catalogueItem.uid)}
+            href={PATH.CATALOGUE_ITEM + '/' + catalogueItem.uid}
+            target="_blank"
+            rel="noopener noreferrer"
             title={fm({ id: itemMessages.openInCatalogue })}
             className="flex min-h-9 items-center gap-1.5 rounded-md bg-muted px-3 py-1.5 text-sm text-primary hover:underline"
         >

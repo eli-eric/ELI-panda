@@ -39,7 +39,7 @@ The **Physical Item** tab is the read/edit surface for the hardware attached to 
 
 1. **Open the system in detail view and select the *Physical Item* tab.** The top block shows the item's fields:
    - *Eun* — read-only identifier.
-   - *Catalogue item* — the catalogue product this item is based on. Click it to open the item in the **Catalogue Explorer**.
+   - *Catalogue item* — the catalogue product this item is based on. Click it to open the catalogue item page in a new tab.
    - *Part Number*, *Manufacturer / supplier* and *Catalogue description* — read-only, from the catalogue item. The description is shown only when the catalogue item has one.
    - *Serial Number*, *Item Usage*, *Condition Status*, *Item notes* — editable inline; click a field to change it. A toast confirms each save, and the change appears in the system's *History* tab.
 

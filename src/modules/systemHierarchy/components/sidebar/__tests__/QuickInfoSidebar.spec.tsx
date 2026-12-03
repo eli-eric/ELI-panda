@@ -67,13 +67,17 @@ describe('QuickInfoSidebar', () => {
             },
         }
 
-        it('links the catalogue item to the Catalogue Explorer', () => {
+        it('links the catalogue item to the classic catalogue item page', () => {
             renderWithProviders(
                 <QuickInfoSidebar system={{ statistics: {}, physicalItem } as any} />,
             )
             expect(screen.getByRole('link', { name: 'Turbo pump' })).toHaveAttribute(
                 'href',
-                expect.stringContaining('item=ci-1'),
+                '/catalogue/item/ci-1',
+            )
+            expect(screen.getByRole('link', { name: 'Turbo pump' })).toHaveAttribute(
+                'target',
+                '_blank',
             )
         })
 

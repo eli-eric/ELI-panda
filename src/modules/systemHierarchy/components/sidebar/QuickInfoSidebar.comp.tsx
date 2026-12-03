@@ -4,16 +4,18 @@ import { useIntl } from 'react-intl'
 
 import { Separator } from '@/components/ui/separator'
 import { message } from '@/i18n/src/messages'
-import { getCatalogueExplorerItemPath } from '@/modules/catalogueExplorer/utils/catalogueLinks'
 import { formatCoverage, isUnderCovered } from '@/modules/shared/system/coverage'
 import type { SystemDetail, SystemDetailCatalogueItem } from '@/modules/shared/system/system-detail'
 import { CataloguePropertiesSection, SystemImagePanel } from '@/modules/shared/system/system-detail'
+import { PATH } from '@/types/constants/paths'
 
 import { MetadataSection } from './MetadataSection.comp'
 
 const CatalogueItemLink: FC<{ catalogueItem: SystemDetailCatalogueItem }> = ({ catalogueItem }) => (
     <Link
-        href={getCatalogueExplorerItemPath(catalogueItem.uid)}
+        href={PATH.CATALOGUE_ITEM + '/' + catalogueItem.uid}
+        target="_blank"
+        rel="noopener noreferrer"
         className="text-primary hover:underline"
         title={catalogueItem.name}
     >

@@ -1,6 +1,5 @@
 import { screen } from '@testing-library/react'
 
-import { getCatalogueExplorerItemPath } from '@/modules/catalogueExplorer/utils/catalogueLinks'
 import { renderWithProviders } from '@/testutils/wrappers/renderWithProviders'
 
 import type { SystemDetailCatalogueItem } from '../../types'
@@ -16,11 +15,15 @@ const catalogueItem: SystemDetailCatalogueItem = {
 }
 
 describe('CatalogueItemFields', () => {
-    it('links the catalogue item name to the Catalogue Explorer deep link', () => {
+    it('links the catalogue item name to the classic catalogue item page', () => {
         renderWithProviders(<CatalogueItemFields catalogueItem={catalogueItem} />)
         expect(screen.getByRole('link', { name: /turbo pump hipace 80/i })).toHaveAttribute(
             'href',
-            getCatalogueExplorerItemPath('ci-1'),
+            '/catalogue/item/ci-1',
+        )
+        expect(screen.getByRole('link', { name: /turbo pump hipace 80/i })).toHaveAttribute(
+            'target',
+            '_blank',
         )
     })
 

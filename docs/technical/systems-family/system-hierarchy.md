@@ -154,7 +154,7 @@ User-facing companion: [Physical item details](../../user-guide/systemHierarchy/
 
 ### Catalogue identity of the item
 
-`CatalogueItemFields` (shared, read-only, rendered by `PhysicalItemFields` so the tab and the sheet match): catalogue item name as a deep link (`getCatalogueExplorerItemPath` → `/catalogue/explorer?item=<uid>&tab=detail`), part number (`catalogueNumber`), manufacturer / supplier (`supplier.name`), and the catalogue `description` (multi-line). `description` is optional in `SystemDetailCatalogueItem` — added to `GET /system/{uid}` by eli-panda-api#461; the row is omitted when absent or empty. The Quick Info sidebar shows name (link) + supplier in its Physical Item block (`MetadataSection` values are `ReactNode`).
+`CatalogueItemFields` (shared, read-only, rendered by `PhysicalItemFields` so the tab and the sheet match): catalogue item name linking to the classic catalogue item page (`PATH.CATALOGUE_ITEM/<uid>` → `/catalogue/item/<uid>`, same as the leaves table; opens in a new tab), part number (`catalogueNumber`), manufacturer / supplier (`supplier.name`), and the catalogue `description` (multi-line). `description` is optional in `SystemDetailCatalogueItem` — added to `GET /system/{uid}` by eli-panda-api#461; the row is omitted when absent or empty. The Quick Info sidebar shows name (link) + supplier in its Physical Item block (`MetadataSection` values are `ReactNode`).
 
 ### Per-item property values — decision
 
