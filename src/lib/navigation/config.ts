@@ -206,6 +206,7 @@ export const PROTECTED_PATHS = [
     PATH.SYSTEMS_HIERARCHY,
     PATH.ZONES,
     PATH.HELP,
+    PATH.HELP_IMAGES,
 ]
 
 export const PATH_ROLES_CONFIG: Record<PATH, ROLE[]> = {
@@ -253,4 +254,5 @@ export const PATH_ROLES_CONFIG: Record<PATH, ROLE[]> = {
     [PATH.ZONES]: [ROLE.ZONES_VIEW, ROLE.ZONES_EDIT],
     [PATH.NOT_FOUND]: [],
     [PATH.HELP]: [ROLE.BASICS],
+    [PATH.HELP_IMAGES]: [ROLE.BASICS],
 }
