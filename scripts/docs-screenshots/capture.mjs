@@ -1,0 +1,201 @@
+#!/usr/bin/env node
+// Captures the user-guide screenshots declared in shots.mjs against a running app,
+// reusing the session saved by login.mjs.
+//
+// Usage:
+//   node scripts/docs-screenshots/capture.mjs                 # all shots
+//   node scripts/docs-screenshots/capture.mjs --only <id>     # one shot (repeatable / comma list)
+//   node scripts/docs-screenshots/capture.mjs --module <dir>  # shots writing into docs/user-guide/<dir>
+//   node scripts/docs-screenshots/capture.mjs --list          # print shot ids
+// Options: --base-url <url> (default http://localhost:5001), --scale <1|2> (default 2), --headed
+
+import { access, mkdir } from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { chromium } from '@playwright/test'
+
+import { SHOTS } from './shots.mjs'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const ROOT = path.resolve(HERE, '..', '..')
+const USER_GUIDE = path.join(ROOT, 'docs', 'user-guide')
+const STATE_PATH = path.join(HERE, '.auth', 'state.json')
+const VIEWPORT = { height: 900, width: 1440 }
+const SETTLE_TIMEOUT_MS = 30_000
+const EXIT_SESSION_EXPIRED = 2
+
+// Hides toasts, the Next.js dev indicator and animations so shots are stable.
+const STABILIZE_CSS = `
+    [data-sonner-toaster], nextjs-portal { display: none !important; }
+    *, *::before, *::after {
+        animation-duration: 0s !important; animation-delay: 0s !important;
+        transition-duration: 0s !important; transition-delay: 0s !important;
+        caret-color: transparent !important;
+    }
+`
+
+const args = process.argv.slice(2)
+const argValues = name =>
+    args.flatMap((arg, index) => (arg === name ? (args[index + 1] ?? '').split(',') : []))
+const argValue = name => argValues(name)[0]
+
+const BASE_URL = argValue('--base-url') ?? process.env.DOCS_BASE_URL ?? 'http://localhost:5001'
+const SCALE = Number(argValue('--scale') ?? 2)
+const ONLY = new Set(argValues('--only').filter(Boolean))
+const MODULES = new Set(argValues('--module').filter(Boolean))
+
+class SessionExpiredError extends Error {}
+
+const fail = (message, code = 1) => {
+    console.error(`\n✖ ${message}`)
+    process.exit(code)
+}
+
+const sessionExpiredMessage = () =>
+    `Session expired or missing. Log in again:\n  node ${path.relative(process.cwd(), path.join(HERE, 'login.mjs'))}`
+
+async function hasValidSession(context) {
+    const response = await context.request.get(`${BASE_URL}/api/auth/session`)
+    if (!response.ok()) return false
+    const session = await response.json().catch(() => ({}))
+    return Boolean(session?.user)
+}
+
+// Waits until the network is quiet and no skeleton / loading placeholder is on screen.
+async function settle(page) {
+    await page.waitForLoadState('networkidle', { timeout: SETTLE_TIMEOUT_MS }).catch(() => {})
+    await page
+        .waitForFunction(
+            () =>
+                !document.querySelector(
+                    '[data-slot="skeleton"], .animate-pulse, [aria-busy="true"]',
+                ),
+            undefined,
+            { timeout: SETTLE_TIMEOUT_MS },
+        )
+        .catch(() => console.warn('  ⚠ skeletons still visible after timeout'))
+    await page.waitForTimeout(300)
+}
+
+async function assertLoggedIn(page) {
+    if (new URL(page.url()).pathname === '/') throw new SessionExpiredError()
+}
+
+const helpers = page => ({
+    settle: () => settle(page),
+    // Visible element by data-testid (layouts render some test ids twice: desktop + mobile).
+    byTestId: testId => page.getByTestId(testId).filter({ visible: true }).first(),
+    rightClick: async locator => {
+        await locator.click({ button: 'right' })
+        await page.waitForTimeout(250)
+    },
+    goto: async url => {
+        await page.goto(new URL(url, BASE_URL).toString())
+        await assertLoggedIn(page)
+        await settle(page)
+    },
+})
+
+async function boundingBoxOf(page, selector) {
+    const locator = page.locator(selector).filter({ visible: true }).first()
+    await locator.waitFor({ state: 'visible', timeout: SETTLE_TIMEOUT_MS })
+    const box = await locator.boundingBox()
+    if (!box) throw new Error(`clip "${selector}" has no bounding box`)
+    return box
+}
+
+// `clip` is a selector or a list of selectors; the shot covers their union plus padding.
+async function screenshotClip(page, shot) {
+    const padding = shot.padding ?? 12
+    const selectors = Array.isArray(shot.clip) ? shot.clip : [shot.clip]
+    const boxes = await Promise.all(selectors.map(selector => boundingBoxOf(page, selector)))
+    const viewport = page.viewportSize() ?? VIEWPORT
+    const left = Math.max(0, Math.min(...boxes.map(box => box.x)) - padding)
+    const top = Math.max(0, Math.min(...boxes.map(box => box.y)) - padding)
+    const right = Math.min(viewport.width, Math.max(...boxes.map(box => box.x + box.width)) + padding)
+    const bottom = Math.min(
+        viewport.height,
+        Math.max(...boxes.map(box => box.y + box.height)) + padding,
+    )
+    return { height: bottom - top, width: right - left, x: left, y: top }
+}
+
+async function captureShot(context, shot) {
+    const page = await context.newPage()
+    try {
+        await page.addInitScript(css => {
+            const inject = () => {
+                const style = document.createElement('style')
+                style.dataset.docsScreenshots = ''
+                style.textContent = css
+                document.head.appendChild(style)
+            }
+            if (document.head) inject()
+            else document.addEventListener('DOMContentLoaded', inject)
+        }, STABILIZE_CSS)
+        const h = helpers(page)
+        await h.goto(shot.url)
+        if (shot.steps) await shot.steps(page, h)
+        await settle(page)
+        if (!shot.keepPointer) await page.mouse.move(0, 0).catch(() => {})
+
+        const file = path.join(USER_GUIDE, shot.file)
+        await mkdir(path.dirname(file), { recursive: true })
+        const clip = shot.clip ? await screenshotClip(page, shot) : undefined
+        await page.screenshot({ clip, path: file })
+        console.log(`  ✔ ${shot.id} → docs/user-guide/${shot.file}`)
+    } finally {
+        await page.close()
+    }
+}
+
+function selectShots() {
+    const unknown = [...ONLY].filter(id => !SHOTS.some(shot => shot.id === id))
+    if (unknown.length) fail(`Unknown shot id(s): ${unknown.join(', ')} (see --list)`)
+    return SHOTS.filter(
+        shot =>
+            (ONLY.size === 0 || ONLY.has(shot.id)) &&
+            (MODULES.size === 0 || MODULES.has(shot.file.split('/')[0])),
+    )
+}
+
+async function main() {
+    if (args.includes('--list')) {
+        SHOTS.forEach(shot => console.log(`${shot.id.padEnd(40)} ${shot.file}`))
+        return
+    }
+    await access(STATE_PATH).catch(() => fail(sessionExpiredMessage(), EXIT_SESSION_EXPIRED))
+
+    const shots = selectShots()
+    const browser = await chromium.launch({ headless: !args.includes('--headed') })
+    const context = await browser.newContext({
+        deviceScaleFactor: SCALE,
+        reducedMotion: 'reduce',
+        storageState: STATE_PATH,
+        viewport: VIEWPORT,
+    })
+
+    const failures = []
+    try {
+        if (!(await hasValidSession(context))) throw new SessionExpiredError()
+        console.log(`Capturing ${shots.length} shot(s) from ${BASE_URL} at ${SCALE}x`)
+        for (const shot of shots) {
+            try {
+                await captureShot(context, shot)
+            } catch (error) {
+                if (error instanceof SessionExpiredError) throw error
+                failures.push(shot.id)
+                console.error(`  ✖ ${shot.id}: ${error.message.split('\n')[0]}`)
+            }
+        }
+    } catch (error) {
+        await browser.close()
+        if (error instanceof SessionExpiredError) fail(sessionExpiredMessage(), EXIT_SESSION_EXPIRED)
+        throw error
+    }
+    await browser.close()
+    if (failures.length) fail(`${failures.length} shot(s) failed: ${failures.join(', ')}`)
+}
+
+main().catch(error => fail(error.stack ?? String(error)))

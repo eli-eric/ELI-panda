@@ -22,7 +22,8 @@
         "e2e:headed": "playwright test --headed",
         "e2e:ui": "playwright test --ui",
         "e2e:report": "playwright show-report",
-        "e2e:install": "playwright install chromium"
+        "e2e:install": "playwright install chromium",
+        "docs:screenshots": "node scripts/docs-screenshots/capture.mjs"
     },
     "dependencies": {
         "@apollo/server": "^5.5.0",
