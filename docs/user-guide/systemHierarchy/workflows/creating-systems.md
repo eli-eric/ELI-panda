@@ -50,17 +50,21 @@ The dialog enforces this — the *System level* picker only shows allowed values
 
 4. **Pick the system level.** Only levels valid for the parent appear in the picker (see [Allowed parent → child levels](#allowed-parent--child-levels)). When only one is allowed, this field is preselected and disabled.
 
-5. **Review the *Inherited at creation* section.** Always visible, it lists the three fields the new system inherits from the parent:
+5. **Decide whether it is a folder.** Tick *Folder (show in tree)* to keep the new system in the tree even before it has subsystems. Leave it unticked (the default) for an end system. See [Organizing systems into folders](./folders.md).
+
+6. **Review the *Inherited at creation* section.** Always visible, it lists the three fields the new system inherits from the parent:
    - **Responsible** — the parent's responsible person.
    - **Location** — the parent's location.
    - **Zone** — the parent's zone.
 
    Each row shows the parent's value if set, or *Not set on parent* otherwise. The rows are informational, not editable in the dialog — you can change inherited values later on the new system's *Detail* tab.
 
-6. **Click *Create*.**
+7. **Click *Create*.**
    A toast appears: *Creating system…* → *System created successfully* (or an error toast on failure).
 
-   On success the dialog closes and the new system is **selected automatically** — the right-hand Detail tab opens populated with the new system's full data, so you can continue filling in fields immediately.
+   On success the dialog closes and the new system is **selected automatically**. An end system opens on the *Detail* tab, filled in, so you can keep entering fields. A folder is selected in the tree instead.
+
+   The parent becomes a folder automatically if it was not one already.
 
 `[VIDEO PLACEHOLDER: 30s — right-click parent in tree → Create System → enter name → click Create → see new system appear with detail tab open]`
 
@@ -99,6 +103,7 @@ After creation, the right sidebar opens the new system's *Detail* tab — finish
 ## Related
 
 - [Navigating the tree](./navigating-the-tree.md)
+- [Organizing systems into folders](./folders.md) — creating from the table or an empty folder, and converting between folder and end system.
 - [Editing system details](./editing-system-details.md) — for filling in fields the dialog didn't ask for.
 - [Copying systems](./copying-systems.md) — when you want to clone an existing structure instead of starting from blank.
 - [Managing system people](./managing-system-people.md) — to override the inherited responsible person or set a team.

@@ -89,14 +89,15 @@ All single-system writes share one engine, `useSystemScopedWrite`: soft-lock con
 | `useSystemPatch(uid)` | `PATCH /system/{uid}` | Partial: absent key = unchanged, `null` = clear; codebooks as `{ uid }`, `operators` / `maintainedBy` as full-replace arrays. Returns the fresh `SystemDetail`. |
 | `usePhysicalItemPatch(uid)` | `PATCH /system/{uid}/physical-item` | serial, notes, usage, condition. Same token + scope as the system (audit lands on the System node). |
 | `useGenerateSystemCode(uid)` | `POST /system/{uid}/system-code` | generate + save in one step. Release = `useSystemPatch` `{ systemCode: null }`. |
-| `useCreateSystem()` | `POST /systems` | the shared Create System dialog (`shared/system/system-create`), root or child: `{ parentUid?, name, systemLevel }`; the server inherits absent responsible / location / zone from the parent and validates level rules. Seeds the new detail, then `refreshSystemStructure`. |
+| `useCreateSystem()` | `POST /systems` | the shared Create System dialog (`shared/system/system-create`), root or child: `{ parentUid?, name, systemLevel, isTreeNode }`; the server inherits absent responsible / location / zone from the parent and validates level rules. Seeds the new detail, then `refreshSystemStructure`. |
+| `useSetTreeNodeFlag()` | `PATCH /system/{uid}` `{ isTreeNode }` | any uid (context menus), no concurrency token; `refreshAfterSystemWrite(…, ['isTreeNode'])`. UX in `useTreeNodeFlagAction` — see [Folders](#folders-istreenode). |
 | `useDeleteSystemRelationship()` | `DELETE /system/{from}/relationships/{type}/{to}` | only the 8 engineering types (`REMOVABLE_RELATIONSHIP_TYPES`); the server re-splits spare coverage in the same transaction, so there is no client recalc. 404 also refreshes the views. |
 | `useSystemCopy` | `PUT /systems/copy` | server orchestrates the recursive copy. |
 | `useDeleteSystem` | `DELETE /system/{uid}` | soft + recursive; immediate invalidate, then background `recalculateSpareParts` + second invalidate. UX in `useDeleteSystemAction` — see [Delete System](#delete-system). |
 
 **Concurrency.** Writes to one system run one after another (`scope: { id: 'system-<uid>' }`) and read the token at *execution* time, so a second inline save carries the token returned by the first. A `409 STALE` (someone else wrote in between) invalidates the detail and toasts `systemHierarchy.toast.staleConflict`; `409 DUPLICATE_SYSTEM_CODE` toasts the duplicate-code message.
 
-**What a write refreshes** (`refreshAfterSystemWrite`): the detail entry (from the response), the system's history, leaves and the overview tables (`systems`, `systemCodes`); the tree + graph when `name` / `systemCode` / `systemLevel` / `systemType` changed; `can-edit` after a responsible / team change; spare parts after `minimalSpareParstCount`.
+**What a write refreshes** (`refreshAfterSystemWrite`): the detail entry (from the response), the system's history, leaves and the overview tables (`systems`, `systemCodes`); the tree, graph and leaves counts (`LEAVES_COUNT_QUERY_KEY`) when `name` / `systemCode` / `systemLevel` / `systemType` / `isTreeNode` changed; `can-edit` after a responsible / team change; spare parts after `minimalSpareParstCount`.
 
 ### `primeSystemDetailCache`
 
@@ -157,7 +158,7 @@ User-facing companion: [Creating systems](../../user-guide/systemHierarchy/workf
 
 One dialog serves the explorer and the systems overview: `shared/system/system-create/components/CreateSystemDialog.comp.tsx` (name + level, plus a preview of what a child inherits). `hooks/useCreateSystemDialog({ onCreated })` opens it — gated by `usePermission([ROLE.SYSTEM_EDIT])`, then, for a child, `confirmSystemEdit` against the **parent** uid (the new `HAS_SUBSYSTEM` edge — [Per-system edit permission](#per-system-edit-permission)); modal id `create-system-${parentUid}` / `create-system-root`. The caller decides what follows:
 
-- **Explorer** — tree context menu **Create System** → `hooks/useCreateSubsystemAction.ts`, `onCreated` = `selectLeaf(newUid)`.
+- **Explorer** — tree context menu **Create System**, leaves-row **Create subsystem** and the empty-folder button → `hooks/useCreateSubsystemAction.ts`, `onCreated` = `selectParent(newUid, hint)` for a folder (`created.isTreeNode`), else `selectLeaf(newUid)`.
 - **Overview** — toolbar *Add* (root) and the row "+" (child) → `systems/hooks/useCreateSystemFromOverview.ts`, `onCreated` opens the Edit System sheet. No navigation: `useCreateSystem` inserts the row into the cached tree in place, so the open tree stays open.
 
 Parent → allowed-child rules are a pure lookup table in `shared/system/system-create/utils/systemLevelRules.ts` (`getAllowedCreateLevels(null)` = every level except Trash for a root):
@@ -192,6 +193,33 @@ Right-click **Delete System** is available on all three system surfaces — tree
 Gating convention matches Copy/Paste/Create: tree + table **render the item `disabled`** when `!canEdit`; the graph **omits** it (`useRelationshipGraphContainerState` passes `onDeleteSystem` only when `canEdit`). The graph callback is threaded node-ward through `useRelationshipGraphFlow` → `utils/graphTransformers`, the same path as `onCopySystem`.
 
 `LeavesTable` wraps its content in a Radix `ContextMenu` **only when `onDeleteSystem` is provided** (otherwise the trigger would suppress the native right-click menu with nothing to show). The right-clicked row is captured by a capture-phase reset on the wrapper (clears the target) plus a bubble-phase `onContextMenu` per row (re-sets it) — so right-clicking empty table area leaves the item disabled.
+
+## Folders (`isTreeNode`)
+
+User-facing companion: [Folders](../../user-guide/systemHierarchy/workflows/folders.md).
+
+`System.isTreeNode` marks a **folder**: a system that belongs in the tree even before it has children. API contract (eli-panda-api `feat/system-tree-node-flag`):
+
+| Endpoint | Behaviour |
+|---|---|
+| `GET /systems/hierarchy` | node included if `isTreeNode` **or** it has non-deleted children, plus parentless roots |
+| `GET /system/{uid}/leaves`, `…/leaves-count` | exclude `isTreeNode` systems |
+| `GET /system/{uid}` | `SystemDetail.isTreeNode: boolean` |
+| `PATCH /system/{uid}` | optional `isTreeNode`; `false` while the system has non-deleted children → 400 `validationErr` |
+| `POST /systems` | optional `isTreeNode` for the new system; creating a child sets the **parent's** `isTreeNode = true` server-side |
+
+Existing data is backfilled by a data migration that is **run manually** on each environment (not part of the deploy pipeline). Until it runs, systems that only had children still show in the tree (children rule), but none carries the flag.
+
+| Surface | Code | Gate |
+|---|---|---|
+| Create dialog checkbox *Folder (show in tree)*, default off | `CreateSystemDialog.comp.tsx` | — |
+| Detail tab + Edit System sheet switch | `SystemTreeNodeField` (in `SystemClassificationFields`) → `useSystemFieldSave` → `useSystemPatch` (soft lock, token) | role; disabled + tooltip when `isTreeNodeLocked(system)` (`isTreeNode && statistics.directSubsystemsCount > 0`, `system-detail/utils/treeNodePredicates.ts`) |
+| Tree node menu **Convert to leaf** | `TreeNode` `onConvertToLeaf` → `useTreeNodeFlagAction.handleConvertToLeaf` | `canEdit`; disabled when `hasTreeNodeSubsystems(node)` (`children.length > 0 \|\| hasLeafChildren`) |
+| Leaves row menu **Convert to folder** | `LeavesTable` `onConvertToFolder` → `handleConvertToFolder` | `canEdit` |
+| Leaves row menu **Create subsystem** | `LeavesTable` `onCreateSubsystem` → `useCreateSubsystemAction` | `canEdit` + `canCreateUnderLeaf(row)` (level rules) |
+| Empty folder **Create subsystem** button | `LeavesEmptyState` `onCreateSubsystem` (from `LeavesPanel.cont`) | `canOfferCreateInEmptyFolder({ canEdit, parentLevel, hasNarrowedQuery })` |
+
+`useTreeNodeFlagAction` mirrors `useDeleteSystemAction`: role gate + re-entry guard, `confirmSystemEdit` (soft lock), `toast.promise`; a 400 toasts `systemHierarchy.treeNode.hasSubsystems`. `LeavesTable` now wraps its rows in a context menu when **any** of delete / convert / create handlers is given. History labels `isTreeNode` changes via `historyFieldLabels.ts`.
 
 ## Per-system edit permission
 
@@ -309,7 +337,7 @@ The leaves filter sheet (`components/filters/`) is a multi-field RHF form persis
 
 ## Direct end systems
 
-`GET /system/{uid}/leaves` returns every **end system** below the selected node — `HAS_SUBSYSTEM*1..50` plus `WHERE NOT (sys)-[:HAS_SUBSYSTEM]->(:System{deleted:false})`. The tree, symmetrically, returns only nodes that *have* children (plus parentless roots), so end systems never appear in it.
+`GET /system/{uid}/leaves` returns every **end system** below the selected node — `HAS_SUBSYSTEM*1..50` plus `WHERE NOT (sys)-[:HAS_SUBSYSTEM]->(:System{deleted:false})`. The tree, symmetrically, returns only nodes that *have* children or are flagged as [folders](#folders-istreenode) (plus parentless roots), so end systems never appear in it; leaves endpoints exclude folders.
 
 Between the two there was no way to ask **"what hangs directly off this node"**. A node with three direct end systems and a subtree of two thousand deeper ones drowned those three in the table, and the tree could not show them at all.
 
@@ -374,7 +402,8 @@ Backend contract and the rejected alternatives: [ADR 0001](../../adr/0001-direct
 - `shared/system/edit-permission/utils/__tests__/confirmSystemEdit.spec.ts` — no prompt when responsible, once per uid per session, exact uid only, decline asks again, never blocks on errors; `src/store/__tests__/useWarningModalStore.spec.ts` — promise confirm / dismiss / replaced prompt.
 - `shared/system/system-edit/__tests__/` — sheet layout without Save, conditional sections, in-place navigation, not-found / retry; opener options.
 - `shared/system/system-detail/history/__tests__/` — feed rendering of `codebookList`, `relationship` and the outside-responsibility badge; field labels; visuals.
-- `hooks/__tests__/useDeleteSystemAction.spec.tsx` — role gate, re-entry guard, merged outside-responsibility note, 409 item list, selection reset; `useCreateSubsystemAction.spec.tsx` — role gate + parent soft lock.
+- `hooks/__tests__/useDeleteSystemAction.spec.tsx` — role gate, re-entry guard, merged outside-responsibility note, 409 item list, selection reset; `useCreateSubsystemAction.spec.ts` — folder → `selectParent`, leaf → `selectLeaf`; `useTreeNodeFlagAction.spec.tsx` + `mutations/__tests__/useSetTreeNodeFlag.spec.ts` — role gate, soft lock, 400 toast, PATCH body + refresh.
+- `shared/system/system-detail/components/__tests__/SystemTreeNodeField.spec.tsx`, `utils/__tests__/treeNodePredicates.spec.ts`, `utils/__tests__/refreshAfterSystemWrite.spec.ts` — switch save / lock / role, tree + leaves-count refresh.
 - `components/detail/__tests__/SystemDetailView.spec.tsx` — skeleton / error / not-found (404 wins over a seed) / seeded header + body skeleton.
 - `components/{tree,leaves,filters,graph,detail,copy,create,tabs,sidebar}/__tests__/`, `utils/__tests__/` (graph, tree, level rules, predicates, relative path) — unchanged behaviour on the REST shape (`makeSystemDetail` factory in `src/testutils/factories/systemDetail.ts`).
 

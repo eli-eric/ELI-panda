@@ -16,7 +16,7 @@ The Systems Explorer (menu **Systems → Explorer**, previously *Hierarchy*; old
 | Persona | Role(s) | Can do |
 |---|---|---|
 | 👁️ **Viewer** | `systems-view` | Browse the tree, view details, view relationships, search and filter, view change history |
-| ✏️ **Editor** | `systems-edit` | Everything in Viewer + edit fields (inline here and in the *Edit System* sheet), manage persons, manage relationships, **use and remove spare parts** (feature-flag gated in production), **create subsystems**, copy systems, **delete systems**, assign and move physical items |
+| ✏️ **Editor** | `systems-edit` | Everything in Viewer + edit fields (inline here and in the *Edit System* sheet), manage persons, manage relationships, **use and remove spare parts** (feature-flag gated in production), **create subsystems**, organize systems into folders, copy systems, **delete systems**, assign and move physical items |
 | 🛠️ **Admin** | `admin` | The Editor capabilities; always counts as responsible (never asked to confirm) |
 
 > 🔮 **Coming soon — Phase 1: split between Editor and Admin**
@@ -31,7 +31,8 @@ The Systems Explorer (menu **Systems → Explorer**, previously *Hierarchy*; old
 
 - **System** — a hierarchical entity representing a piece of facility infrastructure (e.g. a beamline, a vacuum chamber, a controller).
 - **Subsystem** — a system nested under a parent system. A system can have any number of subsystems.
-- **End system** — a system with no subsystems of its own; the bottom of a branch. End systems are never shown in the left tree (which lists only systems that *have* children) — they appear in the middle panel. See [Navigating the tree](./workflows/navigating-the-tree.md#finding-a-nodes-own-end-systems).
+- **End system** — a system with no subsystems of its own that is not a folder; the bottom of a branch. End systems are never shown in the left tree (which lists only folders and systems that *have* children) — they appear in the middle panel. See [Navigating the tree](./workflows/navigating-the-tree.md#finding-a-nodes-own-end-systems).
+- **Folder** — a system marked *Folder (show in tree)*. It always shows in the left tree, even while empty, and never in the middle panel's table. A system that has subsystems is always a folder. See [Organizing systems into folders](./workflows/folders.md).
 - **System level** — classification of where in the hierarchy a system sits: `SYSTEM_DOMAIN`, `TECHNOLOGY_UNIT`, `KEY_SYSTEMS`, `SUBSYSTEMS_AND_PARTS`, `TRASH`. Levels drive both visual styling and (in Phase 1) edit permissions. The `TRASH` level marks a holding area for retired or replaced items — see [Managing spare parts](./workflows/managing-spare-parts.md).
 - **System type** — codebook classification of *what kind* of system this is. Used for code generation and filtering.
 - **System code** — short identifier for the system, generated based on type, level, and ancestry.
@@ -70,6 +71,7 @@ When a system is selected for full detail view, a tabbed area replaces the leave
 - [Managing spare parts](./workflows/managing-spare-parts.md) — *Spare Parts* tab with per-row **Use** + **Remove** actions, *Spare For* tab listing parent systems, the spare-swap wizard, where assignments are made.
 - [Viewing change history](./workflows/viewing-change-history.md) — the *History* tab timeline and its filters.
 - [Creating systems](./workflows/creating-systems.md) — right-click a parent in the tree to create a new subsystem. Two-field dialog (name + level), inherits responsible/location/zone from the parent.
+- [Organizing systems into folders](./workflows/folders.md) — mark a system as a folder so it shows in the tree while empty, convert between folder and end system, and create subsystems from the table or an empty folder.
 - [Copying systems](./workflows/copying-systems.md) — copy/paste a system (and optionally its subtree) under a different parent.
 - [Deleting systems](./workflows/deleting-systems.md) — right-click → Delete System in the tree, table, or graph. Recursive (removes the whole subtree), confirmed, blocked when physical items are attached.
 - [Managing physical items](./workflows/managing-physical-items.md) — viewing the item's fields and catalogue properties (with service-modified values flagged), and assigning or moving the physical item attached to a system.
