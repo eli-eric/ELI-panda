@@ -2,6 +2,7 @@ import type { FC } from 'react'
 import { useIntl } from 'react-intl'
 
 import { message } from '@/i18n/src/messages'
+import { useRecordCatalogueItemVisit } from '@/modules/shared/recentVisits'
 
 import { useCatalogueItemDetail } from '../../hooks/queries/useCatalogueItemDetail'
 import { useCatalogueNavigation } from '../../hooks/useCatalogueNavigation'
@@ -12,6 +13,7 @@ export const CatalogueItemDetailViewContainer: FC = () => {
     const { formatMessage: fm } = useIntl()
     const { selectedItemUid, backToTable } = useCatalogueNavigation()
     const { item, isLoading, error } = useCatalogueItemDetail(selectedItemUid)
+    useRecordCatalogueItemVisit(item)
 
     if (isLoading) {
         return (
