@@ -358,6 +358,8 @@ export const messages = {
             groupDeleted: 'Group {name} was deleted.',
             deleteGroupFailed: 'Failed to delete group {name}.',
             deleteGroupConflict: 'Cannot delete group {name}: it still contains {items}.',
+            groupNotEmpty:
+                'Group {name} contains {count, plural, one {# system type} other {# system types}} — move or delete them first.',
             editType: 'Edit Type',
             deleteType: 'Delete Type',
         },

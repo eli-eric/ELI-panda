@@ -4,10 +4,11 @@ import React from 'react'
 import { toast } from 'sonner'
 
 const fetchMock = jest.fn()
+const fetchTypesMock = jest.fn()
 
 jest.mock('@/core/http/fetchClient', () => ({
     fetchRequestDetailed: (...args: unknown[]) => fetchMock(...args),
-    fetchRequest: jest.fn(),
+    fetchRequest: (...args: unknown[]) => fetchTypesMock(...args),
 }))
 
 jest.mock('sonner', () => ({ toast: { promise: jest.fn() } }))
@@ -40,6 +41,8 @@ describe('useDeleteSystemTypeGroup', () => {
         fetchMock.mockReset()
         ;(toast.promise as jest.Mock).mockClear()
         fetchMock.mockResolvedValue({ data: '', status: 204, statusText: '', headers: {} })
+        fetchTypesMock.mockReset()
+        fetchTypesMock.mockResolvedValue([])
     })
 
     it('DELETEs /system/system-type-group/{uid}', async () => {
@@ -126,5 +129,51 @@ describe('useDeleteSystemTypeGroup', () => {
         const msg = lastToastOptions().error({ isAxiosError: true, response: { status: 500 } })
         expect(msg).toContain('Pumps')
         expect(msg).toContain('deleteGroupFailed')
+    })
+
+    it('checks the group types first (fresh GET) before deleting', async () => {
+        const { useDeleteSystemTypeGroup } = await import('../useDeleteSystemTypeGroup')
+        const { result } = renderHook(() => useDeleteSystemTypeGroup(), { wrapper })
+
+        await act(async () => {
+            await result.current.deleteGroup(group)
+        })
+
+        expect(fetchTypesMock.mock.calls[0][0]).toMatch(
+            /\/system\/system-type-group\/g1\/system-types$/,
+        )
+        expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not call DELETE when the group still contains types', async () => {
+        fetchTypesMock.mockResolvedValue([{ uid: 't1' }, { uid: 't2' }])
+        const onDeleted = jest.fn()
+        const { useDeleteSystemTypeGroup } = await import('../useDeleteSystemTypeGroup')
+        const { result } = renderHook(() => useDeleteSystemTypeGroup({ onDeleted }), { wrapper })
+
+        await act(async () => {
+            await expect(result.current.deleteGroup(group)).resolves.toBeUndefined()
+        })
+
+        expect(fetchMock).not.toHaveBeenCalled()
+        expect(onDeleted).not.toHaveBeenCalled()
+        const promise = (toast.promise as jest.Mock).mock.calls[0][0] as Promise<unknown>
+        const rejection = await promise.catch((e: unknown) => e)
+        const msg = lastToastOptions().error(rejection)
+        expect(msg).toContain('groupNotEmpty')
+        expect(msg).toContain('Pumps')
+        expect(msg).toContain('2')
+    })
+
+    it('does not call DELETE when the type check fails', async () => {
+        fetchTypesMock.mockRejectedValue(new Error('down'))
+        const { useDeleteSystemTypeGroup } = await import('../useDeleteSystemTypeGroup')
+        const { result } = renderHook(() => useDeleteSystemTypeGroup(), { wrapper })
+
+        await act(async () => {
+            await result.current.deleteGroup(group)
+        })
+
+        expect(fetchMock).not.toHaveBeenCalled()
     })
 })
