@@ -112,7 +112,7 @@ State carried across page reloads:
 | Field | Type | Purpose |
 |---|---|---|
 | `expandedNodes` | `string[]` | UIDs currently expanded in the tree |
-| `graphLayoutMode` | `GraphLayoutMode` | `VERTICAL` / `HORIZONTAL` / `FORCE` for leaves graph |
+| `graphLayoutMode` | `GraphLayoutMode` | `VERTICAL` / `HORIZONTAL` / `FORCE` for the former leaves graph (legacy) |
 | `graphExpandedNodes` / `graphExpandedEdges` | arrays | Cached graph state for the relationship view |
 | `copiedSystemUid` | `string \| null` | Copy-paste buffer (one system at a time) |
 
@@ -128,7 +128,7 @@ Per-system Graph tab preferences:
 | `layoutMode` | Mirror of `graphLayoutMode` but local to the detail graph. |
 | `expandedNodes` / `expandedEdges` | Persistable cache of graph expansion so coming back to the tab restores it. |
 
-Two stores rather than one because the *leaves* graph (middle panel) and the *detail* graph (right tab) have independent UI state and should not collide.
+Two stores rather than one because the former *leaves* graph (middle panel, since removed) and the *detail* graph (right tab) had independent UI state; the leaves-graph fields are now legacy.
 
 ## Tabs
 
@@ -314,12 +314,9 @@ See the user-facing walkthrough → [Copying systems](../../user-guide/systemHie
 
 ## React Flow graph
 
-Two surfaces use React Flow:
+One surface uses React Flow: the **Detail → Graph tab** (`GraphTab.cont` → `components/graph/RelationshipGraph.cont` + `useRelationshipGraph*` hooks, driven by `useDetailGraphStore`). The leaves panel has no graph view any more; the leaves-graph fields of `useHierarchyStore` (`graphLayoutMode`, `graphExpanded*`) are legacy.
 
-- **Leaves panel graph view** — `components/graph/`. Driven by `useLeavesGraphState` and the hierarchy store's `graphLayoutMode`.
-- **Detail graph tab** — `components/relationships/` + `useRelationshipGraph*` hooks. Driven by `useDetailGraphStore`.
-
-Both share node/edge types from `types/graph.ts` and colour helpers from `utils/graphColors.ts`. Layout helpers in `utils/graphLayout.ts` compute force-directed and orthogonal positions.
+It uses node/edge types from `types/graph.ts` and colour helpers from `utils/graphColors.ts`. Layout helpers in `utils/graphLayout.ts` compute force-directed and orthogonal positions.
 
 `useRelationshipGraphApiQuery` is the gate between React Flow node selection and TanStack Query — expanding a node fires a `useRelationshipGraph` query for that uid and merges the result into the persisted store via `addExpanded`.
 
@@ -346,17 +343,21 @@ A **plain node click does nothing**. It used to open the Edit System sheet, whic
 | not in the tree (end system) | ✅ | ❌ |
 | in the tree, in `collectConvertibleToLeafUids` (non-root, no children, no direct leaves) | ❌ | ✅ |
 | in the tree otherwise (root, or has subsystems) | ❌ | ❌ |
-| tree still loading / failed | ❌ (title: `graph.actions.hierarchyUnknown`) | ❌ |
+| tree loading / refetching / failed | ❌ (title: `graph.actions.hierarchyUnknown`) | ❌ |
 
 The server still validates the flag (400 → toast).
 
 **Refresh.**
 - All three mutations already invalidate `RELATIONSHIP_GRAPH_QUERY_KEY`, which refetches the root graph.
 - `useGraphMutationRefresh` keeps the local expansion state in step:
-  - **create** → `handleExpand(parentUid, true)`. The parent's neighbourhood is re-fetched, as after paste. A new root triggers `refreshGraph` instead.
-  - **delete** → `unregisterExpandedScopeUid(uid)`, so the expanded-scope reload doesn't 404 on it, then `withoutGraphNode` prunes the node and its edges.
-- `useRelationshipGraphExpansionActions.refreshGraph` invalidates the graph queries and re-fetches every expanded scope (`reloadExpandedScopes`, shared with the mount effect).
-- The toolbar button **Refresh graph** calls `refreshGraph`.
+  - **create** → `handleExpand(parentUid, true)`. The parent's neighbourhood is re-fetched, as after paste (a node-menu create always has a parent).
+  - **delete** → `handleNodeDeleted(uid)` (expansion actions): `dropExpandedScope(uid)` (scope uid, its `scopeStates`, and `activeScopeKey` → graph scope if it was active), prune the node + edges from the expansion state, then a forced reload. Expanded **descendant** scopes come back 404 and are dropped too; with no scope left the reload still writes, so orphans disappear.
+- `reloadExpandedScopes` (shared by the mount/scope-change effect, `refreshGraph` and delete):
+  - fetches scopes with `Promise.allSettled`; the result is built from the fulfilled scopes **plus root-scope load-more nodes** (kept in a ref, which a node scope can't reproduce);
+  - a 404 scope is dropped, any other failure toasts and keeps the scope for the next reload;
+  - a **generation ref** is bumped by every expansion write (expand, load more, reload, delete), so only the latest async reload may write and a refresh overtaken by an expand doesn't overwrite it. Scope uids and the expansion state are read from refs, not render closures.
+- The toolbar button **Refresh graph** calls `refreshGraph` (invalidate + forced reload). Its `isRefreshing` covers the whole call, not only the root query.
+- The folder flag counts as unknown while the hierarchy query is **fetching** too (e.g. right after a convert), so the convert items never act on a stale tree.
 
 A new child shows only when the active relationship-type filter includes `HAS_SUBSYSTEM` (hidden by default in the Detail graph).
 

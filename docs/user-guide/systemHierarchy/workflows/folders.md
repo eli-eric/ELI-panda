@@ -57,7 +57,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 ### From the relationship graph
 
-8. **Right-click a node in a graph view** (the middle panel's *Graph View* or the *Graph* tab). The menu offers **Create subsystem**, **Convert to folder** and **Convert to leaf**, with the same rules as above. The graph refreshes after each change, and the new subsystem appears under its parent when parent-child edges are shown. While the system tree is still loading, the two convert actions are disabled.
+8. **Right-click a node on the system's *Graph* tab**. The menu offers **Create subsystem**, **Convert to folder** and **Convert to leaf**, with the same rules as above. The graph refreshes after each change, and the new subsystem appears under its parent when parent-child edges are shown. While the system tree is loading or refreshing, the two convert actions are disabled for a moment.
 
    `[SCREENSHOT PLACEHOLDER: graph node right-clicked, context menu showing View Detail, Edit System, Create subsystem, Convert to folder, Convert to leaf (disabled), Copy / Paste and Delete System]`
 

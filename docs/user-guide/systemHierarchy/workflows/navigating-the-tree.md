@@ -2,7 +2,7 @@
 
 ## What this is for
 
-Move around the system hierarchy: open a tree node, drill down to its subsystems, jump up via the breadcrumb, and switch between a table view and a relationship-graph view of the children. This is the foundation of every other workflow — most user journeys start by selecting a system in the tree.
+Move around the system hierarchy: open a tree node, drill down to its subsystems, jump up via the breadcrumb, and browse the table of its subsystems. This is the foundation of every other workflow — most user journeys start by selecting a system in the tree.
 
 ## Who can do this
 
@@ -49,14 +49,9 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
    The **System Path** column shows only the part of the path *below* the system you picked — the part above it is already in the breadcrumb, so it is not repeated in every row. When a system hangs directly off the selected one, the column names that system instead. Hover the cell to see the full path from the very top.
 
-10. **Use the view switcher** in the panel header to flip between two layouts:
+10. **Read the table.** It is sortable and paginated, with columns for code, path, name, type, location, zone, importance, and spare counts. See [Searching and filtering](./searching-and-filtering.md) for the toolbar above it. Relationship graphs are on each system's *Graph* tab — see [Managing relationships](./managing-relationships.md).
 
-   - **Tree View** (default) — a sortable, paginated table of subsystems with columns for code, path, name, type, location, zone, importance, and spare counts. See [Searching and filtering](./searching-and-filtering.md) for the toolbar above it.
-   - **Graph View** — a relationship graph centered on the selected parent's children, showing how they relate to each other. See [Managing relationships](./managing-relationships.md) for full graph controls.
-
-   `[SCREENSHOT PLACEHOLDER: Subsystems panel with the view switcher (Tree View / Graph View buttons) at the top right of the header, currently in Tree View showing a table of subsystems]`
-
-11. **Click any subsystem row** in the table to open its detail view (in the graph, right-click a node and choose *View Detail*). The breadcrumb updates and the right sidebar populates with that system's *Quick Info*.
+11. **Click any subsystem row** in the table to open its detail view. The breadcrumb updates and the right sidebar populates with that system's *Quick Info*.
 
 12. **Use *View Detail*** in the leaves panel header to open the full detail of the *currently-selected parent itself* (rather than one of its children).
 
@@ -72,12 +67,11 @@ The tree lists only folders and systems that *have* children, and the table list
 
 15. **Untick it** — or use *Show all levels* if the table came up empty — to go back to the full list.
 
-`[VIDEO PLACEHOLDER: 30s — expand a top-level domain in the tree, drill two levels down by clicking nodes, watch the breadcrumb update, click an ancestor in the breadcrumb to jump back, tick Direct only on a node marked with the dot, then switch the leaves panel to Graph View and back]`
+`[VIDEO PLACEHOLDER: 30s — expand a top-level domain in the tree, drill two levels down by clicking nodes, watch the breadcrumb update, click an ancestor in the breadcrumb to jump back, tick Direct only on a node marked with the dot]`
 
 ## Tips & gotchas
 
 - **Selecting and expanding are different.** Clicking a node selects it (and the leaves panel updates); clicking the chevron expands without selecting. This is useful when you want to inspect a sibling without losing your current selection.
-- **The graph view is per-parent.** It shows children of the parent you've selected, not the whole tree. To see relationships from a specific system's perspective, open its full detail and use the *Graph* tab — see [Managing relationships](./managing-relationships.md).
 - **The quick-info sidebar** on the right always reflects the *currently selected* system, not the parent you're browsing in the leaves panel. Selecting a leaf row updates it.
 - **Mobile layout** collapses the tree behind a toggle and replaces the right sidebar with a floating *Info* button.
 - **The tree shows folder icons** colored by system level — use this as a quick visual cue for what kind of node you're looking at without having to read the breadcrumb.
