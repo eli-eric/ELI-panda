@@ -38,9 +38,6 @@ jest.mock('@tanstack/react-query', () => {
     }
 })
 
-jest.mock('../../categoryEdit/components/CopyCategoryButton', () => ({
-    CopyCategoryButton: () => <button>copy</button>,
-}))
 jest.mock('../../categoryEdit/components/DeleteCategoryButton', () => ({
     DeleteCategoryButton: () => <button>delete</button>,
 }))

@@ -3,9 +3,6 @@ import { fireEvent, screen } from '@testing-library/react'
 import { mockUsePermission, renderWithProviders } from '@/testutils'
 
 jest.mock('@/hooks/usePermission', () => mockUsePermission())
-jest.mock('../../categoryEdit/components/AddCateforyButton', () => ({
-    AddCategoryButton: () => <div data-testid="add-category-button" />,
-}))
 
 const mockHookReturn = { catalogueCategory: null as unknown }
 jest.mock('../../../hooks/useCategory', () => ({
@@ -22,7 +19,6 @@ describe('CatalogueBreadcrumbs', () => {
 
     it('renders home button even when no category', () => {
         renderWithProviders(<CatalogueBreadcrumbs setCategoryFilter={jest.fn()} />)
-        expect(screen.getByTestId('add-category-button')).toBeInTheDocument()
         // Home icon renders as svg inside button — find first button
         expect(screen.getAllByRole('button').length).toBeGreaterThan(0)
     })

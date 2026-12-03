@@ -38,7 +38,7 @@ The Catalogue module is the master list of *product specs* used at the facility 
 The module is a two-pane explorer with a fixed top action bar.
 
 - **Top bar — actions and filters.** Left: *Add Item*, *Refresh*, *Statistics*, *Filters* sheet trigger. Right: column visibility dropdown. A second row shows active filter chips and the selected-category chip, each with its own clear button.
-- **Left — Category tree.** Collapsible sidebar with the full category hierarchy. Each entry shows the category name; hovering surfaces *Edit*, *Delete*, *Copy*, and *Add Subcategory* affordances for editors. Selecting a category filters the main table to its items and updates the breadcrumb.
+- **Left — Category tree.** Collapsible sidebar with the full category hierarchy. Each entry shows the category name; hovering surfaces *Edit*, *Delete*, and *Create Catalogue Item* affordances for editors. Creating or copying categories is disabled — the tree is frozen; existing categories remain editable. Selecting a category filters the main table to its items and updates the breadcrumb.
 - **Main — Catalogue items table.** Breadcrumb path above the table (*Home* → ancestor → current category) with an *Add Category* button trailing the breadcrumb. Table columns include a thumbnail, *Name*, *Description*, *Category name*, *Supplier*, *Part Number*, *Updated time*, and *Updated by*. 50 rows per page; URL-backed pagination, sort, and filters.
 
 On the item **detail page** the layout changes to:

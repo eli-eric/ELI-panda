@@ -26,10 +26,8 @@ export const CategoryTreeContainer: FC = () => {
     const {
         canEditCategory,
         canEditItem,
-        handleCreateSubCategory,
         handleCreateItem,
         handleEditCategory,
-        handleCopyCategory,
         handleDeleteCategory,
     } = useCategoryContextActions()
 
@@ -135,12 +133,10 @@ export const CategoryTreeContainer: FC = () => {
                         search={search}
                         canEditCategory={canEditCategory}
                         canEditItem={canEditItem}
-                        onCreateSubCategory={canEditCategory ? handleCreateSubCategory : undefined}
                         onCreateItem={
                             canEditItem ? (uid: string) => handleCreateItem(uid) : undefined
                         }
                         onEditCategory={canEditCategory ? handleEditCategory : undefined}
-                        onCopyCategory={canEditCategory ? handleCopyCategory : undefined}
                         onDeleteCategory={canEditCategory ? handleDeleteCategory : undefined}
                     />
                 )}

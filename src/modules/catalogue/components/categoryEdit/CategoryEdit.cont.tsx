@@ -24,7 +24,7 @@ import type { CategoryFormType } from './types'
 interface Props {
     setOpen: Dispatch<SetStateAction<boolean>>
     parentUID?: string
-    uid?: string
+    uid: string
     modalId?: string
 }
 
@@ -54,7 +54,7 @@ const CategoryEditContainer = ({ setOpen, parentUID, uid, modalId }: Props) => {
 
     const { submit } = useSubmit<{ uid: string; name: string }>({
         endpoint: catalogueCategoryEdit,
-        method: uid ? 'put' : 'post',
+        method: 'put',
         onSuccess: data => {
             imageRef.current?.submit(data.uid, () => {
                 refetch()

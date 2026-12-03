@@ -16,7 +16,7 @@ import { useDynamicModalStore } from '@/store/useDynamicModalStore'
 
 let currentEditCategoryModalId: string | undefined
 
-export function EditCategorySheetContent({
+function EditCategorySheetContent({
     uid,
     parentUID,
     onClose,
@@ -48,9 +48,7 @@ export const EditCategoryButton: FC<EditCategoryProps> = ({ uid, parentUID }) =>
             props: {
                 uid,
                 parentUID,
-                title: uid
-                    ? fm({ id: message.catalogue.category.editCategory })
-                    : fm({ id: message.catalogue.category.addNew }),
+                title: fm({ id: message.catalogue.category.editCategory }),
             },
             onClose: undefined,
         })

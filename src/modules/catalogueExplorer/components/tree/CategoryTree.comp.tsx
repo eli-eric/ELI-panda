@@ -14,10 +14,8 @@ interface CategoryTreeComponentProps {
     search?: string
     canEditCategory: boolean
     canEditItem: boolean
-    onCreateSubCategory?: CategoryTreeNodeProps['onCreateSubCategory']
     onCreateItem?: CategoryTreeNodeProps['onCreateItem']
     onEditCategory?: CategoryTreeNodeProps['onEditCategory']
-    onCopyCategory?: CategoryTreeNodeProps['onCopyCategory']
     onDeleteCategory?: CategoryTreeNodeProps['onDeleteCategory']
 }
 
@@ -30,10 +28,8 @@ export const CategoryTreeComponent: FC<CategoryTreeComponentProps> = ({
     search,
     canEditCategory,
     canEditItem,
-    onCreateSubCategory,
     onCreateItem,
     onEditCategory,
-    onCopyCategory,
     onDeleteCategory,
 }) => {
     const renderNode = useCallback(
@@ -53,10 +49,8 @@ export const CategoryTreeComponent: FC<CategoryTreeComponentProps> = ({
                     search={search}
                     canEditCategory={canEditCategory}
                     canEditItem={canEditItem}
-                    onCreateSubCategory={onCreateSubCategory}
                     onCreateItem={onCreateItem}
                     onEditCategory={onEditCategory}
-                    onCopyCategory={onCopyCategory}
                     onDeleteCategory={onDeleteCategory}
                 >
                     {isExpanded && node.children.map(child => renderNode(child, depth + 1))}
@@ -71,10 +65,8 @@ export const CategoryTreeComponent: FC<CategoryTreeComponentProps> = ({
             search,
             canEditCategory,
             canEditItem,
-            onCreateSubCategory,
             onCreateItem,
             onEditCategory,
-            onCopyCategory,
             onDeleteCategory,
         ],
     )

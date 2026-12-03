@@ -28,9 +28,6 @@ jest.mock('@/modules/catalogue/hooks/useCategoryUid', () => ({
     useCategoryUid: () => 'parent-uid',
 }))
 
-jest.mock('../../categoryEdit/components/CopyCategoryButton', () => ({
-    CopyCategoryButton: () => <button data-testid="copy-btn">copy</button>,
-}))
 
 jest.mock('../../categoryEdit/components/DeleteCategoryButton', () => ({
     DeleteCategoryButton: () => <button data-testid="delete-btn">del</button>,
@@ -87,14 +84,13 @@ describe('CategoryItemComponent', () => {
         expect(screen.queryByLabelText('Category actions')).toBeNull()
     })
 
-    it('shows actions menu with edit/copy/delete when has permission', () => {
+    it('shows actions menu with edit/delete when has permission', () => {
         ;(usePermission as jest.Mock).mockReturnValue(true)
         renderWithProviders(
             <CategoryItemComponent category={category} setCategoryFilter={jest.fn()} />,
         )
         expect(screen.getByLabelText('Category actions')).toBeInTheDocument()
         expect(screen.getByTestId('edit-btn')).toBeInTheDocument()
-        expect(screen.getByTestId('copy-btn')).toBeInTheDocument()
         expect(screen.getByTestId('delete-btn')).toBeInTheDocument()
     })
 
