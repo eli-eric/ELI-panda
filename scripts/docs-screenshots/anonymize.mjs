@@ -44,6 +44,7 @@ const VOCABULARY_KEYS = new Set([
     'catalogueCategory',
     'category',
     'conditionStatus',
+    'groups',
     'importance',
     'itemUsage',
     'itemUsageCategory',
@@ -83,14 +84,18 @@ const CONTEXT_BY_KEY = {
 
 // Keys whose value is a person / email / code-like identifier regardless of context.
 const PERSON_KEYS = new Set([
-    'firstName',
+    'changedBy',
+    'createdByName',
     'fullName',
-    'lastName',
-    'userName',
-    'username',
-    'userFullName',
     'responsibleName',
+    'updatedByName',
+    'userFullName',
 ])
+const FIRST_NAME_KEYS = new Set(['firstName', 'givenName'])
+const LAST_NAME_KEYS = new Set(['lastName', 'surname', 'familyName'])
+const USERNAME_KEYS = new Set(['userName', 'username', 'login'])
+// Keys naming another system (history, relationships, spares).
+const SYSTEM_NAME_KEY = /^(foreign|source|target|parent|child|old|new|spare|related)?System(Name)?$|SystemName$/
 const EMAIL_KEYS = new Set(['email', 'mail', 'userEmail'])
 const CODE_KEYS = new Set([
     'assetNumber',
@@ -106,12 +111,12 @@ const CODE_KEYS = new Set([
     'systemAlias',
     'systemCode',
 ])
-const NUMERIC_MONEY_KEYS = new Set(['price', 'totalPrice', 'unitPrice', 'priceWithVat'])
+const NUMERIC_MONEY_KEYS = new Set(['price', 'totalPrice', 'unitPrice', 'priceWithVat', 'min', 'max', 'minPrice', 'maxPrice'])
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}([T ][\d:.]+(Z|[+-]\d{2}:?\d{2})?)?$/
 const ENUM_VALUE = /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$|^[A-Z]{2,}$/
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const URL_LIKE = /^(https?:)?\/\//
+const URL_LIKE = /^(https?:)?\/\/|^\/[\w\-/.]*$/
 
 const FIRST_NAMES = ['Jana', 'Petr', 'Eva', 'Tomáš', 'Lucie', 'Martin', 'Klára', 'Ondřej', 'Tereza', 'David', 'Alena', 'Jakub']
 const LAST_NAMES = ['Nováková', 'Svoboda', 'Dvořáková', 'Černý', 'Procházková', 'Kučera', 'Veselá', 'Horák', 'Němcová', 'Marek', 'Pokorná', 'Král']
@@ -192,13 +197,29 @@ const isKeptString = value =>
 
 const NAME_KEYS = new Set(['name', 'title', 'label'])
 const isAlwaysFaked = key =>
-    NAME_KEYS.has(key) || CODE_KEYS.has(key) || PERSON_KEYS.has(key) || EMAIL_KEYS.has(key)
+    NAME_KEYS.has(key) ||
+    CODE_KEYS.has(key) ||
+    PERSON_KEYS.has(key) ||
+    EMAIL_KEYS.has(key) ||
+    FIRST_NAME_KEYS.has(key) ||
+    LAST_NAME_KEYS.has(key) ||
+    USERNAME_KEYS.has(key) ||
+    SYSTEM_NAME_KEY.test(key)
+
+// Discriminators such as nodeType / historyType / relationTypeCode are enums the UI switches on.
+const isEnumKey = key => /(Type|Kind|TypeCode)$/.test(key)
 
 const isIdKey = key => /(^|[a-z])(Uid|Id|Ids|Uids)$/.test(key) || key === 'uid' || key === 'uids'
 
 export function createAnonymizer() {
     const originals = new Set()
     const fakeToReal = new Map()
+    // Strings kept on purpose (UI vocabulary); a real value equal to one of them is no leak.
+    const vocabulary = new Set()
+    const collectVocabulary = value => {
+        if (typeof value === 'string') vocabulary.add(value.trim())
+        else if (value && typeof value === 'object') Object.values(value).forEach(collectVocabulary)
+    }
 
     const remember = (original, fake) => {
         if (fake === original) return fake
@@ -209,8 +230,14 @@ export function createAnonymizer() {
 
     function fakeString(key, value, context) {
         const seed = hash(`${context}:${value}`)
-        if (EMAIL_KEYS.has(key) || /@/.test(value)) return remember(value, fakeEmail(value, seed))
+        if (EMAIL_KEYS.has(key) || /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(value)) {
+            return remember(value, fakeEmail(value, seed))
+        }
         if (PERSON_KEYS.has(key)) return remember(value, fakePerson(seed))
+        if (FIRST_NAME_KEYS.has(key)) return remember(value, pick(FIRST_NAMES, seed))
+        if (LAST_NAME_KEYS.has(key)) return remember(value, pick(LAST_NAMES, seed))
+        if (USERNAME_KEYS.has(key)) return remember(value, toAscii(fakePerson(seed)).replace(/\.$/, ''))
+        if (SYSTEM_NAME_KEY.test(key)) return remember(value, FAKERS.system(value, hash(`system:${value}`)))
         if (CODE_KEYS.has(key)) return remember(value, scramble(value))
         if (NAME_KEYS.has(key)) {
             return remember(value, (FAKERS[context] ?? FAKERS.system)(value, seed))
@@ -225,6 +252,7 @@ export function createAnonymizer() {
             const result = {}
             for (const [childKey, child] of Object.entries(value)) {
                 if (VOCABULARY_KEYS.has(childKey)) {
+                    collectVocabulary(child)
                     result[childKey] = child
                     continue
                 }
@@ -241,7 +269,7 @@ export function createAnonymizer() {
         }
         if (typeof value !== 'string' || value.trim() === '') return value
         if (isAlwaysFaked(key)) return fakeString(key, value, context)
-        if (KEEP_KEYS.has(key) || isIdKey(key) || isKeptString(value)) return value
+        if (KEEP_KEYS.has(key) || isIdKey(key) || isEnumKey(key) || isKeptString(value)) return value
         if (/(Url|Href|Image|Src)$/i.test(key)) return value
         return fakeString(key, value, context)
     }
@@ -249,32 +277,56 @@ export function createAnonymizer() {
     // Replaces fake values in an outgoing URL / body with the real ones (exact matches).
     function restoreReal(text) {
         if (!text) return text
+        const formEncode = value => new URLSearchParams({ v: value }).toString().slice(2)
         let result = text
         for (const [fake, real] of fakeToReal) {
-            if (fake.length < 4 || !result.includes(fake) && !result.includes(encodeURIComponent(fake))) continue
-            result = result
-                .split(fake)
-                .join(real)
-                .split(encodeURIComponent(fake))
-                .join(encodeURIComponent(real))
+            if (fake.length < 4) continue
+            const variants = [
+                [fake, real],
+                [encodeURIComponent(fake), encodeURIComponent(real)],
+                [formEncode(fake), formEncode(real)],
+            ]
+            for (const [from, to] of variants) {
+                if (result.includes(from)) result = result.split(from).join(to)
+            }
         }
         return result
     }
 
-    return { anonymize: walk, originals, fakeToReal, restoreReal }
+    // Keeps a whole payload (e.g. the system-type list) as vocabulary.
+    const keepAsVocabulary = value => {
+        collectVocabulary(value)
+        return value
+    }
+
+    return { anonymize: walk, keepAsVocabulary, originals, fakeToReal, restoreReal, vocabulary }
 }
 
+const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const containsWord = (text, word) =>
+    text.includes(word) && new RegExp(`(^|[^\\p{L}\\d])${escapeRegExp(word)}($|[^\\p{L}\\d])`, 'u').test(text)
+
 // Returns the originals that appear in the rendered text (whole-word match).
-export function findLeaks(text, originals) {
+// `fakes` are removed from the text first (a fake may contain a word that is also a real
+// value); originals that are UI vocabulary (`uiText`, e.g. the EN locale) are ignored.
+export function findLeaks(text, originals, { fakes = [], uiText = '', vocabulary = new Set() } = {}) {
+    const fakeList = [...fakes]
+    // Single generic words used by the fake generators ("Optics", "Laser", …) are not leaks:
+    // a truncated fake ("Bluefield Optics ...") can't be stripped as a whole.
+    const fakeWords = new Set(fakeList.flatMap(fake => fake.split(/\s+/)))
+    const stripped = [...fakeList, ...vocabulary]
+        .filter(fake => fake.length >= 3)
+        .sort((a, b) => b.length - a.length)
+        .reduce((result, fake) => result.split(fake).join(' '), text)
     const leaks = []
     for (const original of originals) {
         const trimmed = original.trim()
         if (trimmed.length < 4 || !/\p{L}|\d{4,}/u.test(trimmed)) continue
-        if (!text.includes(trimmed)) continue
-        const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-        if (new RegExp(`(^|[^\\p{L}\\d])${escaped}($|[^\\p{L}\\d])`, 'u').test(text)) leaks.push(trimmed)
+        if (vocabulary.has(trimmed) || fakeWords.has(trimmed)) continue
+        if (uiText && containsWord(uiText, trimmed)) continue
+        if (containsWord(stripped, trimmed)) leaks.push(trimmed)
     }
-    const foreignEmails = (text.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g) ?? []).filter(
+    const foreignEmails = (stripped.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g) ?? []).filter(
         email => !email.endsWith('@example.com'),
     )
     return [...leaks, ...foreignEmails]

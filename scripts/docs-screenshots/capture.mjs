@@ -11,7 +11,7 @@
 // Options: --base-url <url> (default http://localhost:5001), --api-url <url> (default
 // http://localhost:50000/v1, used to find demo systems), --scale <1|2> (default 2), --headed
 
-import { access, mkdir } from 'node:fs/promises'
+import { access, mkdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -59,6 +59,14 @@ const PLACEHOLDER_IMAGE = `<svg xmlns="http://www.w3.org/2000/svg" width="160" h
 <rect width="160" height="120" fill="#e4e4e7"/><path d="M50 82l22-26 16 18 10-12 16 20z" fill="#a1a1aa"/>
 <circle cx="104" cy="44" r="8" fill="#a1a1aa"/></svg>`
 
+// Endpoints that only return UI vocabulary (the system-type taxonomy) — kept as they are.
+const VOCABULARY_ENDPOINT =
+    /\/system\/(system-type-groups?|system-type)(\/|$)|\/codebook\/(SYSTEM_TYPE|SYSTEM_IMPORTANCE|ITEM_USAGE|ITEM_CONDITION_STATUS|SYSTEM_ATTRIBUTE|CATALOGUE_CATEGORY)\b/
+
+// Codebooks of organisational data: their entries get the matching kind of fake value.
+const CODEBOOK_CONTEXT = { EMPLOYEE: 'person', LOCATION: 'location', SUPPLIER: 'company', SUB_ZONE: 'zone', TEAM: 'team', ZONE: 'zone' }
+const contextOf = url => CODEBOOK_CONTEXT[url.pathname.match(/\/codebook\/([A-Z_]+)/)?.[1]] ?? 'system'
+
 const isAppStatic = url => url.origin === APP_ORIGIN && APP_STATIC.test(url.pathname)
 const isDataRequest = (request, url) =>
     url.href.startsWith(API_URL) ||
@@ -85,8 +93,20 @@ async function anonymizeRoute(route) {
     if (!contentType.includes('json')) return route.fulfill({ response })
     const body = await response.json().catch(() => undefined)
     if (body === undefined) return route.fulfill({ response })
-    return route.fulfill({ json: anonymizer.anonymize(body), response })
+    const json = VOCABULARY_ENDPOINT.test(url.pathname)
+        ? anonymizer.keepAsVocabulary(body)
+        : anonymizer.anonymize(body, '', contextOf(url))
+    return route.fulfill({ json, response })
 }
+
+// UI labels (EN locale + navigation) — a real value equal to a UI label is not a leak.
+let uiTextPromise
+const uiVocabulary = () =>
+    (uiTextPromise ??= Promise.all(
+        ['src/i18n/src/locale/en.ts', 'src/lib/navigation/config.ts'].map(file =>
+            readFile(path.join(ROOT, file), 'utf8'),
+        ),
+    ).then(texts => texts.join('\n')))
 
 // Fails the shot when any real value (or a non-example.com email) is rendered.
 async function assertNoLeaks(page) {
@@ -99,7 +119,19 @@ async function assertNoLeaks(page) {
             ),
         ].join('\n'),
     )
-    const leaks = findLeaks(text, anonymizer.originals)
+    if (text.trim().length < 40) throw new Error('page is (almost) blank — the app probably crashed')
+    const leaks = findLeaks(text, anonymizer.originals, {
+        fakes: anonymizer.fakeToReal.keys(),
+        uiText: await uiVocabulary(),
+        vocabulary: anonymizer.vocabulary,
+    })
+    if (leaks.length && process.env.DOCS_DEBUG_LEAKS) {
+        console.error('    leaks:', leaks)
+        leaks.forEach(leak => {
+            const index = text.indexOf(leak)
+            console.error('    …', JSON.stringify(text.slice(Math.max(0, index - 60), index + 60)))
+        })
+    }
     if (leaks.length) {
         throw new Error(`LEAK: ${leaks.length} real value(s) rendered, PNG not written (e.g. "${leaks[0].slice(0, 3)}…")`)
     }

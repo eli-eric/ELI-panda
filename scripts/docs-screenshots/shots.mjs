@@ -24,7 +24,7 @@ const TREE_NODE = '[data-testid^="tree-node-"]:not([data-testid^="tree-node-dire
 const LEAVES_TABLE = '[data-testid="system-hierarchy-leaves-table"]'
 const LEAVES_TOOLBAR = '[data-testid="leaves-toolbar"]'
 const DETAIL_HEADER = '[data-testid="system-hierarchy-detail-header"]'
-const GRAPH_NODE = '.react-flow__node'
+const GRAPH_NODE = '[data-testid="system-node"]'
 
 const pageQuery = { pagination: { page: 1, pageSize: 200 } }
 const levelFilter = level => [{ id: 'systemLevel', name: 'systemLevel', value: [level] }]
@@ -33,7 +33,7 @@ const parentOf = system => system?.parentPath?.at(-1)?.uid
 // Finds demo systems for data-dependent shots. Returns uids (or undefined when not found).
 export async function findTargets({ api }) {
     const lists = await Promise.all(
-        ['SUBSYSTEMS_AND_PARTS', 'KEY_SYSTEMS'].map(level =>
+        ['SUBSYSTEMS_AND_PARTS', 'KEY_SYSTEMS', 'TECHNOLOGY_UNIT'].map(level =>
             api('/systems', { ...pageQuery, columnFilter: levelFilter(level) })
                 .then(response => response.data ?? [])
                 .catch(() => []),
@@ -41,12 +41,38 @@ export async function findTargets({ api }) {
     )
     const systems = lists.flat()
     const withItem = systems.find(system => system.physicalItem?.uid && system.parentPath?.length)
+    // The list may not carry spare counts; fall back to the detail of each system.
+    const hasSpareInfo = system =>
+        system.sparesIn > 0 || system.sparesOut > 0 || system.statistics?.sparePartsCount > 0 || system.statistics?.sparesForCount > 0
+    if (!systems.some(hasSpareInfo)) {
+        for (let index = 0; index < Math.min(systems.length, 400); index += 20) {
+            const batch = systems.slice(index, index + 20)
+            const details = await Promise.all(
+                batch.map(system => api(`/system/${system.uid}`).catch(() => undefined)),
+            )
+            details.forEach((detail, offset) => {
+                batch[offset].statistics = detail?.statistics
+            })
+            if (systems.some(s => s.statistics?.sparePartsCount > 0) && systems.some(s => s.statistics?.sparesForCount > 0)) break
+        }
+    }
+    const sparesIn = system => system.sparesIn ?? system.statistics?.sparePartsCount ?? 0
+    const sparesOut = system => system.sparesOut ?? system.statistics?.sparesForCount ?? 0
     const withSpares =
-        systems.find(system => system.sparesIn > 0 && system.physicalItem?.uid) ??
-        systems.find(system => system.sparesIn > 0)
-    const spareFor = systems.find(system => system.sparesOut > 0)
+        systems.find(system => sparesIn(system) > 0 && system.physicalItem?.uid) ??
+        systems.find(system => sparesIn(system) > 0)
+    const spareFor = systems.find(system => sparesOut(system) > 0)
     const keySystem = lists[1].find(system => system.hasSubsystems)
+    let withHistory
+    for (const system of systems.slice(0, 40)) {
+        const history = await api(`/system/${system.uid}/history`).catch(() => [])
+        if (Array.isArray(history) && history.length >= 1) {
+            withHistory = system.uid
+            break
+        }
+    }
     const targets = {
+        withHistory,
         candidates: systems.slice(0, 40).map(system => system.uid),
         keySystem: keySystem?.uid,
         spareFor: spareFor?.uid,
@@ -71,21 +97,32 @@ const firstTreeNode = page => page.locator(TREE_NODE).filter({ visible: true }).
 
 const firstLeafRow = page => page.locator(`${LEAVES_TABLE} tbody tr`).filter({ visible: true }).first()
 
-const openGraphNodeMenu = async (page, h) => {
+// Dev data has few engineering links, so the graph also shows parent-child links.
+const showGraphWithSubsystems = async (page, h) => {
+    await page.getByRole('button', { name: /All Relationships/ }).click()
+    await page.getByRole('menuitemcheckbox', { name: /Has Subsystem/ }).click()
+    await page.keyboard.press('Escape')
     await page.locator(GRAPH_NODE).first().waitFor({ timeout: 30_000 })
+    await h.settle()
+}
+
+const openGraphNodeMenu = async (page, h) => {
+    await showGraphWithSubsystems(page, h)
     await h.settle()
     await h.rightClick(page.locator(GRAPH_NODE).first())
 }
 
+const ROW_ACTIONS = 'tbody button[aria-haspopup="menu"]'
 const openRowActions = async page => {
-    await page.getByRole('button', { name: 'System actions' }).first().click()
+    await page.locator(ROW_ACTIONS).first().click()
 }
 
 const tickRows = async (page, tableIndex, count) => {
     const table = page.locator('table').nth(tableIndex)
     const boxes = table.locator('tbody [role="checkbox"]:not([disabled])')
     for (let index = 0; index < count; index += 1) {
-        await boxes.nth(index).click()
+        await boxes.nth(index).scrollIntoViewIfNeeded()
+        await boxes.nth(index).click({ force: true, timeout: 10_000 })
     }
 }
 
@@ -95,7 +132,7 @@ const searchFirstRowName = async (page, h, nth = 0) => {
     const rowText = await page.locator('table').nth(nth).locator('tbody tr').first().innerText()
     const fakeName = rowText.match(FAKE_SYSTEM_NAME)?.[0]
     if (!fakeName) throw new Error('no fake system name found in the first row')
-    await page.getByPlaceholder(/search/i).nth(nth).fill(fakeName)
+    await page.getByPlaceholder(/search/i).filter({ visible: true }).nth(nth).fill(fakeName)
     await page.waitForTimeout(800)
     await h.settle()
 }
@@ -123,7 +160,7 @@ const systemTypeEdit = [
         url: '/system/type-edit',
         steps: async page => {
             await page.getByRole('button', { name: 'Add Group' }).click()
-            await page.locator(`${DIALOG} input[name="name"]`).fill('Diagnostics')
+            await page.locator(`${DIALOG} input[name="name"]`).fill('Docs group A')
         },
         clip: DIALOG,
     },
@@ -144,8 +181,8 @@ const systemTypeEdit = [
         steps: async (page, h) => {
             await selectFirstTypeGroup(page, h)
             await page.getByRole('button', { name: 'Add Type' }).click()
-            await page.locator(`${DIALOG} input[name="name"]`).fill('Ion Gauge')
-            await page.locator(`${DIALOG} input[name="code"]`).fill('IG')
+            await page.locator(`${DIALOG} input[name="name"]`).fill('Docs type A')
+            await page.locator(`${DIALOG} input[name="code"]`).fill('DTA')
         },
         clip: DIALOG,
     },
@@ -181,14 +218,23 @@ const overview = [
         id: 'overview-search',
         file: 'systems/images/overview-search.png',
         url: '/systems/overview',
-        steps: async (page, h) => searchFirstRowName(page, h),
+        // The overview's search field opens the global search palette.
+        steps: async (page, h) => {
+            const rowText = await page.locator('table tbody tr').first().innerText()
+            const fakeName = rowText.match(FAKE_SYSTEM_NAME)?.[0]
+            if (!fakeName) throw new Error('no fake system name found in the first row')
+            await h.byTestId('global-search-trigger').click()
+            await page.locator('[cmdk-input], [role="dialog"] input').first().fill(fakeName)
+            await page.waitForTimeout(1000)
+            await h.settle()
+        },
     },
     {
         id: 'overview-filter-sheet',
         file: 'systems/images/overview-filter-sheet.png',
         url: '/systems/overview',
         steps: async (page, h) => {
-            await page.locator('[data-testid="filter-btn"]').filter({ visible: true }).first().click()
+            await page.locator('button:has(svg.lucide-filter), button:has(svg.lucide-funnel)').first().click()
             await h.settle()
         },
     },
@@ -214,7 +260,7 @@ const overview = [
         file: 'systems/images/overview-row-menu.png',
         url: '/systems/overview',
         steps: async page => openRowActions(page),
-        clip: [MENU, '[aria-label="System actions"][data-state="open"]'],
+        clip: [MENU, `${ROW_ACTIONS}[data-state="open"]`],
         padding: 24,
     },
 ]
@@ -265,26 +311,6 @@ const systemHierarchy = [
         },
     },
     {
-        id: 'explorer-banner',
-        file: 'systemHierarchy/images/not-responsible-banner.png',
-        url: '/systems/explorer',
-        // Opens candidates until one shows the "not responsible" banner.
-        steps: async (page, h) => {
-            const { candidates } = await h.targets()
-            for (const uid of candidates) {
-                await h.goto(explorer(uid, 'detail'))
-                const banner = page.locator('[data-testid="system-edit-denied"]')
-                if (await banner.isVisible()) {
-                    await page.getByLabel('Show who is responsible for this system').hover()
-                    await page.waitForTimeout(500)
-                    return
-                }
-            }
-            throw new Error('no system without responsibility among candidates')
-        },
-        keepPointer: true,
-    },
-    {
         id: 'explorer-tree-menu-create',
         file: 'systemHierarchy/images/tree-context-menu.png',
         url: '/systems/explorer',
@@ -295,27 +321,25 @@ const systemHierarchy = [
     {
         id: 'explorer-create-dialog',
         file: 'systemHierarchy/images/create-system-dialog.png',
-        url: t => `/systems/explorer?parent=${requireTarget(t, 'keySystem')}`,
+        url: t => `/systems/explorer?parent=${requireTarget(t, 'withItemParent')}`,
         steps: async (page, h) => {
-            const { keySystem } = await h.targets()
-            await h.rightClick(h.byTestId(`tree-node-${keySystem}`))
+            await h.rightClick(firstLeafRow(page))
             await page.locator('[data-testid="context-create-system"]').filter({ visible: true }).click()
             await page.locator('[data-testid="create-system-name"]').fill('Cooling pump 3')
         },
-        clip: '[data-testid="create-system-dialog"]',
+        clip: DIALOG,
     },
     {
         id: 'explorer-create-dialog-folder',
         file: 'systemHierarchy/images/create-system-dialog-folder.png',
-        url: t => `/systems/explorer?parent=${requireTarget(t, 'keySystem')}`,
+        url: t => `/systems/explorer?parent=${requireTarget(t, 'withItemParent')}`,
         steps: async (page, h) => {
-            const { keySystem } = await h.targets()
-            await h.rightClick(h.byTestId(`tree-node-${keySystem}`))
+            await h.rightClick(firstLeafRow(page))
             await page.locator('[data-testid="context-create-system"]').filter({ visible: true }).click()
             await page.locator('[data-testid="create-system-name"]').fill('Vacuum section B')
             await page.locator('[data-testid="create-system-is-tree-node"]').click()
         },
-        clip: '[data-testid="create-system-dialog"]',
+        clip: DIALOG,
     },
     {
         id: 'explorer-detail-tab',
@@ -345,17 +369,14 @@ const systemHierarchy = [
     {
         id: 'explorer-graph-menu',
         file: 'systemHierarchy/images/graph-node-menu.png',
-        url: t => explorer(requireTarget(t, 'withSpares'), 'graph'),
+        url: t => explorer(requireTarget(t, 'withItem'), 'graph'),
         steps: async (page, h) => openGraphNodeMenu(page, h),
     },
     {
         id: 'explorer-graph',
         file: 'systemHierarchy/images/graph-tab.png',
-        url: t => explorer(requireTarget(t, 'withSpares'), 'graph'),
-        steps: async (page, h) => {
-            await page.locator(GRAPH_NODE).first().waitFor({ timeout: 30_000 })
-            await h.settle()
-        },
+        url: t => explorer(requireTarget(t, 'withItem'), 'graph'),
+        steps: async (page, h) => showGraphWithSubsystems(page, h),
     },
     {
         id: 'explorer-relationships',
@@ -421,7 +442,7 @@ const systemHierarchy = [
             await h.rightClick(nodes.nth(1))
             await page.locator('[data-testid="context-paste-system"]').filter({ visible: true }).click()
         },
-        clip: '[data-testid="copy-system-dialog"]',
+        clip: DIALOG,
     },
     {
         id: 'explorer-persons-top',
@@ -431,12 +452,12 @@ const systemHierarchy = [
     {
         id: 'explorer-history',
         file: 'systemHierarchy/images/history-tab.png',
-        url: t => explorer(requireTarget(t, 'withItem'), 'history'),
+        url: t => explorer(requireTarget(t, 'withHistory'), 'history'),
     },
     {
         id: 'explorer-history-filter',
         file: 'systemHierarchy/images/history-filter.png',
-        url: t => explorer(requireTarget(t, 'withItem'), 'history'),
+        url: t => explorer(requireTarget(t, 'withHistory'), 'history'),
         clip: '[role="radiogroup"]',
         padding: 24,
     },
@@ -573,8 +594,8 @@ const relations = [
         file: 'systemsRelations/images/relations-selected.png',
         url: '/systems/relations',
         steps: async page => {
-            await tickRows(page, 0, 3)
-            await tickRows(page, 1, 2)
+            await tickRows(page, 0, 2)
+            await tickRows(page, 1, 1)
         },
     },
     {
@@ -582,7 +603,6 @@ const relations = [
         file: 'systemsRelations/images/relations-sources.png',
         url: '/systems/relations',
         steps: async (page, h) => {
-            await searchFirstRowName(page, h, 0)
             await tickRows(page, 0, 2)
         },
         clip: 'table >> nth=0',

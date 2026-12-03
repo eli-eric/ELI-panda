@@ -59,10 +59,13 @@ routes every request of the browser through `anonymize.mjs`:
   Next.js `/api/*` routes including `/api/graphql` and the next-auth session — are fetched,
   deep-walked and rewritten before the app sees them.
 - **Deny by default.** Every string is replaced unless its key is structural (`uid`, `*Uid`,
-  dates, `type`, `systemLevel`, `relationshipType`, roles, the API token, …), it looks like an
-  enum (`KEY_SYSTEMS`), or it sits in a UI-vocabulary subtree (`itemUsage`, `conditionStatus`,
-  `importance`, `systemType`, catalogue categories and properties, …). Teams, people,
-  locations, zones, suppliers and manufacturers are organisational data and are replaced.
+  dates, `type`, `*Type` discriminators such as `nodeType`, `systemLevel`, roles, the API
+  token, …), it looks like an enum (`KEY_SYSTEMS`) or an app path, or it sits in a
+  UI-vocabulary subtree (`itemUsage`, `conditionStatus`, `importance`, `systemType`, catalogue
+  categories, property groups and properties, …). Teams, people, locations, zones, suppliers
+  and manufacturers are organisational data and are replaced. **System types and catalogue
+  categories/properties are deliberately kept** as UI vocabulary; the system-type endpoints
+  and vocabulary codebooks pass through unchanged.
 - **Deterministic and shape-preserving.** Fakes come from a hash of the original: the same
   system always gets the same fake name (`Vacuum Module 42`); codes, EUNs, serial and order
   numbers keep their format with scrambled letters/digits; people become plausible names with
@@ -71,9 +74,12 @@ routes every request of the browser through `anonymize.mjs`:
   before the request leaves the browser, so searches still return results.
 - **Images.** Every image that is not an app asset (`/_next/…`, icons) — system, item and
   catalogue photos, thumbnails, avatars — is replaced by a neutral placeholder.
-- **Safety net.** Every original that was replaced is remembered. Before a PNG is written, the
+- **Safety net.** A blank page fails the shot (a crashed app would otherwise pass the leak
+  check). Every original that was replaced is remembered. Before a PNG is written, the
   page text, input values, titles, aria labels and alt texts are scanned; if any original (or an
   email outside `example.com`) is found, the shot fails with `LEAK` and no file is written.
+  Fake values, kept vocabulary and EN UI labels are ignored by the check. Set
+  `DOCS_DEBUG_LEAKS=1` to print what leaked and where (locally — don't paste it anywhere).
 
 When a shot needs data from a new endpoint, check the payload: anything rendered must be
 replaced. Extend `KEEP_KEYS` / `VOCABULARY_KEYS` only for values that are safe to publish.

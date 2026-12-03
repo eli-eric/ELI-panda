@@ -94,3 +94,9 @@ test('findLeaks reports remembered originals and foreign emails', () => {
     assert.deepEqual(leaks.sort(), ['Beamline Root', 'a@eli-beams.eu'].sort())
     assert.deepEqual(findLeaks('nothing real here', anonymizer.originals), [])
 })
+
+test('only real email addresses become emails', () => {
+    const fake = createAnonymizer().anonymize({ name: 'Mirror @ 45 deg', email: 'x@y.eu' })
+    assert.doesNotMatch(fake.name, /@/)
+    assert.match(fake.email, /@example\.com$/)
+})
