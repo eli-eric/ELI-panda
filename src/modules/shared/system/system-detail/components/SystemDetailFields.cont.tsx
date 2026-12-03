@@ -4,13 +4,16 @@ import type { FC } from 'react'
 import { useMemo } from 'react'
 import { useIntl } from 'react-intl'
 
+import { Tooltip } from '@/components/Tooltip'
 import {
     InlineFieldCombobox,
     InlineFieldInput,
     InlineFieldModalSelect,
+    InlineFieldRow,
     InlineFieldSelect,
     InlineFieldTextArea,
 } from '@/components/ui/inline-field'
+import { Switch } from '@/components/ui/switch'
 import { message } from '@/i18n/src/messages'
 import { useLocationSelectionModal } from '@/modules/shared/form/location/hooks/useLocationSelectionModal'
 import { useSystemTypeSelectionModal } from '@/modules/shared/form/systemType/hooks/useSystemTypeSelectionModal'
@@ -20,6 +23,7 @@ import { isSystemLevel, SystemLevel } from '@/types/constants/systemLevel'
 
 import { toNullableText, toUidRef, useSystemFieldSave } from '../hooks/useSystemFieldSave'
 import type { SystemDetail } from '../types'
+import { isTreeNodeLocked } from '../utils/treeNodePredicates'
 import { SystemCodeActions } from './SystemCodeActions.cont'
 
 interface SystemFieldProps {
@@ -72,7 +76,47 @@ export const SystemDescriptionField: FC<SystemFieldProps> = ({ system, className
     )
 }
 
-/** System code (with generate / release), level, type, location, zone. */
+// Rejection = declined soft lock or a failed save, both already surfaced to the user.
+const ignoreRejection = () => undefined
+
+/** Folder flag: folders always show in the explorer tree and never in leaves lists. */
+export const SystemTreeNodeField: FC<SystemFieldProps> = ({ system, className }) => {
+    const { formatMessage: fm } = useIntl()
+    const { saveSystem, readOnly, isPending } = useSystemFieldSave(system.uid)
+    const isLocked = isTreeNodeLocked(system)
+    const label = fm({ id: fields.isTreeNode })
+
+    const toggle = (
+        <Switch
+            aria-label={label}
+            checked={system.isTreeNode}
+            onCheckedChange={checked =>
+                void saveSystem({ isTreeNode: checked }).catch(ignoreRejection)
+            }
+            disabled={readOnly || isPending || isLocked}
+            data-testid="system-tree-node-switch"
+        />
+    )
+
+    return (
+        <InlineFieldRow label={label} disabled={readOnly} className={className}>
+            <div className="flex h-8 items-center">
+                {isLocked ? (
+                    <Tooltip content={fm({ id: fields.isTreeNodeLockedTooltip })} sideOffset={4}>
+                        {/* a disabled button fires no pointer events — the span hosts the tooltip */}
+                        <span tabIndex={0} data-testid="system-tree-node-locked">
+                            {toggle}
+                        </span>
+                    </Tooltip>
+                ) : (
+                    toggle
+                )}
+            </div>
+        </InlineFieldRow>
+    )
+}
+
+/** System code (with generate / release), level, type, location, zone, folder flag. */
 export const SystemClassificationFields: FC<SystemFieldProps> = ({ system }) => {
     const { formatMessage: fm } = useIntl()
     const { saveSystem, readOnly, isPending } = useSystemFieldSave(system.uid)
@@ -107,6 +151,7 @@ export const SystemClassificationFields: FC<SystemFieldProps> = ({ system }) => 
                 isPending={isPending}
                 disabled={readOnly}
             />
+            <SystemTreeNodeField system={system} />
             <InlineFieldModalSelect
                 label={fm({ id: fields.systemType })}
                 value={system.systemType?.uid ?? null}
