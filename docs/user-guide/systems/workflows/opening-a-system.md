@@ -2,50 +2,59 @@
 
 ## What this is for
 
-Get from the flat list into the full detail of a single system — the tabbed detail view of the [System Hierarchy](../../systemHierarchy/README.md) (Detail, Persons, Physical Item, Spare Parts, Relationships, Attachments, History). The overview is good for finding the row; the hierarchy detail view is where you actually work on a system.
+Go from a row in the list to the system itself — either in the **Edit System** sheet on top of the table (quick fixes without losing your place), or in the full [Systems Explorer](../../systemHierarchy/README.md) (tree, tabs, history). This page also covers the other row actions: creating subsystems, the graph, spare lists and deleting.
 
 ## Who can do this
 
-👁️ All personas — opening a system to view is available with `systems-view`. Edit actions inside the detail page require `systems-edit`. See the [System Hierarchy](../../systemHierarchy/README.md) workflows for what each tab does.
+👁️ All personas — opening and viewing need `systems-view`. Editing, creating and deleting need `systems-edit`.
 
 See [Access & Responsibilities](../README.md#access--responsibilities) for what these personas mean.
 
 ## Prerequisites
 
-- You are on the **Systems** page.
-- You can see the row you want to open. If the overview is too noisy, narrow it first — see [Searching and filtering the overview](./searching-and-filtering.md).
+- You are on **Systems → Overview**.
+- The row you want is visible — narrow the list first if needed, see [Searching and filtering the overview](./searching-and-filtering.md).
 
 ## Steps
 
-1. **Locate the row** in the table — by search, by filter, or by scrolling.
+### Open the *Edit System* sheet
 
-   `[SCREENSHOT PLACEHOLDER: Systems Overview filtered to a handful of rows, one row hovered with the cursor on the Name column showing a link affordance]`
+1. **Click the pencil** next to the name (tooltip *Edit System*, or *View System* without edit rights), or click the row's **image**. The **Edit System** sheet opens on the right.
 
-2. **Open the system.** There are two paths:
+   `[SCREENSHOT PLACEHOLDER: Edit System sheet open over the overview, with breadcrumb, title, "Open in Systems Explorer" link and the Details and People sections]`
 
-   - **Click the system *Name*** — opens the system in the System Hierarchy detail view, with the tree expanded to its location. The URL takes the form `/systems/explorer?leaf=<uid>` and the page is bookmarkable / shareable. Old `/system/<uid>` and `/systems/hierarchy` links keep working — they redirect to the same view.
-   - **Click the avatar / image** on the *Name* column — opens the *Edit System* sheet in place, without leaving the overview: the full detail with every field editable inline (read-only without `systems-edit`). Close the sheet to return to the table exactly where you were.
+2. **Edit fields directly.** Each field saves on its own when you leave it (*Saving...* → *Saved successfully*); there is no Save button. The sheet has collapsible sections: **Details**, **People**, and — when they apply — **Physical item**, **Catalogue properties**, **Orders & services**, **Spare parts (N)**, **Spare for (N)**, **Subsystems (N)**, and **Activity** (history). See *Editing system details* in the [Systems Explorer](../../systemHierarchy/workflows/editing-system-details.md).
 
-   `[SCREENSHOT PLACEHOLDER: System Hierarchy open after clicking a row — tree on the left expanded to the system, detail view showing tabs Detail / Persons / Physical Item / Spare Parts / Relationships / Attachments / History / Graph, breadcrumb at top]`
+3. **Close the sheet** to return to the table exactly where you were. **Open in Systems Explorer** takes you to the full view instead.
 
-3. **Expand subsystems inline (alternative path).** If you want to peek at a row's children without leaving the overview, click the chevron at the start of the row. The direct children render inline as nested rows. Their own chevrons can be expanded to drill deeper.
+### Open in the Systems Explorer
 
-4. **Open a child system** from the inline-expanded view by clicking its name, same as for a top-level row.
+4. **Open the row's ⋮ menu and choose *View Detail*.** The system opens in the Systems Explorer **in a new browser tab**, with the tree expanded to it. The address is `/systems/explorer?leaf=<id>`; old `/system/<id>` and `/systems/hierarchy` links still work.
 
-5. **Return to the overview** with the browser back button. The URL state — filters, search, sort, page — is restored, so your prior view comes back exactly as you left it.
+   `[SCREENSHOT PLACEHOLDER: row ⋮ menu open with View Detail, Show Graph, Show Spare Parts and Delete System]`
 
-`[VIDEO PLACEHOLDER: 30s — open Systems → filter to a small set → expand a row inline to peek at children → click a child's name → land in the System Hierarchy detail view → back to the overview with state intact]`
+### Expand subsystems in place
+
+5. **Click the name** of a row with subsystems to expand it; click again to collapse. Clicking the name does not open the system.
+
+### Other row actions
+
+- **+ (*Create Subsystem*)** — opens the *Create new system* dialog with this row as the parent. See *Creating systems* in the [Systems Explorer](../../systemHierarchy/workflows/creating-systems.md).
+- **Add New** (+ in the toolbar) — creates a **top-level** system (any level except *Trash*). After *Create*, the *Edit System* sheet opens so you can fill in the rest.
+- **⋮ → Show Graph** — the system's relationships as a graph in a dialog.
+- **⋮ → Show Spare Parts (N)** / **Show Spare Parts For (N)** — read-only lists of spares, shown when there are any.
+- **⋮ → Delete System** (edit rights only) — asks *Are you sure you want to delete this <name> and all sub-systems?* and deletes the system with everything beneath it. If it is still linked to other data, you see *System <name> cannot be deleted due to existing relationships.*
+
+`[VIDEO PLACEHOLDER: 30s — search a system → click its pencil → change the description in the Edit System sheet → close → open ⋮ → View Detail → the Systems Explorer opens in a new tab]`
 
 ## Tips & gotchas
 
-- **Sheet vs. row navigation.** Click the *image avatar* in the Name column to view and edit the system in a side sheet; click the *text name* to open it in the Systems Explorer. The sheet is the fastest way to fix a value without losing your place in the table.
-- **Subsystem expansion is per-row.** Expanding one row does not affect the others — fold a row's children back up with the same chevron.
-- **The detail view opens in the same tab.** Use middle-click or *Ctrl/Cmd+click* on the system name to open in a new tab when you are walking through many systems.
-- **Detail opens inside the System Hierarchy.** You land in the full hierarchy explorer — the tree on the left shows where the system lives, and edits made in the tabs are the same as editing from the tree. Workflow documentation for editing lives under the [System Hierarchy](../../systemHierarchy/README.md) module.
-- **Back is non-destructive.** The browser back button restores your URL-encoded overview state. Bookmark a URL while filters are active to come back to that exact view later.
+- **Sheet for quick fixes, Explorer for context.** The sheet keeps your filters and scroll position; the Explorer shows the tree, tabs and full history.
+- **The same rules apply in the sheet.** Not being responsible for a system shows the same notice as in the Explorer — see *Understanding edit permissions* in the [Systems Explorer](../../systemHierarchy/workflows/edit-permissions.md).
+- **Recently visited.** Systems you open in the sheet or the Explorer appear under *Recently visited* on the dashboard — see [Getting around](../../getting-around.md).
 
 ## Related
 
 - [Searching and filtering the overview](./searching-and-filtering.md)
 - [Exporting systems to CSV](./exporting-csv.md)
-- System detail workflows (edit, persons, items, relationships, history) → see the [System Hierarchy](../../systemHierarchy/README.md) module.
+- Working on a single system → see the [Systems Explorer](../../systemHierarchy/README.md) module.
