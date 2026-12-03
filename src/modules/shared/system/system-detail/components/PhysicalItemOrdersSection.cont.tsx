@@ -90,8 +90,17 @@ const OrderRowItem: FC<{ row: OrderRow }> = ({ row }) => {
     )
 }
 
+interface PhysicalItemOrdersSectionProps {
+    physicalItemUid: string
+    // heading shown only when there are rows (the section renders nothing otherwise)
+    title?: string
+}
+
 /** Purchase order + service items of a physical item; renders nothing when there are none. */
-export const PhysicalItemOrdersSection: FC<{ physicalItemUid: string }> = ({ physicalItemUid }) => {
+export const PhysicalItemOrdersSection: FC<PhysicalItemOrdersSectionProps> = ({
+    physicalItemUid,
+    title,
+}) => {
     const { data, isLoading } = usePhysicalItemOrders(physicalItemUid)
 
     if (isLoading) return <Skeleton className="h-12 w-full" />
@@ -100,6 +109,7 @@ export const PhysicalItemOrdersSection: FC<{ physicalItemUid: string }> = ({ phy
 
     return (
         <div className="space-y-0.5" data-testid="physical-item-orders">
+            {title && <h3 className="mb-2 text-sm font-semibold">{title}</h3>}
             {rows.map(row => (
                 <OrderRowItem key={row.key} row={row} />
             ))}

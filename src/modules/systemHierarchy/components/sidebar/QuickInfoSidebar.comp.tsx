@@ -1,13 +1,27 @@
+import Link from 'next/link'
 import type { FC } from 'react'
 import { useIntl } from 'react-intl'
 
 import { Separator } from '@/components/ui/separator'
 import { message } from '@/i18n/src/messages'
 import { formatCoverage, isUnderCovered } from '@/modules/shared/system/coverage'
-import type { SystemDetail } from '@/modules/shared/system/system-detail'
+import type { SystemDetail, SystemDetailCatalogueItem } from '@/modules/shared/system/system-detail'
 import { CataloguePropertiesSection, SystemImagePanel } from '@/modules/shared/system/system-detail'
+import { PATH } from '@/types/constants/paths'
 
 import { MetadataSection } from './MetadataSection.comp'
+
+const CatalogueItemLink: FC<{ catalogueItem: SystemDetailCatalogueItem }> = ({ catalogueItem }) => (
+    <Link
+        href={PATH.CATALOGUE_ITEM + '/' + catalogueItem.uid}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-primary hover:underline"
+        title={catalogueItem.name}
+    >
+        {catalogueItem.name}
+    </Link>
+)
 
 interface QuickInfoSidebarProps {
     system: SystemDetail | null
@@ -74,14 +88,23 @@ export const QuickInfoSidebar: FC<QuickInfoSidebarProps> = ({ system }) => {
         },
     ]
 
+    const catalogueItem = system.physicalItem?.catalogueItem ?? null
     const physicalItemItems = [
+        {
+            label: fm({ id: message.systemHierarchy.physicalItem.catalogueItem }),
+            value: catalogueItem ? <CatalogueItemLink catalogueItem={catalogueItem} /> : null,
+        },
+        {
+            label: fm({ id: message.systemHierarchy.physicalItem.supplier }),
+            value: catalogueItem?.supplier?.name ?? null,
+        },
         {
             label: fm({ id: message.systemsPage.systemDetail.form.physicalItem.eun.label }),
             value: system.physicalItem?.eun ?? null,
         },
         {
             label: fm({ id: message.systemsPage.systemDetail.form.physicalItem.partNumber.label }),
-            value: system.physicalItem?.catalogueItem?.catalogueNumber ?? null,
+            value: catalogueItem?.catalogueNumber ?? null,
         },
         {
             label: fm({
@@ -109,7 +132,11 @@ export const QuickInfoSidebar: FC<QuickInfoSidebarProps> = ({ system }) => {
                 </h2>
             </div>
             <div className="p-3 space-y-4">
-                <SystemImagePanel systemUid={system.uid} systemName={system.name} />
+                <SystemImagePanel
+                    systemUid={system.uid}
+                    systemName={system.name}
+                    catalogueItemUid={system.physicalItem?.catalogueItem?.uid}
+                />
                 <MetadataSection
                     title={fm({ id: message.systemHierarchy.sidebar.metadata })}
                     items={infoItems}
