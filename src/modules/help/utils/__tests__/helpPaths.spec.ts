@@ -119,6 +119,8 @@ describe('resolveHelpHref', () => {
         ['./images/orders-list.png', 'orders/README.md'],
         ['javascript:alert(1)', 'README.md'],
         ['//evil.example.com/x', 'README.md'],
+        ['', 'orders/workflows/a.md'],
+        ['   ', 'orders/workflows/a.md'],
     ])('marks %s (from %s) as unavailable', (href, docPath) => {
         expect(resolveHelpHref(href, docPath)).toEqual({ kind: 'unavailable' })
     })

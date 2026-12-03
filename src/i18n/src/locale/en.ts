@@ -476,6 +476,7 @@ export const messages = {
         contents: 'Contents',
         general: 'General',
         modules: 'Modules',
+        navLabel: 'User manual',
         unavailableLink: 'This page is not part of the in-app user manual',
     },
     cataloguePage: {

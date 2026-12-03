@@ -14,7 +14,8 @@ const isPlaceholderLine = (line: string): boolean => PLACEHOLDER_LINE.test(line)
 
 /**
  * Removes lines that consist only of a `[SCREENSHOT PLACEHOLDER: …]` /
- * `[VIDEO PLACEHOLDER: …]` box (plain or as a code span). Mentions inside
+ * `[VIDEO PLACEHOLDER: …]` box (plain, as a code span, in a quote or as a list
+ * item). Mentions inside
  * a sentence and anything inside fenced code blocks are kept.
  */
 export const stripPlaceholders = (markdown: string): string => {

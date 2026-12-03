@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { FC } from 'react'
-import { FormattedMessage } from 'react-intl'
+import { FormattedMessage, useIntl } from 'react-intl'
 
 import { message } from '@/i18n/src/messages'
 import { cn } from '@/lib/utils'
@@ -43,32 +43,36 @@ const SectionTitle: FC<{ id: string }> = ({ id }) => (
 )
 
 /** Left navigation of the user manual, built from the `docs/user-guide` folder structure. */
-export const HelpNav: FC<Props> = ({ nav, currentHref }) => (
-    <nav data-testid="help-nav" aria-label="User manual">
-        <SectionTitle id={message.helpPage.general} />
-        {nav.general.map(item => (
-            <NavLink key={item.href} item={item} currentHref={currentHref} />
-        ))}
-        <SectionTitle id={message.helpPage.modules} />
-        <ul className="space-y-0.5">
-            {nav.modules.map(section => (
-                <li key={section.href}>
-                    <NavLink item={section} currentHref={currentHref} />
-                    {isWithinSection(section, currentHref) && section.items.length > 0 && (
-                        <ul className="ml-3 border-l border-border pl-2">
-                            {section.items.map(item => (
-                                <li key={item.href}>
-                                    <NavLink
-                                        item={item}
-                                        currentHref={currentHref}
-                                        className="text-xs"
-                                    />
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </li>
+export const HelpNav: FC<Props> = ({ nav, currentHref }) => {
+    const { formatMessage: fm } = useIntl()
+
+    return (
+        <nav data-testid="help-nav" aria-label={fm({ id: message.helpPage.navLabel })}>
+            <SectionTitle id={message.helpPage.general} />
+            {nav.general.map(item => (
+                <NavLink key={item.href} item={item} currentHref={currentHref} />
             ))}
-        </ul>
-    </nav>
-)
+            <SectionTitle id={message.helpPage.modules} />
+            <ul className="space-y-0.5">
+                {nav.modules.map(section => (
+                    <li key={section.href}>
+                        <NavLink item={section} currentHref={currentHref} />
+                        {isWithinSection(section, currentHref) && section.items.length > 0 && (
+                            <ul className="ml-3 border-l border-border pl-2">
+                                {section.items.map(item => (
+                                    <li key={item.href}>
+                                        <NavLink
+                                            item={item}
+                                            currentHref={currentHref}
+                                            className="text-xs"
+                                        />
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </li>
+                ))}
+            </ul>
+        </nav>
+    )
+}

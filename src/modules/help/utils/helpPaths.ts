@@ -98,6 +98,8 @@ const resolveRelativeLink = (href: string, docPath: string, hasDoc?: HasHelpDoc)
 
 /** Maps a link found in `docPath` to where it should point inside the app. */
 export const resolveHelpHref = (href: string, docPath: string, hasDoc?: HasHelpDoc): HelpHref => {
+    // react-markdown blanks unsafe URLs (e.g. `javascript:`) before they reach us
+    if (href.trim() === '') return UNAVAILABLE
     if (href.startsWith('#')) return { kind: 'anchor', href }
     if (EXTERNAL_PROTOCOL.test(href)) return { kind: 'external', href }
     if (ANY_PROTOCOL.test(href) || isProtocolRelative(href)) return UNAVAILABLE
