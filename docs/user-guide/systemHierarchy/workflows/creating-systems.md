@@ -2,69 +2,67 @@
 
 ## What this is for
 
-Create a new system as a direct child of an existing one — straight from the tree, without leaving the System Hierarchy module. Useful for growing the hierarchy incrementally as new equipment, key systems, subsystems, or parts come online.
+Create a new system under an existing one, straight from the Systems Explorer — for example when new equipment, a key system or a part comes online.
 
-The dialog is intentionally minimal — only **Name** and **System level** are asked. Other fields (responsible, location, zone) are pre-filled by inheriting from the parent system; the rest you can fill in on the detail page after creation.
+The dialog only asks for **Name**, **System Level** and whether it is a **folder**. Responsible person, location and zone are copied from the parent; everything else you fill in afterwards.
 
 ## Who can do this
 
-✏️ **Editor / Admin** — requires the `systems-edit` role. If you are not responsible for the **parent** system, you are asked once to confirm before the dialog opens. See [Understanding edit permissions](./edit-permissions.md).
-
-> 🔮 *Coming soon — Phase 1:* creation will be scoped by system level. Editors will be able to create systems at `KEY_SYSTEMS`, `SUBSYSTEMS_AND_PARTS`, and `TRASH` levels only; creating systems at `SYSTEM_DOMAIN` or `TECHNOLOGY_UNIT` will be admin-only.
+✏️ **Editor** — requires the `systems-edit` role. Without it the menu items are disabled. If you are not responsible for the **parent**, the new system is marked in history as created *outside responsibility* (in test environments you confirm once first). See [Understanding edit permissions](./edit-permissions.md).
 
 See [Access & Responsibilities](../README.md#access--responsibilities) for what these personas mean.
 
 ## Prerequisites
 
-- You are looking at the System Hierarchy module.
-- The intended parent system already exists in the tree.
-- See [Key concepts](../README.md#key-concepts) for terminology (system, subsystem, system level).
+- You are in the Systems Explorer.
+- The parent already exists.
+- See [Key concepts](../README.md#key-concepts) for *system*, *subsystem* and *system level*.
+
+## Where to start
+
+| Where | How |
+|---|---|
+| Tree | Right-click the parent → **Create System** |
+| Leaves table | Right-click a row → **Create subsystem** |
+| *Graph* tab | Right-click a node → **Create subsystem** |
+| Empty folder | **Create subsystem** button in the empty middle panel — see [Organizing systems into folders](./folders.md) |
+| [Systems Overview](../../systems/workflows/opening-a-system.md) | **+** next to a row (*Create Subsystem*), or **Add New** in the toolbar for a top-level system |
 
 ## Allowed parent → child levels
 
-The system-level hierarchy is structural — only certain child levels are allowed under each parent:
+Only certain levels are allowed under each parent level:
 
 | Parent level | Allowed child levels |
 |---|---|
-| `SYSTEM_DOMAIN` | `TECHNOLOGY_UNIT` only |
-| `TECHNOLOGY_UNIT` | `TECHNOLOGY_UNIT`, `KEY_SYSTEMS`, `TRASH` |
-| `KEY_SYSTEMS` | `KEY_SYSTEMS`, `SUBSYSTEMS_AND_PARTS`, `TRASH` |
-| `SUBSYSTEMS_AND_PARTS` | `SUBSYSTEMS_AND_PARTS`, `TRASH` |
-| `TRASH` | — (creation disabled; items reach Trash through other flows) |
+| *System domain* | *Technology unit* only |
+| *Technology unit* | *Technology unit*, *Key systems*, *Trash* |
+| *Key systems* | *Key systems*, *Subsystems and parts*, *Trash* |
+| *Subsystems and parts* | *Subsystems and parts*, *Trash* |
+| *Trash* | none — the menu item is disabled |
 
-The dialog enforces this — the *System level* picker only shows allowed values. When only one child level is allowed (e.g. under `SYSTEM_DOMAIN` → only `TECHNOLOGY_UNIT`), the picker is preselected and read-only.
+The *System Level* picker only offers allowed levels. When only one is allowed, it is shown as a fixed value with the hint *Only "<level>" can be created under <parent level>.* A **top-level** system (from *Add New* in the Systems Overview) can have any level except *Trash*.
 
 ## Steps
 
-1. **Right-click the intended parent system in the tree.**
-   The context menu opens with **Create System**, **Copy System**, and **Paste System** entries.
+1. **Right-click the parent in the tree.** The menu offers **Create System**, **Copy System**, **Paste System**, **Convert to leaf** and **Delete System**.
 
-   `[SCREENSHOT PLACEHOLDER: tree node right-clicked, context menu open with Create System highlighted]`
+   `[SCREENSHOT PLACEHOLDER: tree node right-clicked, context menu open with Create System at the top]`
 
-2. **Click *Create System*.**
-   The **Create new system** dialog opens.
+2. **Click *Create System*.** The **Create new system** dialog opens, with *Subsystem of "<parent>" — <parent level>* under the title.
 
-   `[SCREENSHOT PLACEHOLDER: Create new system dialog showing Name input, System level select, the Inherited from <parent> section with responsible / location / zone rows, and Cancel / Create buttons]`
+   `[SCREENSHOT PLACEHOLDER: Create new system dialog with Name, System Level, the Folder (show in tree) checkbox, the Inherited at creation block and Cancel / Create buttons]`
 
-3. **Enter a name.** Required, non-empty.
+3. **Enter a *Name*.** Required.
 
-4. **Pick the system level.** Only levels valid for the parent appear in the picker (see [Allowed parent → child levels](#allowed-parent--child-levels)). When only one is allowed, this field is preselected and disabled.
+4. **Pick the *System Level*** (see [Allowed parent → child levels](#allowed-parent--child-levels)).
 
-5. **Decide whether it is a folder.** Tick *Folder (show in tree)* to keep the new system in the tree even before it has subsystems. Leave it unticked (the default) for an end system. See [Organizing systems into folders](./folders.md).
+5. **Decide whether it is a folder.** Tick *Folder (show in tree)* to keep it in the tree even before it has subsystems. Leave it unticked (default) for an end system. See [Organizing systems into folders](./folders.md).
 
-6. **Review the *Inherited at creation* section.** Always visible, it lists the three fields the new system inherits from the parent:
-   - **Responsible** — the parent's responsible person.
-   - **Location** — the parent's location.
-   - **Zone** — the parent's zone.
+6. **Review *Inherited at creation*.** It lists **Responsible**, **Location** and **Zone** as they are on the parent (*— Not set on parent* when empty). You can change them on the new system later.
 
-   Each row shows the parent's value if set, or *Not set on parent* otherwise. The rows are informational, not editable in the dialog — you can change inherited values later on the new system's *Detail* tab.
+7. **Click *Create*.** The toast shows *Creating system...* → *System created successfully*.
 
-7. **Click *Create*.**
-   A toast appears: *Creating system…* → *System created successfully* (or an error toast on failure).
-
-   On success the dialog closes and the new system is **selected automatically**. An end system opens on the *Detail* tab, filled in, so you can keep entering fields. A folder is selected in the tree instead.
-
-   The parent becomes a folder automatically if it was not one already.
+   An end system opens on its *Detail* tab so you can keep filling it in. A folder is selected in the tree instead. The parent becomes a folder automatically if it was not one already.
 
 `[VIDEO PLACEHOLDER: 30s — right-click parent in tree → Create System → enter name → click Create → see new system appear with detail tab open]`
 
@@ -75,7 +73,7 @@ The dialog enforces this — the *System level* picker only shows allowed values
 - **Parent system** — the system you right-clicked. Establishes the `HAS_SUBSYSTEM` link.
 - **Facility** — taken from your session (same facility scope as you).
 - **Responsible**, **Location**, **Zone** — inherited from the parent (when the parent has them set).
-- A **History** entry — the *Insert* action with your user as the author.
+- A **History** entry — *created this system*, with you as the author.
 
 **❌ Empty until you fill them in:**
 - **Description**, **System code**, **System type**, **Attribute**.
@@ -83,21 +81,21 @@ The dialog enforces this — the *System level* picker only shows allowed values
 - **Physical item**, any **Engineering relationships**, **Spare-part** flags.
 - **Attachments**.
 
-After creation, the right sidebar opens the new system's *Detail* tab — finish the setup from there (see [Editing system details](./editing-system-details.md)).
+Finish the setup on the new system's *Detail* tab (see [Editing system details](./editing-system-details.md)).
 
 ## Limitations
 
 - **Same facility only.** New systems are scoped to your session's facility.
 - **Atomic operation.** The system is either created or not — there is no partial state.
 - **No bulk create.** One system per dialog. To replicate an existing structure, use [Copying systems](./copying-systems.md) instead.
-- **No undo.** If you create a system in the wrong place, move it via the [Systems Moving](../../systemsMoving/README.md) module or delete it via the *Detail* tab.
+- **No undo.** If you create a system in the wrong place, move it with [Systems Moving](../../systemsMoving/README.md) or delete it (right-click → *Delete System*).
 
 ## Tips & gotchas
 
 - **Pick the parent carefully.** The system level options are derived from the parent's level — picking the wrong parent restricts what you can create. If the picker doesn't show the level you want, you probably need a different parent.
-- **The *Create System* item is disabled under `TRASH` nodes.** Trash is a holding area; new systems can't be born there.
-- **The action is disabled in read-only mode.** Without `systems-edit`, the item is rendered but disabled — same treatment as Copy / Paste.
-- **Inheritance is a one-shot copy at creation.** Later changes to the parent's responsible/location/zone do *not* propagate to children — you'd need to update them individually.
+- **Nothing can be created under *Trash*.** It is a holding area; the menu item is disabled there.
+- **Read-only users** see the menu items disabled.
+- **Inheritance is a one-time copy.** Later changes to the parent's responsible/location/zone do *not* propagate to children — you'd need to update them individually.
 - **Right-click anywhere on a node's row.** The whole row is the context-menu trigger, not just the icon.
 
 ## Related

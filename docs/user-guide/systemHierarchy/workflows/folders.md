@@ -8,7 +8,7 @@ You can mark a system as a folder when you create it, or switch it later. A syst
 
 ## Who can do this
 
-✏️ **Editor / Admin** — requires the `systems-edit` role. If you are not responsible for the system, you are asked once to confirm. See [Understanding edit permissions](./edit-permissions.md).
+✏️ **Editor** — requires the `systems-edit` role. If you are not responsible for the system, the change is marked in history. See [Understanding edit permissions](./edit-permissions.md).
 
 See [Access & Responsibilities](../README.md#access--responsibilities) for what these personas mean.
 
@@ -33,6 +33,8 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
    Or open the system and switch on **Folder (show in tree)** on the *Detail* tab (or in the *Edit System* sheet).
 
+   `[SCREENSHOT PLACEHOLDER: Detail tab with the Folder (show in tree) switch between System Level and System Type]`
+
 ### Adding a subsystem under an end system
 
 5. **Right-click the end system in the table** and choose **Create subsystem**. The *Create new system* dialog opens with that system as parent. After you create the child, the parent becomes a folder automatically and appears in the tree.
@@ -51,27 +53,27 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
    Or switch off **Folder (show in tree)** on the *Detail* tab.
 
-   Top-level systems (no parent) always stay in the tree, so for them *Convert to leaf* and the switch are disabled.
+   Top-level systems always stay in the tree, so for them *Convert to leaf* and the switch are disabled (*Top-level systems always show in the tree.*).
 
 `[VIDEO PLACEHOLDER: 40s — create a folder from the tree, see it selected and empty, click Create subsystem in the empty panel, then right-click a row in the table and Convert to folder]`
 
 ### From the relationship graph
 
-8. **Right-click a node on the system's *Graph* tab**. The menu offers **Create subsystem**, with the same rules as above; the parent becomes a folder automatically. Converting to a folder or a leaf is not available in the graph — use the tree, the leaves table or the detail. The graph refreshes after the change, and the new subsystem appears under its parent when parent-child edges are shown.
+8. **Right-click a node on the system's *Graph* tab**. Besides *Expand*, *View Detail*, *Edit System*, copy / paste and delete, the menu offers **Create subsystem**, with the same rules as above; the parent becomes a folder automatically. Converting to a folder or a leaf is not available in the graph — use the tree, the leaves table or the *Detail* tab. The graph refreshes after the change; the new subsystem shows only when parent-child links are shown in the graph.
 
-   `[SCREENSHOT PLACEHOLDER: graph node right-clicked, context menu showing View Detail, Edit System, Create subsystem, Copy / Paste and Delete System]`
+   `[SCREENSHOT PLACEHOLDER: graph node right-clicked, context menu showing Expand, View Detail, Edit System, Create subsystem, Copy System / Paste System and Delete System]`
 
 ## Limitations
 
 - **Top-level systems always stay in the tree.** Their folder setting can't be changed.
-- **A folder with subsystems stays a folder.** *Convert to leaf* is disabled for a tree node that has subsystems, and the *Folder (show in tree)* switch is disabled, with a tooltip, while the system has subsystems. Move or delete the subsystems first.
+- **A folder with subsystems stays a folder.** *Convert to leaf* is disabled for a tree node that has subsystems, and the *Folder (show in tree)* switch is disabled with the tooltip *A system with subsystems is always a folder. Move or delete its subsystems first.*
 - **Creating a subsystem always makes the parent a folder.** This happens automatically.
-- ***Create subsystem* follows the level rules.** It is disabled where the level allows no children (for example `TRASH`). See [Allowed parent → child levels](./creating-systems.md#allowed-parent--child-levels).
+- ***Create subsystem* follows the level rules.** It is disabled where the level allows no children (*Trash*). See [Allowed parent → child levels](./creating-systems.md#allowed-parent--child-levels).
 
 ## Tips & gotchas
 
 - **The tree count badge ignores folders.** It counts end systems only, so a branch made only of empty folders shows `0`.
-- **Existing systems** get the folder flag from a one-time data migration, which the team runs manually on each environment. Until it has run, existing systems are not marked as folders. Systems that have subsystems still show in the tree.
+- **Older systems** were marked as folders by a one-time data update. If an empty branch you expect in the tree is missing, switch on *Folder (show in tree)* for it.
 - **Folder changes appear in History** as changes to *Folder (show in tree)*.
 
 ## Related

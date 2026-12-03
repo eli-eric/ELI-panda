@@ -2,88 +2,88 @@
 
 ## What this is for
 
-Update the core attributes of a system on the **Detail** tab: name, description, system code, system level, system type, location, and zone. All edits are inline (click a field, change it, blur to save) and confirmed with a toast. The Detail tab also exposes the special workflow for generating and releasing the system code.
+Update a system's core attributes: name, system code, level, folder setting, type, location, zone and description. Every field saves on its own when you leave it. The same fields are on the **Detail** tab in the Systems Explorer and in the *Details* section of the **Edit System** sheet (opened from the [Systems Overview](../../systems/workflows/opening-a-system.md), a graph node, the Control Systems code list or the facility layout).
 
 ## Who can do this
 
-✏️ **Editor / Admin** — requires the `systems-edit` role. Viewers see the same fields but cannot modify them.
+✏️ **Editor** — requires the `systems-edit` role. Viewers see the same fields read-only.
 
-> 🔮 *Coming soon — Phase 1:* edits to systems at `SYSTEM_DOMAIN` and `TECHNOLOGY_UNIT` levels will be admin-only; Editors will be restricted to lower levels (`KEY_SYSTEMS`, `SUBSYSTEMS_AND_PARTS`, `TRASH`).
-
-> ✅ If you are not **responsible** for the system, your first change asks for a one-time confirmation and is marked in history — nothing is blocked. The same fields are also available in the *Edit System* sheet. See [Understanding edit permissions](./edit-permissions.md).
+If you are not **responsible** for the system, your change is still saved and is marked in history. See [Understanding edit permissions](./edit-permissions.md).
 
 See [Access & Responsibilities](../README.md#access--responsibilities) for what these personas mean.
 
 ## Prerequisites
 
-- You have selected a system whose detail you want to edit (either a leaf in the tree or by clicking *View Detail* on a parent).
-- The **Detail** tab is open (it is the default tab in the detail view).
-- See [Key concepts](../README.md#key-concepts) for terminology (system level, system type, system code).
+- A system's detail is open (click a row in the leaves table, or *View Detail* for the selected tree node), on the **Detail** tab.
+- See [Key concepts](../README.md#key-concepts) for *system level*, *system type* and *system code*.
 
 ## Steps
 
-### Inline-editable fields
+### Editing a field
 
-The Detail tab lays out the editable attributes in a vertical stack. All fields share the same pattern: click a field to enter edit mode, change the value, then click outside (blur) to save. A toast confirms with *Saving…* → *Saved successfully* (or *Failed to save* on error).
+Click a field, change the value, then click outside it to save. **Escape** cancels. A toast confirms: *Saving...* → *Saved successfully* (or *Failed to save*). There is no Save button.
 
-`[SCREENSHOT PLACEHOLDER: Detail tab with all fields visible — Name at top, then System Code with Generate/Release buttons, System Level, System Type, Location, Zone, Description at the bottom]`
+`[SCREENSHOT PLACEHOLDER: Detail tab with Name at the top, then System Code with Generate / Release, System Level, Folder (show in tree), System Type, Location, Zone and Description]`
 
-| Field | Editor | Notes |
+| Field | How you edit it | Notes |
 |---|---|---|
-| **Name** | free text | Required-ish (avoid empty names). |
-| **System Code** | special — see below | Inline-displayed, edited via the Generate / Release buttons next to it. |
-| **System Level** | dropdown | Five values, see *System level* section below. |
-| **System Type** | modal codebook picker | Click to open *System Type* selection modal. |
-| **Location** | modal codebook picker | Click to open *Location* selection modal. |
-| **Zone** | searchable combobox | Type to search the zone codebook. |
-| **Description** | multi-line textarea | Expands on focus. |
+| **Name** | text | In the *Edit System* sheet it is the title at the top. |
+| **System Code** | **Generate** / **Release** buttons | See below. |
+| **System Level** | dropdown | Only levels allowed under the parent — see below. |
+| **Folder (show in tree)** | switch | See [Organizing systems into folders](./folders.md). |
+| **System Type** | picker dialog | |
+| **Location** | picker dialog | |
+| **Zone** | searchable list | |
+| **Attribute** | dropdown | Shown only for *Key systems*. |
+| **Description** | multi-line text | |
 
-When a field is empty, it shows the placeholder *None entered*. Fields you can edit also show a *Click to edit* hint on hover.
+Empty fields show *None entered*.
 
 ### System code generation
 
 The **System Code** field has two action buttons next to it: **Generate** and **Release**.
 
-1. **Generate the code automatically.** Click *Generate*. The code is generated server-side based on the system's type, level, location, zone, and ancestry. A toast shows *Generating system code…* → *System code generated and saved*.
+1. **Generate the code.** Click *Generate*. The code is built from the mask of the system's type (see [Understanding the code mask](../../systemTypeEdit/workflows/code-mask.md)) and saved.
 
    `[SCREENSHOT PLACEHOLDER: System Code row with Generate (and possibly Release) buttons highlighted to the right of the code value]`
 
 2. **Generate is disabled** until a *System Type* is set on the system. Hovering the disabled button shows *System Type is required to generate a code*.
 
-3. **Re-generating an existing code** opens a confirmation modal: *Replace existing system code? Current code "<old>" will be replaced with a new generated code. This action cannot be undone.* Confirm to proceed.
+3. **Re-generating an existing code** asks first: *Replace existing system code? Current code "<old>" will be replaced with a new generated code. This action cannot be undone.*
 
-4. **Release the code** with *Release* to clear it. Useful when reorganizing the hierarchy and you want the code freed for reuse. The Release button is hidden when there is no code to release.
+4. **Release the code** with *Release* to clear it, for example when reorganising and the code should be freed. *Release* is hidden when there is no code.
 
-5. **Duplicate detection.** If the generated code collides with an existing one, the toast shows *System code "<code>" already exists* and the change is rolled back.
+5. **Duplicates are refused** with *System code "<code>" already exists*.
 
 ### System level — special meaning
 
-The **System Level** field is more than a label — it drives visual styling, filtering, and (in Phase 1) edit permissions. The five values:
+The level drives colours in the tree and tables, and which levels new subsystems may have.
 
 | Level | Meaning |
 |---|---|
-| `SYSTEM_DOMAIN` | Top of the tree. Strategic groupings of systems. |
-| `TECHNOLOGY_UNIT` | Major technological unit (e.g., a beamline or an experimental hall). |
-| `KEY_SYSTEMS` | Distinguished system within a technology unit. |
-| `SUBSYSTEMS_AND_PARTS` | Bulk of the working hierarchy: subsystems, components, individual hardware. |
-| `TRASH` | Holding area for retired or replaced items. **Setting a system to *Trash* does not delete it.** |
+| *System domain* | Top of the tree. Strategic groupings of systems. |
+| *Technology unit* | A major technological unit (for example a beamline or an experimental hall). |
+| *Key systems* | An important system within a technology unit. |
+| *Subsystems and parts* | The bulk of the hierarchy: subsystems, components, hardware. |
+| *Trash* | Holding area for retired or replaced items. **Setting a system to *Trash* does not delete it.** |
 
-> 💡 **About `TRASH`.** A system at the `TRASH` level acts as a designated bin in the hierarchy. When a damaged or replaced item is taken out of an in-service system (typically during a spare-part swap), it is moved into the nearest `TRASH` ancestor walking up the tree, unless the user picks a different destination. Mark a *Trash* system at a sensible point in the subtree where you want decommissioned items to accumulate. See [Managing spare parts](./managing-spare-parts.md) for the full lifecycle.
+**Which levels you can pick.** The dropdown offers the levels allowed under the system's **parent** (the same rules as when creating — see [Allowed parent → child levels](./creating-systems.md#allowed-parent--child-levels)), plus the system's current level. Its own subsystems are not checked, so double-check them after changing a level. A top-level system can have any level except *Trash*.
+
+> 💡 **About *Trash*.** A *Trash* system is a bin inside the hierarchy. When a damaged or replaced item is taken out during a spare swap, it goes by default to the nearest *Trash* system above it. Place *Trash* systems where decommissioned items should collect. See [Managing spare parts](./managing-spare-parts.md).
 
 `[VIDEO PLACEHOLDER: 30s — pick a leaf system, change its name inline, change its system level, click into System Type to open the picker, then click Generate next to the system code and watch it populate]`
 
 ## Tips & gotchas
 
-- **Save on blur.** All inline fields save when you click out of them. Pressing *Escape* cancels the edit and reverts the value.
 - **Generate before Release.** If you Release a code, the field is empty and Generate becomes available again — but Generate still requires a System Type.
 - **Modal pickers stack.** When you open the System Type or Location picker, it opens on top of the detail view — close it via its own close button or the backdrop, not the browser back button.
-- **Validation feedback comes via toast** — there is no inline error styling. Watch for *Failed to save* and re-check the value.
-- **Setting level to `TRASH`** does not move the system anywhere or remove its content; it just changes its classification. The tree node continues to live under its current parent.
-- **Description supports line breaks** — useful for short maintenance notes. For long-form documentation prefer Attachments or Links.
+- **Errors come as toasts.** Watch for *Failed to save* and check the value.
+- **Setting the level to *Trash*** does not move or remove anything; it only changes the classification.
+- **Description supports line breaks.** For long documents, use *Attachments*.
 
 ## Related
 
 - [Managing system people](./managing-system-people.md) — assign responsible person, team, owner, operators, and maintained-by employees on the **Persons** tab.
-- [Managing physical items](./managing-physical-items.md) — physical-item attributes (EUN, serial, condition) are edited in the Catalogue / Items module, not here.
-- [Managing spare parts](./managing-spare-parts.md) — for the role of the `TRASH` level in the spare-swap flow.
+- [Managing physical items](./managing-physical-items.md) — serial number, usage, condition and notes of the attached item.
+- [Managing spare parts](./managing-spare-parts.md) — the role of *Trash* in a spare swap.
 - [Viewing change history](./viewing-change-history.md) — every edit on this tab appears in the system's history feed.

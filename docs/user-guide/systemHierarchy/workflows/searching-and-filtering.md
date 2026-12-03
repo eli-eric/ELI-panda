@@ -12,7 +12,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 ## Prerequisites
 
-- You are looking at the System Hierarchy module.
+- You are in the Systems Explorer.
 - You have selected a parent system in the tree (search and filter operate on its subsystems — the leaves panel).
 - See [Key concepts](../README.md#key-concepts) for terminology (system level, system type, EUN, catalogue item).
 
@@ -43,7 +43,7 @@ By default the table lists every end system beneath the selected parent, however
    | You see | Meaning | Offered |
    |---|---|---|
    | *No end systems directly under this system* | Nothing hangs directly off this parent — it all sits deeper | *Show all levels* |
-   | *No end systems directly under this system match the current search and filters* | There may well be some; your search or filter excluded them | *Show all levels* **and** *Clear Filters* |
+   | *No end systems directly under this system match the current search and filters* | There may well be some; your search or filter excluded them | *Show all levels* **and** *Clear filters* |
 
 > **Tip:** the dot next to a node's count badge in the tree tells you in advance whether *Direct only* will find anything there. See [Navigating the tree](./navigating-the-tree.md#finding-a-nodes-own-end-systems).
 
@@ -57,39 +57,22 @@ By default the table lists every end system beneath the selected parent, however
 
 ### Filter fields
 
-The filter sheet is laid out in two columns. All fields combine with AND.
+All fields you fill in must match together.
 
-| Group | Field | Type |
-|---|---|---|
-| **System** | Name | text |
-|  | System Code | text |
-|  | System Level | multi-select (multi-checkbox) |
-|  | System Type | combobox |
-|  | Importance | multi-select |
-|  | Description | text |
-|  | Spare Parts Coverage | numeric range (Min / Max) |
-|  | Critical SP Coverage | checkbox |
-| **People** | Responsible Person | multi-select (employee codebook) |
-| **Place** | Zone | multi-select |
-|  | Location | location combobox |
-| **Item / Catalogue** | Item Usage | multi-checkbox (e.g. *In use*, *In storage*) |
-|  | EUN | text |
-|  | Part Number / Catalogue Number | text |
-|  | Serial Number | text |
-|  | Catalogue Name | text |
-|  | Category | catalogue category combobox (tree picker) |
-|  | Supplier | multi-select |
-|  | Price | range slider (min/max derived from data) |
-| **Order** | Order Name | text |
-|  | Order Number | text |
-|  | Order Request Number | text |
-|  | Order Contract Number | text |
+| Group | Fields |
+|---|---|
+| System | **Name**, **System Code**, **System Level**, **System Type**, **Importance**, **Description** |
+| Spares | **Spare Parts Coverage** (min / max), **Critical SP Coverage** |
+| People and place | **Responsible Person**, **Location**, **Control System Zone** |
+| Physical item | **Item Usage**, **Condition Status**, **Eun**, **Serial Number**, **Price** |
+| Catalogue | **Part Number**, **Catalogue Name**, **Description**, **Catalogue Category**, **Supplier/Manufacturer** |
+| Order | **Order Name**, **Order Number**, **Order Request Number**, **Order Contract Number** |
 
 `[SCREENSHOT PLACEHOLDER: filter sheet open with several fields filled in across both columns, showing the variety of types — text inputs, multi-checkboxes, a range slider]`
 
 ### Dynamic property filters
 
-9. **Pick a *Category*** in the catalogue section. When a category is selected, two extra sections appear at the bottom of the sheet:
+9. **Pick a *Catalogue Category*** in the catalogue section. When a category is selected, two extra sections appear at the bottom of the sheet:
 
    - **Category Properties** — filters keyed to the properties defined on that catalogue category.
    - **Item Properties** — filters keyed to per-item property values within that category.
@@ -98,9 +81,9 @@ The filter sheet is laid out in two columns. All fields combine with AND.
 
 ### Applying, saving, and clearing
 
-10. **Save your filter setup** with *Save Settings* in the footer of the sheet — this stores the current filter combination as a named preset for later reuse.
+10. **Save your filter setup** in the footer of the sheet: **Save new** stores the current filters under a name, the dropdown applies a saved set, **Update** overwrites the selected one, and the trash button deletes it.
 
-11. **Clear everything** with *Clear Filters* in the footer. The form resets and all column filters in the table clear. *Direct only* is a scope, not a filter, so it stays as you left it.
+11. **Clear everything** with *Clear filters* in the footer. The form resets and all column filters in the table clear. *Direct only* is a scope, not a filter, so it stays as you left it.
 
 12. **Close the sheet** by clicking outside it or using the close icon. Active filters remain applied.
 
