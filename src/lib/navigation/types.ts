@@ -8,6 +8,10 @@ export interface NavigationItem {
     role: ROLE
     icon?: LucideIcon
     items?: NavigationSubItem[]
+    /** i18n message id of the label (dashboard quick navigation) */
+    labelId?: string
+    /** where the dashboard quick navigation links to, when not `url` (e.g. the explorer) */
+    quickNavUrl?: string
 }
 
 export interface NavigationSubItem {
