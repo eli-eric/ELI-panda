@@ -9,9 +9,13 @@ import { SidebarTrigger } from '@/components/ui/sidebar'
 import { message } from '@/i18n/src/messages'
 
 import { useSystemHierarchy } from '../../hooks/queries/useSystemHierarchy'
+import { useCreateSubsystemAction } from '../../hooks/useCreateSubsystemAction'
+import { useDeleteSystemAction } from '../../hooks/useDeleteSystemAction'
 import { useHierarchyNavigation } from '../../hooks/useHierarchyNavigation'
 import { useSystemCopyPaste } from '../../hooks/useSystemCopyPaste'
+import { useTreeNodeFlagAction } from '../../hooks/useTreeNodeFlagAction'
 import { useHierarchyStore } from '../../store/useHierarchyStore'
+import { collectConvertibleToLeafUids } from '../../utils/predicates'
 import { findHierarchyPath } from '../../utils/treePath'
 import { collectAllNodeUids, filterTree } from '../../utils/treeSearch'
 import { SystemTreeComponent } from './SystemTree.comp'
@@ -24,6 +28,9 @@ export const SystemTreeContainer: FC = () => {
     const { expandedNodes, toggleNode, collapseAll, expandNodes, setExpandedNodes } =
         useHierarchyStore()
     const { copiedSystemUid, canEdit, handleCopySystem, handlePasteSystem } = useSystemCopyPaste()
+    const { handleCreateSubsystem } = useCreateSubsystemAction()
+    const { handleDeleteSystem } = useDeleteSystemAction()
+    const { handleConvertToLeaf } = useTreeNodeFlagAction()
 
     const [searchInput, setSearchInput] = useState('')
     const [search, setSearch] = useState('')
@@ -37,6 +44,8 @@ export const SystemTreeContainer: FC = () => {
     }, [searchInput])
 
     const filteredNodes = useMemo(() => filterTree(nodes, search), [nodes, search])
+    // from the full tree: search drops children, which would wrongly enable Convert to leaf
+    const convertibleToLeafUids = useMemo(() => collectConvertibleToLeafUids(nodes), [nodes])
 
     const handleSelect = useCallback(
         (uid: string) => {
@@ -49,7 +58,10 @@ export const SystemTreeContainer: FC = () => {
             selectParent(uid, {
                 name: target.name,
                 systemCode: target.systemCode,
-                parentPath: path.slice(0, -1).map(n => ({ uid: n.uid, name: n.name })),
+                systemLevel: target.systemLevel,
+                parentPath: path
+                    .slice(0, -1)
+                    .map(n => ({ uid: n.uid, name: n.name, systemLevel: n.systemLevel })),
             })
         },
         [nodes, selectParent],
@@ -121,8 +133,13 @@ export const SystemTreeContainer: FC = () => {
                         onSelect={handleSelect}
                         search={search}
                         copiedSystemUid={copiedSystemUid}
-                        onCopySystem={canEdit ? handleCopySystem : undefined}
-                        onPasteSystem={canEdit ? handlePasteSystem : undefined}
+                        canEdit={canEdit}
+                        onCopySystem={handleCopySystem}
+                        onPasteSystem={handlePasteSystem}
+                        onCreateSubsystem={handleCreateSubsystem}
+                        onDeleteSystem={handleDeleteSystem}
+                        onConvertToLeaf={handleConvertToLeaf}
+                        convertibleToLeafUids={convertibleToLeafUids}
                     />
                 )}
             </div>

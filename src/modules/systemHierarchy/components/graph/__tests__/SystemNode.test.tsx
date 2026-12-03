@@ -35,6 +35,12 @@ const renderNode = (props = defaultProps) =>
                 'systemHierarchy.graph.actions.loadMore': 'Load 10 More',
                 'systemHierarchy.copy.copySystem': 'Copy System',
                 'systemHierarchy.copy.pasteSystem': 'Paste System',
+                'systemHierarchy.delete.menuItem': 'Delete System',
+                'systemHierarchy.graph.actions.edit': 'Edit System',
+                'systemHierarchy.treeNode.createSubsystem': 'Create subsystem',
+                'systemHierarchy.treeNode.convertToFolder': 'Convert to folder',
+                'systemHierarchy.treeNode.convertToLeaf': 'Convert to leaf',
+                'systemHierarchy.treeNode.convertToLeafDisabled': 'Only an empty folder',
             }}
         >
             <ReactFlowProvider>
@@ -207,5 +213,74 @@ describe('SystemNode', () => {
         fireEvent.contextMenu(screen.getByTestId('system-node'))
         const pasteItem = screen.getByTestId('context-paste-system')
         expect(pasteItem).not.toHaveAttribute('data-disabled')
+    })
+
+    it('omits Delete System when onDeleteSystem is not provided', () => {
+        renderNode()
+        fireEvent.contextMenu(screen.getByTestId('system-node'))
+        expect(screen.queryByTestId('context-delete-system')).not.toBeInTheDocument()
+    })
+
+    it('calls onDeleteSystem with node id and name when Delete System clicked', () => {
+        const onDeleteSystem = jest.fn()
+        const props = {
+            ...defaultProps,
+            data: { ...defaultProps.data, onDeleteSystem },
+        }
+        renderNode(props)
+        fireEvent.contextMenu(screen.getByTestId('system-node'))
+        fireEvent.click(screen.getByText('Delete System'))
+        expect(onDeleteSystem).toHaveBeenCalledWith('n1', 'Pump A')
+    })
+
+    it('calls onEdit with node id when Edit System is clicked', () => {
+        const onEdit = jest.fn()
+        renderNode({ ...defaultProps, data: { ...defaultProps.data, onEdit } } as any)
+        fireEvent.contextMenu(screen.getByTestId('system-node'))
+        fireEvent.click(screen.getByText('Edit System'))
+        expect(onEdit).toHaveBeenCalledWith('n1')
+    })
+
+    describe('hierarchy actions', () => {
+        const menu = (overrides: Record<string, unknown> = {}) => ({
+            canEdit: true,
+            canCreate: true,
+            onCreateSubsystem: jest.fn(),
+            ...overrides,
+        })
+        const renderWithMenu = (hierarchyMenu: ReturnType<typeof menu>) => {
+            renderNode({ ...defaultProps, data: { ...defaultProps.data, hierarchyMenu } } as any)
+            fireEvent.contextMenu(screen.getByTestId('system-node'))
+        }
+
+        it('omits the actions when no hierarchy menu is given', () => {
+            renderNode()
+            fireEvent.contextMenu(screen.getByTestId('system-node'))
+            expect(screen.queryByTestId('context-create-system')).not.toBeInTheDocument()
+        })
+
+        it('creates a subsystem through the bound handler', () => {
+            const hierarchyMenu = menu()
+            renderWithMenu(hierarchyMenu)
+
+            fireEvent.click(screen.getByTestId('context-create-system'))
+            expect(hierarchyMenu.onCreateSubsystem).toHaveBeenCalled()
+        })
+
+        it('never offers folder / leaf conversion', () => {
+            renderWithMenu(menu())
+            expect(screen.queryByTestId('context-convert-to-folder')).not.toBeInTheDocument()
+            expect(screen.queryByTestId('context-convert-to-leaf')).not.toBeInTheDocument()
+        })
+
+        it('disables create when the level allows no children', () => {
+            renderWithMenu(menu({ canCreate: false }))
+            expect(screen.getByTestId('context-create-system')).toHaveAttribute('data-disabled')
+        })
+
+        it('disables create without edit rights', () => {
+            renderWithMenu(menu({ canEdit: false }))
+            expect(screen.getByTestId('context-create-system')).toHaveAttribute('data-disabled')
+        })
     })
 })

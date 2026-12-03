@@ -5,6 +5,7 @@ import {
     fromSystemGraphResponse,
     toReactFlowEdges,
     toReactFlowNodes,
+    withoutGraphNode,
 } from '../../../utils/graphTransformers'
 
 const mockNodes: RelationshipGraphNode[] = [
@@ -34,7 +35,27 @@ const mockEdges: RelationshipGraphEdge[] = [
     },
 ]
 
+describe('withoutGraphNode', () => {
+    it('drops the node and every edge touching it', () => {
+        const extraEdge = { uid: 'e2', source: 'n2', target: 'n3', relationship: 'X' }
+        const result = withoutGraphNode(mockNodes, [...mockEdges, extraEdge], 'n1')
+
+        expect(result.nodes.map(node => node.uid)).toEqual(['n2'])
+        expect(result.edges.map(edge => edge.uid)).toEqual(['e2'])
+    })
+})
+
 describe('toReactFlowNodes', () => {
+    it('attaches the per-node hierarchy menu and the edit handler', () => {
+        const onEdit = jest.fn()
+        const getHierarchyMenu = jest.fn((node: RelationshipGraphNode) => ({ uid: node.uid }))
+        const result = toReactFlowNodes(mockNodes, { onEdit, getHierarchyMenu } as never)
+
+        expect(getHierarchyMenu).toHaveBeenCalledWith(mockNodes[0])
+        expect(result[0].data.hierarchyMenu).toEqual({ uid: 'n1' })
+        expect(result[1].data.onEdit).toBe(onEdit)
+    })
+
     it('maps API nodes to ReactFlow nodes with correct ids', () => {
         const result = toReactFlowNodes(mockNodes)
         expect(result).toHaveLength(2)

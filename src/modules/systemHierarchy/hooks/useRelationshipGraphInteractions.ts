@@ -1,6 +1,6 @@
-import type { Edge, Node } from '@xyflow/react'
+import type { Edge } from '@xyflow/react'
 import type { ComponentType, MouseEvent } from 'react'
-import { useCallback, useRef } from 'react'
+import { useCallback } from 'react'
 
 import { EdgeDetailSheet } from '../components/graph/EdgeDetailSheet.comp'
 import type { RelationshipGraphEdge, RelationshipGraphNode } from '../types/graph'
@@ -20,10 +20,11 @@ interface UseRelationshipGraphInteractionsParams {
     ) => string
 }
 
+// A plain node click does nothing (opening the Edit sheet on click was disruptive):
+// detail and edit are reached from the node's context menu.
 interface UseRelationshipGraphInteractionsResult {
-    handleContextMenuChange: (open: boolean) => void
     handleViewDetail: (uid: string) => void
-    handleNodeClick: (_event: MouseEvent, node: Node) => void
+    handleEdit: (uid: string) => void
     handleEdgeClick: (_event: MouseEvent, edge: Edge) => void
 }
 
@@ -34,12 +35,6 @@ export const useRelationshipGraphInteractions = ({
     openSystemEdit,
     openModal,
 }: UseRelationshipGraphInteractionsParams): UseRelationshipGraphInteractionsResult => {
-    const contextMenuCloseRef = useRef(0)
-
-    const handleContextMenuChange = useCallback((open: boolean) => {
-        if (!open) contextMenuCloseRef.current = Date.now()
-    }, [])
-
     const handleViewDetail = useCallback(
         (uid: string) => {
             selectLeaf(uid)
@@ -47,13 +42,7 @@ export const useRelationshipGraphInteractions = ({
         [selectLeaf],
     )
 
-    const handleNodeClick = useCallback(
-        (_event: MouseEvent, node: Node) => {
-            if (Date.now() - contextMenuCloseRef.current < 300) return
-            openSystemEdit(node.id)
-        },
-        [openSystemEdit],
-    )
+    const handleEdit = useCallback((uid: string) => openSystemEdit(uid), [openSystemEdit])
 
     const handleEdgeClick = useCallback(
         (_event: MouseEvent, edge: Edge) => {
@@ -78,9 +67,8 @@ export const useRelationshipGraphInteractions = ({
     )
 
     return {
-        handleContextMenuChange,
         handleViewDetail,
-        handleNodeClick,
+        handleEdit,
         handleEdgeClick,
     }
 }

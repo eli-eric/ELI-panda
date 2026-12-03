@@ -1,6 +1,7 @@
-import type { ComponentProps } from 'react'
+import { useEffect } from 'react'
+import { useFormContext } from 'react-hook-form'
 
-import { ComboboxTreeControlled } from '@/components/form/ComboBoxControlled'
+import { ComboboxTree } from '@/components/form/ComboboxTree'
 import { Input } from '@/components/form/inputs'
 import { useFormFilterState } from '@/hooks/form/useFormFilters'
 import { useUrlQueryState } from '@/hooks/useUrlQueryState'
@@ -10,13 +11,6 @@ import type { CatalogueItemDetail } from '@/modules/catalogueItem/types/response
 import { CategoryPropFilters } from '@/modules/shared/form/CategoryPropFilters'
 import { useFormControlStore } from '@/store/useFormControlStore'
 import { parseJsonParam } from '@/utils/urlQuery'
-
-// `value` on ComboboxTreeControlled collides with InputHTMLAttributes' own `value`,
-// so borrow the resolved prop type rather than widening it here. It goes straight
-// into HeadlessUI's <Combobox>, which reads `undefined` as "uncontrolled" and then
-// falls back to its own retained selection — so an absent category has to stay
-// `null`, as it was before this parse was hardened.
-type CategoryValue = ComponentProps<typeof ComboboxTreeControlled>['value']
 
 interface CatalogueFilterFormProps {
     tableId: string
@@ -34,6 +28,13 @@ export const CatalogueFilterForm = ({
 
     const { setFilter } = useFormFilterState({ tableId, enableQueryUrl: true })
     const { toggleDeleteCustom } = useFormControlStore()
+    const { setValue } = useFormContext()
+
+    // Keep the category field in sync with the URL param (mount + back/forward nav).
+    // category is a user-editable URL param, so guard against malformed JSON.
+    useEffect(() => {
+        setValue('category', parseJsonParam<unknown>(categoryQuery, null))
+    }, [categoryQuery, setValue])
 
     return (
         <div className={cn('md:grid md:grid-cols-2 md:gap-4 md:min-w-[500px]')}>
@@ -66,13 +67,12 @@ export const CatalogueFilterForm = ({
                 />
             </div>
 
-            <ComboboxTreeControlled
+            <ComboboxTree
                 {...fields.category}
                 disabled={false}
-                value={parseJsonParam<CategoryValue | null>(categoryQuery, null) as CategoryValue}
                 customLabel="Category"
                 className="col-span-2"
-                onChange={v => {
+                onSelect={v => {
                     setCategoryQuery(v ? JSON.stringify(v) : null)
                     if (!v) {
                         toggleDeleteCustom()
