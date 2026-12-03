@@ -36,17 +36,10 @@ interface SystemNodeData {
     [key: string]: unknown
 }
 
-// Same actions and rules as the tree / leaves menus; enablement is precomputed per node.
+// Graph only offers creating a subsystem (same rules as the tree / leaves menus);
+// folder/leaf conversion lives in the tree, the leaves table and the detail.
 const HierarchyMenuItems = ({ menu }: { menu: GraphNodeHierarchyMenu }) => {
     const { formatMessage: fm } = useIntl()
-    const unknownReason = menu.isFlagKnown
-        ? undefined
-        : fm({ id: message.systemHierarchy.graph.actions.hierarchyUnknown })
-    const leafReason =
-        unknownReason ??
-        (menu.canConvertToLeaf
-            ? undefined
-            : fm({ id: message.systemHierarchy.treeNode.convertToLeafDisabled }))
 
     return (
         <>
@@ -57,22 +50,6 @@ const HierarchyMenuItems = ({ menu }: { menu: GraphNodeHierarchyMenu }) => {
                 data-testid="context-create-system"
             >
                 {fm({ id: message.systemHierarchy.treeNode.createSubsystem })}
-            </ContextMenuItem>
-            <ContextMenuItem
-                onSelect={menu.onConvertToFolder}
-                disabled={!menu.canEdit || !menu.canConvertToFolder}
-                title={unknownReason}
-                data-testid="context-convert-to-folder"
-            >
-                {fm({ id: message.systemHierarchy.treeNode.convertToFolder })}
-            </ContextMenuItem>
-            <ContextMenuItem
-                onSelect={menu.onConvertToLeaf}
-                disabled={!menu.canEdit || !menu.canConvertToLeaf}
-                title={leafReason}
-                data-testid="context-convert-to-leaf"
-            >
-                {fm({ id: message.systemHierarchy.treeNode.convertToLeaf })}
             </ContextMenuItem>
         </>
     )

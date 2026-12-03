@@ -28,40 +28,6 @@ export const collectConvertibleToLeafUids = (nodes: HierarchyNode[]): ReadonlySe
     return uids
 }
 
-export const collectTreeNodeUids = (nodes: HierarchyNode[]): ReadonlySet<string> => {
-    const uids = new Set<string>()
-    const visit = (node: HierarchyNode) => {
-        uids.add(node.uid)
-        node.children.forEach(visit)
-    }
-    nodes.forEach(visit)
-    return uids
-}
-
-interface GraphNodeFlagContext {
-    isHierarchyReady: boolean
-    treeNodeUids: ReadonlySet<string>
-    convertibleToLeafUids: ReadonlySet<string>
-}
-
-/**
- * Folder/leaf actions for a graph node. The graph API carries no `isTreeNode`, parent
- * or child count, so membership in the hierarchy tree decides: in the tree = folder,
- * root or has subsystems (leaf only if `convertibleToLeafUids` says so); not in the
- * tree = end system (may become a folder). Unknown while the tree loads or refetches.
- */
-export const getGraphNodeFlagState = (uid: string, context: GraphNodeFlagContext) => {
-    if (!context.isHierarchyReady) {
-        return { isKnown: false, canConvertToFolder: false, canConvertToLeaf: false }
-    }
-    const isInTree = context.treeNodeUids.has(uid)
-    return {
-        isKnown: true,
-        canConvertToFolder: !isInTree,
-        canConvertToLeaf: isInTree && context.convertibleToLeafUids.has(uid),
-    }
-}
-
 /** A leaves-list row (loosely typed level) can take children under the level rules. */
 export const canCreateUnderLeaf = (leaf: { systemLevel?: string | null }) =>
     isSystemLevel(leaf.systemLevel) && canCreateUnder(leaf.systemLevel)

@@ -331,21 +331,11 @@ A **plain node click does nothing**. It used to open the Edit System sheet, whic
 | Expand / Load more / View Detail | unchanged | — |
 | **Edit System** | `useRelationshipGraphInteractions.handleEdit` → `useSystemEditSheet` | — (the sheet gates fields) |
 | **Create subsystem** | `GraphNodeHierarchyMenu.onCreateSubsystem` → `useCreateSubsystemAction({ onCreated })` | `canEdit` + `canCreateUnderLeaf(node)` |
-| **Convert to folder / leaf** | `onConvertToFolder` / `onConvertToLeaf` → `useTreeNodeFlagAction` (scoped write, soft lock) | `canEdit` + `getGraphNodeFlagState` |
 | Copy / Paste / Delete | unchanged; delete now passes `onDeleted` | `canEdit` (omitted when false) |
 
-`useGraphHierarchyActions` builds one `GraphNodeHierarchyMenu` per node (`toReactFlowNodes` option `getHierarchyMenu` → `data.hierarchyMenu`), reusing the tree and leaves hooks and predicates.
+`useGraphHierarchyActions` builds one `GraphNodeHierarchyMenu` per node (`toReactFlowNodes` option `getHierarchyMenu` → `data.hierarchyMenu`), reusing `useCreateSubsystemAction` and `canCreateUnderLeaf`.
 
-**What the graph payload lacks.** Graph nodes (`relationshipGraphNodeSchema`) carry only `uid`, `name`, `systemCode`, `systemLevel`, `systemType` and `itemUsageUid`. They have no `isTreeNode`, no parent and no child count. The folder state is therefore derived from the **hierarchy tree query** (`getGraphNodeFlagState` in `utils/predicates.ts`):
-
-| Node | Convert to folder | Convert to leaf |
-|---|---|---|
-| not in the tree (end system) | ✅ | ❌ |
-| in the tree, in `collectConvertibleToLeafUids` (non-root, no children, no direct leaves) | ❌ | ✅ |
-| in the tree otherwise (root, or has subsystems) | ❌ | ❌ |
-| tree loading / refetching / failed | ❌ (title: `graph.actions.hierarchyUnknown`) | ❌ |
-
-The server still validates the flag (400 → toast).
+**No folder / leaf conversion in the graph** (product decision): the graph only builds the hierarchy by creating subsystems. Conversion lives in the tree, the leaves table and the detail switch. The graph payload has no `isTreeNode` or child count anyway.
 
 **Refresh.**
 - All three mutations already invalidate `RELATIONSHIP_GRAPH_QUERY_KEY`, which refetches the root graph.
