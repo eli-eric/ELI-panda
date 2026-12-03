@@ -49,9 +49,9 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 3. **Confirm.** The group is deleted server-side.
 
-   Deletion is **blocked** if the group still contains System Types. The error toast lists the blocker. Move or delete the types inside the group first (see [Managing System Types](./managing-types.md)).
+   Deletion is **blocked** if the group still contains any System Types: the app checks the group's types first and shows *Group <name> contains N system types — move or delete them first*, without deleting anything. Delete the types inside the group first (see [Managing System Types](./managing-types.md)), then delete the group.
 
-`[VIDEO PLACEHOLDER: 30s — Add Group with a new name → Save → select the new group → see the right card show the empty-state placeholder → Edit Group to rename → Save → menu shows Delete Group disabled while types exist]`
+`[VIDEO PLACEHOLDER: 30s — Add Group with a new name → Save → select the new group → see the right card show the empty-state placeholder → Edit Group to rename → Save → Delete Group on a group with types shows the "contains N system types" toast]`
 
 ## What gets created / changed
 
@@ -66,7 +66,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 ## Limitations
 
 - **One field per group.** A group has only a name today. No description, no code, no colour assignment.
-- **Cannot delete a non-empty group.** Move the types out (delete or — in a future release — move-between-groups) before deleting.
+- **Cannot delete a non-empty group.** The app refuses while the group has any types. Delete them first (moving types between groups is not supported yet). Note: the server itself only blocks deletion when the group's types are used by systems — the empty-group check is done in the app.
 - **No ordering control today.** Groups render in server-defined order. Drag-and-drop ordering is on the roadmap.
 - **Type-to-group reassignment is not supported yet.** A type belongs to a group permanently; introducing a new bucket means re-creating the types in the new group.
 

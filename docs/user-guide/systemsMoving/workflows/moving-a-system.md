@@ -44,10 +44,12 @@ The two panes are independent — typically you set them up so one shows the sou
 5. **Adjust fields if needed.** A common reason to edit during a move is to update the responsible person or team to match the new parent's ownership, or to clarify the description. Skip if no changes are needed.
 
 6. **Click *Save*.** Two server-side operations run in sequence:
-   - **Update** — your field edits are committed to the source.
    - **Move** — the parent edge is replaced. A `WAS_MOVED_FROM` audit entry is written to the previous parent with a timestamp and your user UID.
+   - **Update** — your field edits are committed to the source.
 
    A toast confirms: *System <name> was moved under <new parent name>*. The dialog closes and both panes refresh to reflect the new hierarchy.
+
+   The two steps are not one transaction. If the **move** fails, nothing is saved and the dialog stays open. If the move succeeds but the **field update** fails, the system stays moved and the toast says your field changes were not saved — re-apply them on the system detail page.
 
 `[VIDEO PLACEHOLDER: 35s — filter left pane to find a subsystem → filter right pane to find a new parent → drag the subsystem onto the new parent → dialog opens with Target System breadcrumb → edit Responsible → Save → toast → both panes refresh]`
 
@@ -80,7 +82,7 @@ The two panes are independent — typically you set them up so one shows the sou
 ## Tips & gotchas
 
 - **Filter aggressively before dragging.** With wide trees the destination can be many screens of scrolling away from the source. Filter the destination pane to the right area first.
-- **Refresh after another user's move.** Page state is not pushed; if a teammate moves a system you are about to drag, your view may be stale. The *Refresh* button on each pane forces a refetch.
+- **Refresh after another user's move.** Page state is not pushed; if a teammate moves a system you are about to drag, your view may be stale. The panes have no *Refresh* button — reload the page to refetch.
 - **Edit during the move only when ownership genuinely changes.** Use the move dialog for the minimum field changes needed (typically a new responsible person/team); leave bigger edits for the detail page so they show up cleanly in the change history.
 - **The source's subtree comes along.** Moving a key system also moves every child beneath it. Be sure to inspect the destination before dropping — you are relocating a branch, not just a row.
 - **Audit trail is preserved.** If you change your mind, the previous parent is recorded; you can drag the system back without losing identity.

@@ -11,14 +11,16 @@ Manage the taxonomy here so the rest of the application has a stable vocabulary.
 **Today's reality:**
 - `system-types-view` — read-only access to the page. Browse groups and types, but the *Add*, *Edit*, and *Delete* affordances are disabled.
 - `system-types-edit` — full edit. Create, rename, and delete groups; create, rename, and delete types; edit the per-type *code*, *mask*, and *system attribute*.
-- `admin` — same as Editor.
+- `admin` alone does **not** open the page — the API accepts only `system-types-edit` for group / type changes. Admins who manage the taxonomy need `system-types-edit` too.
+
+The page opens for anyone with `system-types-view` or `system-types-edit`. The *System Type Edit* sidebar entry shows for the same two roles, but it sits under the *Systems* group, which itself needs `systems-view` — without it, open the page via its URL (`/system/type-edit`). The group and type lists are also read with `systems-view`, so in practice users need `systems-view` too.
 
 **Personas (today):**
 
 | Persona | Role(s) | Can do |
 |---|---|---|
 | 👁️ **Viewer** | `system-types-view` | Open the page, browse the groups list, select a group to inspect its types, read the code and mask on each type |
-| 🛡️ **Type Editor / Admin** | `system-types-edit` or `admin` | Everything in Viewer + add, edit, and delete groups and types; change code and mask templates that drive system code generation downstream |
+| 🛡️ **Type Editor** | `system-types-edit` | Everything in Viewer + add, edit, and delete groups and types; change code and mask templates that drive system code generation downstream |
 
 > 🔮 **Coming soon — taxonomy approval workflow** — a planned enhancement will route new group / type creations through an approval step before they appear in the system-type pickers elsewhere in the app.
 

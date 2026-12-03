@@ -55,7 +55,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 - An auth check failed (token expired mid-session).
 
 **How to fix.**
-- **Refresh both panes.** The *Refresh* button on each pane forces a refetch; you may see the source has already moved or been removed.
+- **Reload the page.** The panes have no *Refresh* button; a page reload refetches both, and you may see the source has already moved or been removed.
 - **Re-attempt the move.** If the source still exists in its expected location, run the workflow again.
 - **Sign in again** if the error mentions authentication.
 
