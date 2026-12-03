@@ -100,3 +100,70 @@ test('only real email addresses become emails', () => {
     assert.doesNotMatch(fake.name, /@/)
     assert.match(fake.email, /@example\.com$/)
 })
+
+// --- review fixes ---------------------------------------------------------------------------
+
+test('enum-looking and path-like values are faked outside enum / keep keys', () => {
+    const anonymizer = createAnonymizer()
+    const fake = anonymizer.anonymize({
+        name: 'HVAC',
+        description: 'PUMP_A',
+        notes: '/srv/real/path',
+        link: 'https://intranet.example.org/x',
+        systemLevel: 'KEY_SYSTEMS',
+        nodeType: 'SYSTEM',
+        miniImageUrl: '/api/system/1/image-small',
+    })
+    assert.notEqual(fake.name, 'HVAC')
+    assert.notEqual(fake.description, 'PUMP_A')
+    assert.notEqual(fake.notes, '/srv/real/path')
+    assert.notEqual(fake.link, 'https://intranet.example.org/x')
+    assert.equal(fake.systemLevel, 'KEY_SYSTEMS')
+    assert.equal(fake.nodeType, 'SYSTEM')
+    assert.equal(fake.miniImageUrl, '/api/system/1/image-small')
+    assert.ok(anonymizer.originals.has('HVAC'))
+})
+
+test('leak check finds a real code built from a kept vocabulary code', () => {
+    const anonymizer = createAnonymizer()
+    anonymizer.anonymize({ systemType: { name: 'Turbo pump', code: 'TMP' }, systemCode: 'TMP12-003' })
+    const leaks = findLeaks('Turbo pump TMP12-003', anonymizer.originals, {
+        vocabulary: anonymizer.vocabulary,
+        fakes: anonymizer.fakeToReal.keys(),
+    })
+    assert.deepEqual(leaks, ['TMP12-003'])
+})
+
+test('leak check covers short codes and strips only whole UI labels', () => {
+    const anonymizer = createAnonymizer()
+    anonymizer.anonymize({ zone: { code: 'RZ' }, name: 'Detail', description: 'CS' })
+    const options = { uiLabels: ['CS Zone', 'Back to list'], fakes: anonymizer.fakeToReal.keys() }
+    // "CS" only inside the "CS Zone" label: not a leak; "RZ" and "Detail" as data: leaks.
+    assert.deepEqual(findLeaks('CS Zone: RZ — Detail', anonymizer.originals, options).sort(), ['Detail', 'RZ'])
+    // A standalone "CS" is a leak.
+    assert.deepEqual(findLeaks('CS Zone and CS', anonymizer.originals, options), ['CS'])
+})
+
+test('catalogue properties keep names and units but fake values; groups are not vocabulary', () => {
+    const fake = createAnonymizer().anonymize({
+        groups: [
+            {
+                name: 'Secret group',
+                properties: [{ uid: 'p1', name: 'Cooling capacity', unit: 'W', type: 'NUMBER', value: 'XR-800 special' }],
+            },
+        ],
+    })
+    const property = fake.groups[0].properties[0]
+    assert.equal(property.name, 'Cooling capacity')
+    assert.equal(property.unit, 'W')
+    assert.notEqual(property.value, 'XR-800 special')
+    assert.notEqual(fake.groups[0].name, 'Secret group')
+})
+
+test('fakes are unique per run and map back to the right original', () => {
+    const anonymizer = createAnonymizer()
+    const names = Array.from({ length: 3000 }, (_, index) => `Real system ${index}`)
+    const fakes = names.map(name => anonymizer.anonymize({ name }).name)
+    assert.equal(new Set(fakes).size, names.length)
+    fakes.forEach((fake, index) => assert.equal(anonymizer.fakeToReal.get(fake), names[index]))
+})

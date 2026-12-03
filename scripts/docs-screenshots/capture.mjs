@@ -11,7 +11,7 @@
 // Options: --base-url <url> (default http://localhost:5001), --api-url <url> (default
 // http://localhost:50000/v1, used to find demo systems), --scale <1|2> (default 2), --headed
 
-import { access, mkdir, readFile } from 'node:fs/promises'
+import { access, mkdir, readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -31,7 +31,7 @@ const EXIT_SESSION_EXPIRED = 2
 // Hides toasts, the Next.js dev indicator and animations so shots are stable.
 const HIDE_TOASTS_CSS = '[data-sonner-toaster] { display: none !important; }'
 const STABILIZE_CSS = `
-    nextjs-portal { display: none !important; }
+    nextjs-portal, .tsqd-open-btn-container { display: none !important; }
     *, *::before, *::after {
         animation-duration: 0s !important; animation-delay: 0s !important;
         transition-duration: 0s !important; transition-delay: 0s !important;
@@ -54,7 +54,8 @@ class SessionExpiredError extends Error {}
 
 const anonymizer = createAnonymizer()
 const APP_ORIGIN = new URL(BASE_URL).origin
-const APP_STATIC = /^\/(_next\/|favicon|images\/|icons\/|[\w-]+\.(svg|png|ico|webp)$)/
+// App assets that may load as-is. `/_next/image` serves (possibly real) photos, so it is excluded.
+const APP_STATIC = /^\/(_next\/(?!image)|favicon|images\/|icons\/|[\w-]+\.(svg|png|ico|webp)$)/
 const PLACEHOLDER_IMAGE = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120">
 <rect width="160" height="120" fill="#e4e4e7"/><path d="M50 82l22-26 16 18 10-12 16 20z" fill="#a1a1aa"/>
 <circle cx="104" cy="44" r="8" fill="#a1a1aa"/></svg>`
@@ -67,11 +68,22 @@ const VOCABULARY_ENDPOINT =
 const CODEBOOK_CONTEXT = { EMPLOYEE: 'person', LOCATION: 'location', SUPPLIER: 'company', SUB_ZONE: 'zone', TEAM: 'team', ZONE: 'zone' }
 const contextOf = url => CODEBOOK_CONTEXT[url.pathname.match(/\/codebook\/([A-Z_]+)/)?.[1]] ?? 'system'
 
-const isAppStatic = url => url.origin === APP_ORIGIN && APP_STATIC.test(url.pathname)
-const isDataRequest = (request, url) =>
-    url.href.startsWith(API_URL) ||
-    (url.origin === APP_ORIGIN && url.pathname.startsWith('/api/')) ||
-    ['fetch', 'xhr'].includes(request.resourceType())
+// `/_next/image` is an app asset only when it optimises a file from the app's own public folder.
+const isNextImageOfAppAsset = url =>
+    url.pathname === '/_next/image' && /^\/(?!api\/)[\w\-/.]+$/.test(url.searchParams.get('url') ?? '')
+const isAppStatic = url =>
+    url.origin === APP_ORIGIN && (APP_STATIC.test(url.pathname) || isNextImageOfAppAsset(url))
+const isDataRequest = url =>
+    url.href.startsWith(API_URL) || (url.origin === APP_ORIGIN && url.pathname.startsWith('/api/'))
+const isFetch = request => ['fetch', 'xhr', 'eventsource', 'other'].includes(request.resourceType())
+
+// Data responses that could not be anonymised, per page: the shot fails if there are any.
+const blockedResponses = new WeakMap()
+const blockResponse = (route, request, reason) => {
+    const page = request.frame()?.page()
+    if (page) blockedResponses.set(page, [...(blockedResponses.get(page) ?? []), reason])
+    return route.fulfill({ body: '', status: 502 })
+}
 
 const fulfillPlaceholderImage = route =>
     route.fulfill({ body: PLACEHOLDER_IMAGE, contentType: 'image/svg+xml', status: 200 })
@@ -81,7 +93,11 @@ async function anonymizeRoute(route) {
     const request = route.request()
     const url = new URL(request.url())
     if (request.resourceType() === 'image' && !isAppStatic(url)) return fulfillPlaceholderImage(route)
-    if (!isDataRequest(request, url)) return route.continue()
+    if (!isDataRequest(url)) {
+        // Other fetches may only go to the app itself (chunks, HMR); anything else is blocked.
+        if (isFetch(request) && url.origin !== APP_ORIGIN) return route.abort()
+        return route.continue()
+    }
 
     const postData = request.postData()
     const response = await route.fetch({
@@ -90,26 +106,59 @@ async function anonymizeRoute(route) {
     })
     const contentType = response.headers()['content-type'] ?? ''
     if (contentType.startsWith('image/')) return fulfillPlaceholderImage(route)
-    if (!contentType.includes('json')) return route.fulfill({ response })
-    const body = await response.json().catch(() => undefined)
-    if (body === undefined) return route.fulfill({ response })
+    const raw = await response.body()
+    if (raw.length === 0) return route.fulfill({ response })
+    // Fail closed: text, CSV, RSC or unparsable bodies can't be anonymised.
+    if (!contentType.includes('json')) return blockResponse(route, request, `${contentType} ${url.pathname}`)
+    let body
+    try {
+        body = JSON.parse(raw.toString('utf8'))
+    } catch {
+        return blockResponse(route, request, `unparsable JSON ${url.pathname}`)
+    }
     const json = VOCABULARY_ENDPOINT.test(url.pathname)
         ? anonymizer.keepAsVocabulary(body)
         : anonymizer.anonymize(body, '', contextOf(url))
     return route.fulfill({ json, response })
 }
 
-// UI labels (EN locale + navigation) — a real value equal to a UI label is not a leak.
-let uiTextPromise
-const uiVocabulary = () =>
-    (uiTextPromise ??= Promise.all(
-        ['src/i18n/src/locale/en.ts', 'src/lib/navigation/config.ts'].map(file =>
-            readFile(path.join(ROOT, file), 'utf8'),
-        ),
-    ).then(texts => texts.join('\n')))
+// UI labels: string literals and JSX text of the app source (tests and mocks excluded). They are
+// stripped from the page text before the leak check, so a real value that only appears inside
+// a label ("CS" in "CS Zone") is not reported.
+const SOURCE_FILE = /\.(ts|tsx)$/
+const SKIPPED_SOURCE = /(__tests__|__mocks__|\.spec\.|\.test\.|mock)/i
+const LITERAL = /'([^'\n\\{}]{2,80})'|"([^"\n\\{}]{2,80})"|>([^<>{}\n]{2,80})</g
+
+async function sourceFiles(dir) {
+    const entries = await readdir(dir, { withFileTypes: true })
+    const nested = await Promise.all(
+        entries.map(entry => {
+            const full = path.join(dir, entry.name)
+            if (entry.isDirectory()) return SKIPPED_SOURCE.test(entry.name) ? [] : sourceFiles(full)
+            return SOURCE_FILE.test(entry.name) && !SKIPPED_SOURCE.test(entry.name) ? [full] : []
+        }),
+    )
+    return nested.flat()
+}
+
+let uiLabelsPromise
+const uiLabels = () =>
+    (uiLabelsPromise ??= sourceFiles(path.join(ROOT, 'src')).then(async files => {
+        const labels = new Set()
+        for (const file of files) {
+            const text = await readFile(file, 'utf8')
+            for (const match of text.matchAll(LITERAL)) {
+                const label = (match[1] ?? match[2] ?? match[3]).trim()
+                if (/\p{L}/u.test(label) && !/^[\w-]+\.[\w.-]+$/.test(label)) labels.add(label)
+            }
+        }
+        return [...labels]
+    }))
 
 // Fails the shot when any real value (or a non-example.com email) is rendered.
 async function assertNoLeaks(page) {
+    const blocked = blockedResponses.get(page) ?? []
+    if (blocked.length) throw new Error(`BLOCKED non-JSON data response(s): ${blocked.join(', ')}`)
     const text = await page.evaluate(() =>
         [
             document.body.innerText,
@@ -122,7 +171,7 @@ async function assertNoLeaks(page) {
     if (text.trim().length < 40) throw new Error('page is (almost) blank — the app probably crashed')
     const leaks = findLeaks(text, anonymizer.originals, {
         fakes: anonymizer.fakeToReal.keys(),
-        uiText: await uiVocabulary(),
+        uiLabels: await uiLabels(),
         vocabulary: anonymizer.vocabulary,
     })
     if (leaks.length && process.env.DOCS_DEBUG_LEAKS) {
@@ -191,6 +240,8 @@ const helpers = (page, context, findTargets) => ({
     api: (apiPath, query) => apiGet(context, apiPath, query),
     // Demo data discovered once per run (see findTargets in shots.mjs).
     targets: () => (targetsPromise ??= findTargets({ api: (p, q) => apiGet(context, p, q) })),
+    // The fake a real system name is shown as (to type it into a search field).
+    fakeName: realName => anonymizer.anonymize({ name: realName }).name,
     settle: () => settle(page),
     // Visible element by data-testid (layouts render some test ids twice: desktop + mobile).
     byTestId: testId => page.getByTestId(testId).filter({ visible: true }).first(),
@@ -232,6 +283,12 @@ async function screenshotClip(page, shot) {
 async function captureShot(context, shot) {
     const page = await context.newPage()
     try {
+        // Each shot starts from clean local storage (e.g. no tree nodes expanded by earlier shots).
+        await page.addInitScript(() => {
+            if (sessionStorage.getItem('docs-screenshots')) return
+            localStorage.clear()
+            sessionStorage.setItem('docs-screenshots', '1')
+        })
         await page.addInitScript(css => {
             const inject = () => {
                 const style = document.createElement('style')

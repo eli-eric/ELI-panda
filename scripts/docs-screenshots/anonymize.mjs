@@ -44,11 +44,9 @@ const VOCABULARY_KEYS = new Set([
     'catalogueCategory',
     'category',
     'conditionStatus',
-    'groups',
     'importance',
     'itemUsage',
     'itemUsageCategory',
-    'properties',
     'propertyType',
     'systemAttribute',
     'systemType',
@@ -80,7 +78,12 @@ const CONTEXT_BY_KEY = {
     catalogueItem: 'catalogue',
     order: 'order',
     orders: 'order',
+    groups: 'propertyGroup',
+    properties: 'property',
 }
+
+// Inside catalogue properties: the property name, unit and type are UI vocabulary; values are data.
+const PROPERTY_KEEP_KEYS = new Set(['key', 'name', 'type', 'unit'])
 
 // Keys whose value is a person / email / code-like identifier regardless of context.
 const PERSON_KEYS = new Set([
@@ -114,9 +117,10 @@ const CODE_KEYS = new Set([
 const NUMERIC_MONEY_KEYS = new Set(['price', 'totalPrice', 'unitPrice', 'priceWithVat', 'min', 'max', 'minPrice', 'maxPrice'])
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}([T ][\d:.]+(Z|[+-]\d{2}:?\d{2})?)?$/
-const ENUM_VALUE = /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$|^[A-Z]{2,}$/
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const URL_LIKE = /^(https?:)?\/\/|^\/[\w\-/.]*$/
+// Keys whose value is only used as an href / img src (images are replaced in the browser anyway).
+const URL_KEY = /(Url|Href|Src|Image)$/i
 
 const FIRST_NAMES = ['Jana', 'Petr', 'Eva', 'Tomáš', 'Lucie', 'Martin', 'Klára', 'Ondřej', 'Tereza', 'David', 'Alena', 'Jakub']
 const LAST_NAMES = ['Nováková', 'Svoboda', 'Dvořáková', 'Černý', 'Procházková', 'Kučera', 'Veselá', 'Horák', 'Němcová', 'Marek', 'Pokorná', 'Král']
@@ -128,7 +132,7 @@ const WORDS = 'checked replaced aligned cleaned calibrated spare main backup inn
 
 // Matches a fake system name produced below (used by shots to search for a fake value).
 export const FAKE_SYSTEM_NAME = new RegExp(
-    `(${SYSTEM_WORDS.join('|')}) (${SYSTEM_NOUNS.join('|')}) \\d{2}`,
+    `(${SYSTEM_WORDS.join('|')}) (${SYSTEM_NOUNS.join('|')}) \\d{2}([a-z]|-\\d+)?`,
 )
 
 export function hash(text) {
@@ -186,14 +190,16 @@ const FAKERS = {
     zone: (original, seed) => `Zone ${String.fromCharCode(65 + (seed % 8))}${seed % 10}`,
     catalogue: (original, seed) => `${pick(SYSTEM_WORDS, seed)} component ${twoDigits(seed >>> 5)}`,
     order: (original, seed) => `Order ${pick(SYSTEM_WORDS, seed)} ${twoDigits(seed >>> 5)}`,
+    propertyGroup: (original, seed) => `Property group ${twoDigits(seed)}`,
     system: (original, seed) =>
         `${pick(SYSTEM_WORDS, seed)} ${pick(SYSTEM_NOUNS, seed >>> 6)} ${twoDigits(seed >>> 12)}`,
 }
 
 const fakeEmail = (original, seed) => `${toAscii(fakePerson(seed))}@example.com`
 
-const isKeptString = value =>
-    value.trim() === '' || ISO_DATE.test(value) || ENUM_VALUE.test(value) || UUID.test(value) || URL_LIKE.test(value)
+// Kept whatever the key: dates and uuids carry no domain data. Enum-looking values are kept
+// only under enum / keep keys (see walk).
+const isKeptString = value => value.trim() === '' || ISO_DATE.test(value) || UUID.test(value)
 
 const NAME_KEYS = new Set(['name', 'title', 'label'])
 const isAlwaysFaked = key =>
@@ -221,11 +227,25 @@ export function createAnonymizer() {
         else if (value && typeof value === 'object') Object.values(value).forEach(collectVocabulary)
     }
 
+    const realToFake = new Map()
+    // Two originals may hash to the same fake: add a suffix so each fake maps back to one value.
+    const uniqueFake = (original, fake) => {
+        let candidate = fake
+        for (let index = 2; fakeToReal.has(candidate) && fakeToReal.get(candidate) !== original; index += 1) {
+            candidate = index <= 26 ? `${fake}${String.fromCharCode(96 + index)}` : `${fake}-${index}`
+        }
+        return candidate
+    }
     const remember = (original, fake) => {
         if (fake === original) return fake
-        if (original.trim().length >= 3) originals.add(original)
-        fakeToReal.set(fake, original)
-        return fake
+        const memoKey = `${fake}\u0000${original}`
+        const known = realToFake.get(memoKey)
+        if (known) return known
+        const unique = uniqueFake(original, fake)
+        realToFake.set(memoKey, unique)
+        if (original.trim().length >= 2) originals.add(original)
+        fakeToReal.set(unique, original)
+        return unique
     }
 
     function fakeString(key, value, context) {
@@ -268,9 +288,17 @@ export function createAnonymizer() {
             return Number(scramble(String(value)).replace(/^0/, '1'))
         }
         if (typeof value !== 'string' || value.trim() === '') return value
+        if (context === 'property' && PROPERTY_KEEP_KEYS.has(key)) {
+            vocabulary.add(value.trim())
+            return value
+        }
         if (isAlwaysFaked(key)) return fakeString(key, value, context)
-        if (KEEP_KEYS.has(key) || isIdKey(key) || isEnumKey(key) || isKeptString(value)) return value
-        if (/(Url|Href|Image|Src)$/i.test(key)) return value
+        if (isIdKey(key) || isKeptString(value)) return value
+        if (KEEP_KEYS.has(key) || isEnumKey(key)) {
+            vocabulary.add(value.trim())
+            return value
+        }
+        if (URL_KEY.test(key) && URL_LIKE.test(value)) return value
         return fakeString(key, value, context)
     }
 
@@ -303,27 +331,30 @@ export function createAnonymizer() {
 }
 
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const containsWord = (text, word) =>
-    text.includes(word) && new RegExp(`(^|[^\\p{L}\\d])${escapeRegExp(word)}($|[^\\p{L}\\d])`, 'u').test(text)
+const wordPattern = word => new RegExp(`(^|[^\\p{L}\\d])${escapeRegExp(word)}(?=$|[^\\p{L}\\d])`, 'gu')
+const containsWord = (text, word) => text.includes(word) && wordPattern(word).test(text)
+// Removes whole-word occurrences only, so a kept "TMP" does not hide a real "TMP12-003".
+const stripWord = (text, word) => (text.includes(word) ? text.replace(wordPattern(word), '$1 ') : text)
 
 // Returns the originals that appear in the rendered text (whole-word match).
-// `fakes` are removed from the text first (a fake may contain a word that is also a real
-// value); originals that are UI vocabulary (`uiText`, e.g. the EN locale) are ignored.
-export function findLeaks(text, originals, { fakes = [], uiText = '', vocabulary = new Set() } = {}) {
+// Whole-word fakes, kept vocabulary and UI labels (string literals of the app, see capture.mjs)
+// are removed from the text first, so "CS" inside the "CS Zone" header is not a leak but a
+// standalone "CS" is. Single generator words ("Optics") are not leaks: a truncated fake
+// ("Bluefield Optics ...") can't be stripped whole.
+export function findLeaks(text, originals, { fakes = [], uiLabels = [], vocabulary = new Set() } = {}) {
     const fakeList = [...fakes]
-    // Single generic words used by the fake generators ("Optics", "Laser", …) are not leaks:
-    // a truncated fake ("Bluefield Optics ...") can't be stripped as a whole.
     const fakeWords = new Set(fakeList.flatMap(fake => fake.split(/\s+/)))
-    const stripped = [...fakeList, ...vocabulary]
-        .filter(fake => fake.length >= 3)
+    // Same for words of kept vocabulary ("Chillers & access..." is a truncated category).
+    const vocabularyWords = new Set([...vocabulary].flatMap(value => value.split(/\s+/)))
+    const stripped = [...fakeList, ...vocabulary, ...uiLabels]
+        .filter(token => token.length >= 2)
         .sort((a, b) => b.length - a.length)
-        .reduce((result, fake) => result.split(fake).join(' '), text)
+        .reduce(stripWord, text)
     const leaks = []
     for (const original of originals) {
         const trimmed = original.trim()
-        if (trimmed.length < 4 || !/\p{L}|\d{4,}/u.test(trimmed)) continue
-        if (vocabulary.has(trimmed) || fakeWords.has(trimmed)) continue
-        if (uiText && containsWord(uiText, trimmed)) continue
+        if (trimmed.length < 2 || !/\p{L}|\d{4,}/u.test(trimmed)) continue
+        if (vocabulary.has(trimmed) || fakeWords.has(trimmed) || vocabularyWords.has(trimmed)) continue
         if (containsWord(stripped, trimmed)) leaks.push(trimmed)
     }
     const foreignEmails = (stripped.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g) ?? []).filter(

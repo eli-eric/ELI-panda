@@ -78,9 +78,12 @@ export async function findTargets({ api }) {
         spareFor: spareFor?.uid,
         withItem: withItem?.uid,
         withItemParent: parentOf(withItem),
+        // Real name, never rendered or logged: shots turn it into its fake with h.fakeName().
+        withItemName: withItem?.name,
         withSpares: withSpares?.uid,
     }
-    console.log('  targets:', JSON.stringify({ ...targets, candidates: systems.length }))
+    const { withItemName, ...loggable } = targets
+    console.log('  targets:', JSON.stringify({ ...loggable, candidates: systems.length }))
     return targets
 }
 
@@ -203,7 +206,11 @@ const systemTypeEdit = [
         url: '/system/type-edit',
         steps: async (page, h) => {
             await selectFirstTypeGroup(page, h)
-            await page.getByRole('button', { name: 'System type actions' }).first().click()
+            // Opens a type with a short, clean name (some real type names contain typos).
+            const rows = page.locator('div.group:has([aria-label="System type actions"])')
+            const names = await rows.locator('.font-medium').allInnerTexts()
+            const clean = names.findIndex(name => /^[A-Z][a-z]+(?: [a-z]+){0,2}$/.test(name) && name.length <= 24)
+            await rows.nth(Math.max(clean, 0)).getByRole('button', { name: 'System type actions' }).click()
             await page.getByRole('menuitem', { name: 'Edit Type' }).click()
             await h.settle()
         },
@@ -502,15 +509,28 @@ const systemHierarchy = [
 
 const moving = [
     {
+        // Distinct from the landing image: a branch expanded in each table.
         id: 'moving-page',
         file: 'systemsMoving/images/moving-tables.png',
         url: '/systems/moving',
+        steps: async (page, h) => {
+            for (const index of [0, 1]) {
+                await page.locator('table').nth(index).locator('tbody tr').nth(index).locator('div.cursor-pointer').first().click()
+                await h.settle()
+            }
+        },
     },
     {
+        // Searches the (fake) name of a deeper system; the router maps it back to the real one.
         id: 'moving-search-source',
         file: 'systemsMoving/images/moving-search.png',
         url: '/systems/moving',
-        steps: async (page, h) => searchFirstRowName(page, h),
+        steps: async (page, h) => {
+            const targets = await h.targets()
+            await page.getByPlaceholder(/search/i).filter({ visible: true }).first().fill(h.fakeName(requireTarget(targets, 'withItemName')))
+            await page.waitForTimeout(1000)
+            await h.settle()
+        },
     },
     {
         id: 'moving-dialog',
@@ -629,7 +649,14 @@ const landingPages = [
     {
         id: 'landing-tree-expanded',
         file: 'systemHierarchy/images/tree-expanded.png',
-        url: t => `/systems/explorer?parent=${requireTarget(t, 'withItemParent')}`,
+        url: '/systems/explorer',
+        // Expands the first top-level node and its first child.
+        steps: async (page, h) => {
+            for (const index of [0, 1]) {
+                await page.locator('[data-testid="system-hierarchy-tree-panel"]').getByRole('button', { name: 'Expand' }).nth(index).click()
+                await h.settle()
+            }
+        },
         clip: '[data-testid="system-hierarchy-tree-panel"]',
     },
     { id: 'landing-overview', file: 'systems/images/systems-overview.png', url: '/systems/overview' },
