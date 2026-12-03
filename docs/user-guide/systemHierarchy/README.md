@@ -49,7 +49,7 @@ The module is a three-panel explorer:
 
 - **Left — *System Tree*.** Resizable. A search box (*Search systems...*) and a *Collapse All* button at the top. Each node shows a folder icon coloured by system level, the name, a badge counting the end systems beneath it, and a small dot when some of them hang directly off that node. On mobile the tree collapses behind a *System Tree* header.
 - **Middle — leaves panel or detail.** With a tree node selected, it lists the end systems beneath it as a table (*Filters*, search, *Direct only*, column visibility). Click a row — or *View Detail* for the node itself — to open the **detail**: a header with *Back to list*, the breadcrumb and an *Actions* menu, then the tabs.
-- **Right — *Quick Info*.** Shown while a detail is open: image, *Metadata*, *Statistics* (subsystems, spare parts, SP requirement, spare coverage), the physical item with its catalogue properties, and on wide screens the system's *Relationships*. On smaller screens it opens from a floating *Info* button.
+- **Right — *Quick Info*.** Shown while a detail is open: images (the system's own, plus read-only *Catalogue images* when its item's catalogue item has any), *Metadata*, *Statistics* (subsystems, spare parts, SP requirement, spare coverage), the physical item (catalogue item link, supplier, identifiers) with its catalogue properties, and on wide screens the system's *Relationships*. On smaller screens it opens from a floating *Info* button.
 - **Breadcrumb.** The ancestor path of the open system. Click any ancestor to go there. Long paths collapse to the first ancestor, an ellipsis and the last two.
 
 **Detail tabs**, in order — some appear only when they have content:
@@ -62,7 +62,7 @@ The module is a three-panel explorer:
 | **Spare Parts** | when spares are assigned to it |
 | **Spare For** | when it is a spare for another system |
 | **Relationships** | on smaller screens only (on wide screens the list is in *Quick Info*) |
-| **Attachments** | always |
+| **Attachments** | always — files and links of the *system*; files of its physical item are on the *Physical Item* tab |
 | **History** | always |
 | **Graph** | always |
 
@@ -78,11 +78,11 @@ The Explorer remembers the last tab you used and opens the next system on it.
 - [Managing relationships](./workflows/managing-relationships.md) — the relationship types, the list and the graph, removing a link.
 - [Managing spare parts](./workflows/managing-spare-parts.md) — the *Spare Parts* and *Spare For* tabs, using a spare, removing a link, and where spares are assigned.
 - [Viewing change history](./workflows/viewing-change-history.md) — the *History* tab timeline and its filters.
-- [Creating systems](./workflows/creating-systems.md) — create a subsystem from the tree, the table, the graph or an empty folder. A short dialog (name, level, folder); responsible person, location and zone come from the parent.
+- [Creating systems](./workflows/creating-systems.md) — create a subsystem from the tree, the table, the graph, the detail *Actions* menu or an empty folder. A short dialog (name, level, folder); responsible person, location and zone come from the parent.
 - [Organizing systems into folders](./workflows/folders.md) — mark a system as a folder so it shows in the tree while empty, convert between folder and end system, and create subsystems from the table or an empty folder.
 - [Copying systems](./workflows/copying-systems.md) — copy a system (and optionally its subtree) and paste it under another parent, from the tree or the graph.
 - [Deleting systems](./workflows/deleting-systems.md) — right-click → Delete System in the tree, table, or graph. Recursive (removes the whole subtree), confirmed, blocked when physical items are attached.
-- [Managing physical items](./workflows/managing-physical-items.md) — the item's fields and catalogue properties, and assigning or moving the item with the *Actions* menu.
+- [Managing physical items](./workflows/managing-physical-items.md) — the item's fields, catalogue item, properties, orders & services and files, and assigning or moving the item with the *Actions* menu.
 
 To move a system to a different parent, use [Systems Moving](../systemsMoving/README.md) or [Systems Multi-Move](../systemsMultiMove/README.md). For a flat, filterable list of all systems, see the [Systems Overview](../systems/README.md).
 

@@ -138,11 +138,11 @@ The tabbed detail surface lives under `components/tabs/`:
 |---|---|---|
 | Detail | `DetailTab.cont.tsx` | `SystemNameField` + `SystemClassificationFields` (code with generate / release, level, type, location, zone) + `SystemDescriptionField` |
 | Persons | `PersonsTab.cont.tsx` | `SystemPeopleFields` — responsible, team, owner (read-only), operators + maintained by as badge lists (full-replace PATCH arrays; hidden for `SUBSYSTEMS_AND_PARTS`) |
-| Physical Item | `PhysicalItemTab.cont.tsx` | `PhysicalItemFields` (EUN / part number read-only; serial, usage, condition, notes via `PATCH …/physical-item`) + `CataloguePropertiesSection` — see [Catalogue properties & service overrides](#catalogue-properties--service-overrides). |
+| Physical Item | `PhysicalItemTab.cont.tsx` | `PhysicalItemFields` (EUN + `CatalogueItemFields` read-only; serial, usage, condition, notes via `PATCH …/physical-item`) + `CataloguePropertiesSection` + `PhysicalItemOrdersSection` (titled, hidden when empty) + `PhysicalItemFilesSection` — see [Catalogue identity](#catalogue-identity-of-the-item) and [Physical item files](#physical-item-files). |
 | Spare Parts | `SparePartsTab.cont.tsx` | `SpareRelationsSection mode="spareParts"` — rows with coverage + EUN badges, **Use** (`useSpareDialog`) + **Remove** (`SpareRelationshipDeleteButton`) in `SparePartActions`; header shows `available` / `required` coverage. Use tooltip chain: no role → feature flag off → no physical item → enabled. |
-| Spare For | `SpareForTab.cont.tsx` | `SpareRelationsSection mode="spareFor"` — outbound spares with remove. Both tabs read `GET /system/{uid}/spare-parts`; visibility comes from `statistics.sparePartsCount` / `sparesForCount`. |
+| Spare For | `SpareForTab.cont.tsx` | `SpareRelationsSection mode="spareFor"` — outbound spares with remove; the name turns `text-destructive` when the target's `sp_coverage < 1` (`isUnderCovered`, old `/system` page parity; field optional — absent on APIs before eli-panda-api#461). Rows in both modes carry a meta line: system code · location · part number. Both tabs read `GET /system/{uid}/spare-parts`; visibility comes from `statistics.sparePartsCount` / `sparesForCount`. |
 | Relationships | `RelationshipsTab.cont.tsx` | List of all 9 relationship types, edit/delete |
-| Attachments | `AttachmentsTab.cont.tsx` | File manager (MinIO-backed) |
+| Attachments | `AttachmentsTab.cont.tsx` | File manager (MinIO-backed, `FILE_TYPE.SYSTEM`); the item's own files are on the Physical Item tab |
 | History | `HistoryTab.cont.tsx` | `SystemHistoryFeed` (shared) + type / user filters; renders `codebookList` and `relationship` changes and the *outside responsibility* badge |
 | Graph | `GraphTab.cont.tsx` | React Flow detail graph for this system |
 
@@ -152,13 +152,29 @@ User-facing companion: [Physical item details](../../user-guide/systemHierarchy/
 
 `CataloguePropertiesSection` (shared) renders an item's catalogue properties on the **Physical Item tab**, the **Quick-Info sidebar** (`variant="sidebar"`) and the Edit System sheet. The server resolves overrides (`GET /physical-item/{uid}/catalogue-properties`): the latest service item per property wins, `isOverridden` marks a service value that differs from the catalogue one, and service-only properties come with `value: null`. The effective value is `serviceValue ?? value`; `PropertyRow` shows the `was X` marker. The cross-module `useItemPropertiesData` engine stays for the catalogue explorer only.
 
+### Catalogue identity of the item
+
+`CatalogueItemFields` (shared, read-only, rendered by `PhysicalItemFields` so the tab and the sheet match): catalogue item name as a deep link (`getCatalogueExplorerItemPath` → `/catalogue/explorer?item=<uid>&tab=detail`), part number (`catalogueNumber`), manufacturer / supplier (`supplier.name`), and the catalogue `description` (multi-line). `description` is optional in `SystemDetailCatalogueItem` — added to `GET /system/{uid}` by eli-panda-api#461; the row is omitted when absent or empty. The Quick Info sidebar shows name (link) + supplier in its Physical Item block (`MetadataSection` values are `ReactNode`).
+
+### Per-item property values — decision
+
+The detail does **not** edit per-item property values anymore. The old `/system/<uid>` page let users edit property values on the physical item itself; in the Explorer and the Edit System sheet the effective value is the **catalogue value** plus the latest **service-item override** (`GET /physical-item/{uid}/catalogue-properties`). Changing a value means changing the catalogue item (all items of that type) or recording a service item (this item). Rationale: one source of truth per value, an audit trail through service items, and no third "item-local" layer that silently diverges from both.
+
+### Physical item files
+
+`PhysicalItemFilesSection` (shared): `FileManager` with `FILE_TYPE.ITEM` and `uid = physicalItem.uid` — the same MinIO bucket path the old page's *Physical Item Files* used, so existing files show up. Role-gated only (`SYSTEM_EDIT`), like the Attachments tab — no soft-lock prompt. On the Physical Item tab (titled *Physical item files*) and as a collapsed *Physical item files* section in the Edit System sheet.
+
+### Catalogue images
+
+`SystemImagePanel` takes an optional `catalogueItemUid`; below the system's own editable gallery (`SystemOwnImages`, unchanged) `CatalogueImageStrip` lists the catalogue item's images read-only (`useImages({ itemType: FILE_TYPE.CATALOGUE })`, `['images', 'catalogue', uid]`), labelled *Catalogue images*; each thumbnail opens the full image in a new tab. Kept as a separate strip rather than merged into the carousel (as the old `additionalParams` gallery did) so upload / delete never applies to a catalogue image and the panel's selection / optimistic logic stays single-source. Renders nothing without a catalogue item or images.
+
 ## Create System
 
 User-facing companion: [Creating systems](../../user-guide/systemHierarchy/workflows/creating-systems.md).
 
 One dialog serves the explorer and the systems overview: `shared/system/system-create/components/CreateSystemDialog.comp.tsx` (name + level, plus a preview of what a child inherits). `hooks/useCreateSystemDialog({ onCreated })` opens it — gated by `usePermission([ROLE.SYSTEM_EDIT])`, then, for a child, `confirmSystemEdit` against the **parent** uid (the new `HAS_SUBSYSTEM` edge — [Per-system edit permission](#per-system-edit-permission)); modal id `create-system-${parentUid}` / `create-system-root`. The caller decides what follows:
 
-- **Explorer** — tree context menu **Create System**, leaves-row **Create subsystem** and the empty-folder button → `hooks/useCreateSubsystemAction.ts`, `onCreated` = `selectParent(newUid, hint)` for a folder (`created.isTreeNode`), else `selectLeaf(newUid)`.
+- **Explorer** — tree context menu **Create System**, leaves-row **Create subsystem**, the detail header **Actions → Create subsystem** (`ActionsDropdown`; shown when `canCreateUnderLeaf(system)`, disabled without `SYSTEM_EDIT`) and the empty-folder button → `hooks/useCreateSubsystemAction.ts`, `onCreated` = `selectParent(newUid, hint)` for a folder (`created.isTreeNode`), else `selectLeaf(newUid)`.
 - **Overview** — toolbar *Add* (root) and the row "+" (child) → `systems/hooks/useCreateSystemFromOverview.ts`, `onCreated` opens the Edit System sheet. No navigation: `useCreateSystem` inserts the row into the cached tree in place, so the open tree stays open.
 
 Parent → allowed-child rules are a pure lookup table in `shared/system/system-create/utils/systemLevelRules.ts` (`getAllowedCreateLevels(null)` = every level except Trash for a root):
@@ -217,6 +233,7 @@ Existing data is backfilled by a data migration that is **run manually** on each
 | Tree node menu **Convert to leaf** | `TreeNode` `onConvertToLeaf` → `useTreeNodeFlagAction.handleConvertToLeaf` | `canEdit`; enabled only for uids in `collectConvertibleToLeafUids(nodes)` — built by `SystemTree.cont` from the **unfiltered** tree (search drops children): not a root, no `children`, no `hasLeafChildren` |
 | Leaves row menu **Convert to folder** | `LeavesTable` `onConvertToFolder` → `handleConvertToFolder` | `canEdit` |
 | Leaves row menu **Create subsystem** | `LeavesTable` `onCreateSubsystem` → `useCreateSubsystemAction` | `canEdit` + `canCreateUnderLeaf(row)` (level rules) |
+| Detail **Actions → Create subsystem** | `ActionsDropdown` → `useCreateSubsystemAction` | `canEdit` (disabled) + `canCreateUnderLeaf(system)` (hidden) |
 | Empty folder **Create subsystem** button | `LeavesEmptyState` `onCreateSubsystem` (from `LeavesPanel.cont`) | `canOfferCreateInEmptyFolder(…)`: editor, level allows children, no search/filter, not *Direct only*, 0 leaves, no child folders in the tree |
 
 **Parentless roots** always stay in the tree (API rule), so the flag is locked for them in both the menu and the switch.
@@ -265,11 +282,11 @@ A quick edit: one column, top to bottom. Each block is a collapsible `Disclosure
 
 | Section | Content | Starts |
 |---|---|---|
-| Header | `SystemBreadcrumbs`, inline title (`SystemTitleField`), *Open in Systems Explorer* link, *Updated X ago*, restriction banner, images (`SystemImagePanel`, autosave) | — |
+| Header | `SystemBreadcrumbs`, inline title (`SystemTitleField`), *Open in Systems Explorer* link, *Updated X ago*, restriction banner, images (`SystemImagePanel`, autosave + read-only catalogue strip) | — |
 | Details (level-coloured) | `SystemClassificationFields` (code + generate / release, level, type, location, zone), `SystemDescriptionField` | open |
 | People | `SystemPeopleFields` (responsible, team, owner, operators, maintained by) | open |
-| Physical item (amber) | `PhysicalItemFields` | open |
-| Catalogue properties · Orders & services | `CataloguePropertiesSection` · `PhysicalItemOrdersSection` (only with a physical item) | collapsed |
+| Physical item (amber) | `PhysicalItemFields` (incl. `CatalogueItemFields`) | open |
+| Catalogue properties · Orders & services · Physical item files | `CataloguePropertiesSection` · `PhysicalItemOrdersSection` · `PhysicalItemFilesSection` (only with a physical item) | collapsed |
 | Spare parts (n) · Spare for (n) · Subsystems (n) | only when the count is > 0 | collapsed |
 | Activity | `SystemHistoryFeed` | collapsed |
 
@@ -434,6 +451,8 @@ Backend contract and the rejected alternatives: [ADR 0001](../../adr/0001-direct
 - `shared/system/system-detail/history/__tests__/` — feed rendering of `codebookList`, `relationship` and the outside-responsibility badge; field labels; visuals.
 - `hooks/__tests__/useDeleteSystemAction.spec.tsx` — role gate, re-entry guard, merged outside-responsibility note, 409 item list, selection reset; `useCreateSubsystemAction.spec.ts` — folder → `selectParent`, leaf → `selectLeaf`; `useTreeNodeFlagAction.spec.tsx` + `mutations/__tests__/useSetTreeNodeFlag.spec.ts` — role gate, soft lock, 400 toast, PATCH body + refresh.
 - `shared/system/system-detail/components/__tests__/SystemTreeNodeField.spec.tsx`, `utils/__tests__/treeNodePredicates.spec.ts`, `utils/__tests__/refreshAfterSystemWrite.spec.ts` — switch save / lock / role, tree + leaves-count refresh.
+- `components/detail/__tests__/ActionsDropdown.test.tsx` — *Create subsystem* (hidden when the level takes no children / no level, disabled without role) next to move / assign / spares actions.
+- `shared/system/system-detail/components/__tests__/CatalogueItemFields.spec.tsx`, `SpareRelationsSection.spec.tsx`, `SystemImagePanel.comp.spec.tsx` (catalogue strip); `shared/system/system-edit/components/__tests__/SystemEditSheet.spec.tsx`; `components/tabs/__tests__/PhysicalItemTab.spec.tsx` (orders + item files, role gate).
 - `components/detail/__tests__/SystemDetailView.spec.tsx` — skeleton / error / not-found (404 wins over a seed) / seeded header + body skeleton.
 - `components/{tree,leaves,filters,graph,detail,copy,create,tabs,sidebar}/__tests__/`, `utils/__tests__/` (graph, tree, level rules, predicates, relative path) — unchanged behaviour on the REST shape (`makeSystemDetail` factory in `src/testutils/factories/systemDetail.ts`).
 
