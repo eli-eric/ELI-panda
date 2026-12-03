@@ -24,6 +24,19 @@ describe('stripPlaceholders', () => {
         expect(stripPlaceholders(markdown)).toBe(['1. Open Zones.', '2. Done.'].join('\n'))
     })
 
+    it.each([
+        '> [SCREENSHOT PLACEHOLDER: quoted]',
+        '> `[VIDEO PLACEHOLDER: quoted code]`',
+        '- [SCREENSHOT PLACEHOLDER: bullet]',
+        '  * `[SCREENSHOT PLACEHOLDER: nested bullet]`',
+        '3. [VIDEO PLACEHOLDER: numbered]',
+        '> - [SCREENSHOT PLACEHOLDER: bullet in quote]',
+    ])('drops %s', line => {
+        expect(stripPlaceholders(['Keep.', line, 'Also keep.'].join('\n'))).toBe(
+            ['Keep.', 'Also keep.'].join('\n'),
+        )
+    })
+
     it('keeps sentences that only mention placeholders', () => {
         const markdown =
             '- **Videos** are still `[SCREENSHOT PLACEHOLDER: …]` / `[VIDEO PLACEHOLDER: …]` boxes.'

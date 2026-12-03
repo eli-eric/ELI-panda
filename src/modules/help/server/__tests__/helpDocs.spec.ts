@@ -36,6 +36,27 @@ describe('loadHelpPage', () => {
         expect(page?.nav.modules.length).toBeGreaterThan(5)
     })
 
+    it('orders module workflows as the module README links them', () => {
+        const page = loadHelpPage(['orders'])
+        const readmeOrder = Array.from(
+            (page?.markdown ?? '').matchAll(/\]\(\.\/workflows\/([^)#]+)\.md/g),
+            match => `/help/orders/workflows/${match[1]}`,
+        ).filter((href, index, all) => all.indexOf(href) === index)
+        const navOrder = page?.nav.modules
+            .find(section => section.href === '/help/orders')
+            ?.items.map(item => item.href)
+
+        expect(readmeOrder.length).toBeGreaterThan(1)
+        expect(navOrder?.slice(0, readmeOrder.length)).toEqual(readmeOrder)
+    })
+
+    it('lists every doc path so links to missing docs can be detected', () => {
+        const page = loadHelpPage([])
+
+        expect(page?.docPaths).toContain('orders/README.md')
+        expect(page?.docPaths).not.toContain('_template/workflow.template.md')
+    })
+
     it('strips screenshot placeholders from the markdown', () => {
         const page = loadHelpPage(['getting-around'])
 

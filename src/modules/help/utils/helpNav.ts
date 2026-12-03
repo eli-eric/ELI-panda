@@ -1,10 +1,12 @@
-import { slugToHref } from './helpPaths'
+import { resolveRelativeDocPath, slugToHref } from './helpPaths'
 
 export interface HelpDocMeta {
     /** Path relative to `docs/user-guide/`, e.g. `orders/README.md`. */
     docPath: string
     slug: string[]
     title: string
+    /** Docs this one links to, in order of appearance (used to order a module's workflows). */
+    linkedDocPaths?: string[]
 }
 
 export interface HelpNavItem {
@@ -36,7 +38,22 @@ export const extractTitle = (markdown: string, fallback: string): string => {
     return fallback
 }
 
-const toNavItem = ({ slug, title }: HelpDocMeta): HelpNavItem => ({ title, href: slugToHref(slug) })
+const MARKDOWN_LINK = /\]\(([^)\s]+)\)/g
+const ABSOLUTE_OR_PROTOCOL = /^([a-z][a-z0-9+.-]*:|\/|#)/i
+
+/** Relative `.md` links of a doc, resolved to doc paths, in order of first appearance. */
+export const extractLinkedDocPaths = (markdown: string, docPath: string): string[] => {
+    const linked = Array.from(markdown.matchAll(MARKDOWN_LINK), match => match[1])
+        .filter(href => !ABSOLUTE_OR_PROTOCOL.test(href))
+        .map(href => resolveRelativeDocPath(href.split('#')[0], docPath))
+        .filter((path): path is string => Boolean(path?.endsWith('.md')))
+    return Array.from(new Set(linked))
+}
+
+const toNavItem = ({ slug, title }: HelpDocMeta): HelpNavItem => ({
+    title,
+    href: slugToHref(slug),
+})
 
 const byTitle = (a: HelpNavItem, b: HelpNavItem): number => a.title.localeCompare(b.title)
 
@@ -47,12 +64,23 @@ const isModuleReadme = (doc: HelpDocMeta): boolean =>
 
 const isGuideReadme = (item: HelpNavItem): boolean => item.href === slugToHref([])
 
+const linkRank = (readme: HelpDocMeta, doc: HelpDocMeta): number => {
+    const index = readme.linkedDocPaths?.indexOf(doc.docPath) ?? -1
+    return index === -1 ? Number.MAX_SAFE_INTEGER : index
+}
+
+/** README link order first, then alphabetical for workflows the README does not link. */
+const byReadmeOrder =
+    (readme: HelpDocMeta) =>
+    (a: HelpDocMeta, b: HelpDocMeta): number =>
+        linkRank(readme, a) - linkRank(readme, b) || a.title.localeCompare(b.title)
+
 const buildModuleSection = (readme: HelpDocMeta, docs: HelpDocMeta[]): HelpNavSection => ({
     ...toNavItem(readme),
     items: docs
         .filter(doc => doc.slug.length > 1 && doc.slug[0] === readme.slug[0])
-        .map(toNavItem)
-        .sort(byTitle),
+        .sort(byReadmeOrder(readme))
+        .map(toNavItem),
 })
 
 export const buildHelpNavTree = (docs: HelpDocMeta[]): HelpNavTree => {

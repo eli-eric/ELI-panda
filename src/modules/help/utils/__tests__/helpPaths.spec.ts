@@ -80,6 +80,19 @@ describe('resolveHelpHref', () => {
         })
     })
 
+    it('resolves a folder link without trailing slash when the folder has a README', () => {
+        const hasDoc = (docPath: string) => docPath === 'orders/README.md'
+        expect(resolveHelpHref('./orders', 'README.md', hasDoc)).toEqual({
+            kind: 'internal',
+            href: '/help/orders',
+        })
+        expect(resolveHelpHref('./orders#key-concepts', 'README.md', hasDoc)).toEqual({
+            kind: 'internal',
+            href: '/help/orders#key-concepts',
+        })
+        expect(resolveHelpHref('./zones', 'README.md', hasDoc)).toEqual({ kind: 'unavailable' })
+    })
+
     it('keeps same-page anchors', () => {
         expect(resolveHelpHref('#limitations', WORKFLOW)).toEqual({
             kind: 'anchor',
@@ -105,6 +118,7 @@ describe('resolveHelpHref', () => {
         ['./_template/workflow.template.md', 'README.md'],
         ['./images/orders-list.png', 'orders/README.md'],
         ['javascript:alert(1)', 'README.md'],
+        ['//evil.example.com/x', 'README.md'],
     ])('marks %s (from %s) as unavailable', (href, docPath) => {
         expect(resolveHelpHref(href, docPath)).toEqual({ kind: 'unavailable' })
     })

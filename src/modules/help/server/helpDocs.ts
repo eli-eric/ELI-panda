@@ -7,7 +7,12 @@ import path from 'node:path'
 
 import { stripPlaceholders } from '../utils/helpContent'
 import type { HelpDocMeta, HelpNavItem, HelpNavTree } from '../utils/helpNav'
-import { buildHelpBreadcrumb, buildHelpNavTree, extractTitle } from '../utils/helpNav'
+import {
+    buildHelpBreadcrumb,
+    buildHelpNavTree,
+    extractLinkedDocPaths,
+    extractTitle,
+} from '../utils/helpNav'
 import { docPathToSlug } from '../utils/helpPaths'
 
 export const HELP_DOCS_ROOT = path.join(process.cwd(), 'docs', 'user-guide')
@@ -15,6 +20,8 @@ export const HELP_DOCS_ROOT = path.join(process.cwd(), 'docs', 'user-guide')
 export interface HelpPageData {
     docPath: string
     markdown: string
+    /** Every rendered doc path — lets the client mark links to missing docs as unavailable. */
+    docPaths: string[]
     nav: HelpNavTree
     breadcrumb: HelpNavItem[]
 }
@@ -32,8 +39,13 @@ const readDoc = (docPath: string, root: string): string =>
 const toDocMeta = (docPath: string, root: string): HelpDocMeta | null => {
     const slug = docPathToSlug(docPath)
     if (!slug) return null
-    const fallbackTitle = slug.at(-1) ?? 'User guide'
-    return { docPath, slug, title: extractTitle(readDoc(docPath, root), fallbackTitle) }
+    const markdown = readDoc(docPath, root)
+    return {
+        docPath,
+        slug,
+        title: extractTitle(markdown, slug.at(-1) ?? 'User guide'),
+        linkedDocPaths: extractLinkedDocPaths(markdown, docPath),
+    }
 }
 
 export const listHelpDocs = (root: string = HELP_DOCS_ROOT): HelpDocMeta[] =>
@@ -56,6 +68,7 @@ export const loadHelpPage = (
     return {
         docPath: doc.docPath,
         markdown: stripPlaceholders(readDoc(doc.docPath, root)),
+        docPaths: docs.map(candidate => candidate.docPath),
         nav,
         breadcrumb: buildHelpBreadcrumb(nav, slug),
     }

@@ -1,5 +1,10 @@
 import type { HelpDocMeta } from '../helpNav'
-import { buildHelpBreadcrumb, buildHelpNavTree, extractTitle } from '../helpNav'
+import {
+    buildHelpBreadcrumb,
+    buildHelpNavTree,
+    extractLinkedDocPaths,
+    extractTitle,
+} from '../helpNav'
 
 const doc = (docPath: string, slug: string[], title: string): HelpDocMeta => ({
     docPath,
@@ -61,6 +66,54 @@ describe('buildHelpNavTree', () => {
         expect(tree.modules[1].items).toEqual([
             { title: 'Adding order lines', href: '/help/orders/workflows/adding-order-lines' },
             { title: 'Marking lines delivered', href: '/help/orders/workflows/marking-delivered' },
+        ])
+    })
+})
+
+describe('buildHelpNavTree ordering by README links', () => {
+    it('orders workflows as the module README links them, unlinked ones alphabetically after', () => {
+        const readme: HelpDocMeta = {
+            ...doc('orders/README.md', ['orders'], 'Orders'),
+            linkedDocPaths: [
+                'orders/workflows/marking-delivered.md',
+                'orders/workflows/adding-order-lines.md',
+            ],
+        }
+        const tree = buildHelpNavTree([
+            readme,
+            doc('orders/workflows/z-extra.md', ['orders', 'workflows', 'z-extra'], 'A extra'),
+            doc(
+                'orders/workflows/adding-order-lines.md',
+                ['orders', 'workflows', 'adding-order-lines'],
+                'Adding',
+            ),
+            doc(
+                'orders/workflows/marking-delivered.md',
+                ['orders', 'workflows', 'marking-delivered'],
+                'Marking',
+            ),
+        ])
+
+        expect(tree.modules[0].items.map(item => item.title)).toEqual([
+            'Marking',
+            'Adding',
+            'A extra',
+        ])
+    })
+})
+
+describe('extractLinkedDocPaths', () => {
+    it('lists relative links in order, resolved against the doc, without anchors or duplicates', () => {
+        const markdown = [
+            '- [Marking](./workflows/marking-delivered.md)',
+            '- [Adding](./workflows/adding-order-lines.md#steps)',
+            '- [Again](./workflows/marking-delivered.md)',
+            '- [Out](../../technical/x.md) [Web](https://x.y)',
+        ].join('\n')
+
+        expect(extractLinkedDocPaths(markdown, 'orders/README.md')).toEqual([
+            'orders/workflows/marking-delivered.md',
+            'orders/workflows/adding-order-lines.md',
         ])
     })
 })

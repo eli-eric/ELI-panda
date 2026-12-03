@@ -3,7 +3,8 @@ import { resolveRelativeDocPath } from './helpPaths'
 /** Public URL prefix the user-guide images are copied to (see `scripts/copy-help-images.cjs`). */
 export const HELP_IMAGES_BASE_PATH = '/help-images'
 
-const PLACEHOLDER_LINE = /^\s*`?\[(SCREENSHOT|VIDEO) PLACEHOLDER:.*\]`?\s*$/
+const PLACEHOLDER_LINE =
+    /^\s*(>\s*)*([-*+]\s+|\d+[.)]\s+)?`?\[(SCREENSHOT|VIDEO) PLACEHOLDER:.*\]`?\s*$/
 const FENCE_LINE = /^\s*(```|~~~)/
 const IMAGES_DIR = 'images'
 const IMAGE_EXTENSION = /\.(png|jpe?g|gif|webp|svg)$/i

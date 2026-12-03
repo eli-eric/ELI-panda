@@ -41,6 +41,9 @@ const UNAVAILABLE: HelpHref = { kind: 'unavailable' }
 const EXTERNAL_PROTOCOL = /^(https?:|mailto:)/i
 const ANY_PROTOCOL = /^[a-z][a-z0-9+.-]*:/i
 
+/** `//host/path` would leave the app — never treat it as an internal route. */
+const isProtocolRelative = (href: string): boolean => /^[/\\]{2}/.test(href)
+
 const dirnameSegments = (docPath: string): string[] =>
     docPath.split('/').filter(Boolean).slice(0, -1)
 
@@ -69,24 +72,36 @@ const splitHash = (href: string): [string, string] => {
 
 const isFolderLink = (target: string): boolean => target.endsWith('/')
 
-const resolveRelativeLink = (href: string, docPath: string): HelpHref => {
+const hasExtension = (target: string): boolean => /\.[^/]+$/.test(target)
+
+/** Tells whether a doc path (relative to `docs/user-guide/`) exists. */
+export type HasHelpDoc = (docPath: string) => boolean
+
+const toLinkedDocPath = (target: string, resolved: string, hasDoc?: HasHelpDoc): string => {
+    const folderReadme = resolved ? `${resolved}/${README_FILE}` : README_FILE
+    if (isFolderLink(target)) return folderReadme
+    if (!hasExtension(target) && (!hasDoc || hasDoc(folderReadme))) return folderReadme
+    return resolved
+}
+
+const resolveRelativeLink = (href: string, docPath: string, hasDoc?: HasHelpDoc): HelpHref => {
     const [target, hash] = splitHash(href)
     const resolved = resolveRelativeDocPath(target, docPath)
     if (resolved === null) return UNAVAILABLE
 
-    const linkedDocPath = isFolderLink(target) ? `${resolved}/${README_FILE}` : resolved
-    const slug = docPathToSlug(linkedDocPath.replace(/^\//, ''))
-    if (!slug) return UNAVAILABLE
+    const linkedDocPath = toLinkedDocPath(target, resolved, hasDoc)
+    const slug = docPathToSlug(linkedDocPath)
+    if (!slug || (hasDoc && !hasDoc(linkedDocPath))) return UNAVAILABLE
 
     return { kind: 'internal', href: `${slugToHref(slug)}${hash}` }
 }
 
 /** Maps a link found in `docPath` to where it should point inside the app. */
-export const resolveHelpHref = (href: string, docPath: string): HelpHref => {
+export const resolveHelpHref = (href: string, docPath: string, hasDoc?: HasHelpDoc): HelpHref => {
     if (href.startsWith('#')) return { kind: 'anchor', href }
     if (EXTERNAL_PROTOCOL.test(href)) return { kind: 'external', href }
-    if (ANY_PROTOCOL.test(href)) return UNAVAILABLE
+    if (ANY_PROTOCOL.test(href) || isProtocolRelative(href)) return UNAVAILABLE
     if (href.startsWith('/')) return { kind: 'internal', href }
 
-    return resolveRelativeLink(href, docPath)
+    return resolveRelativeLink(href, docPath, hasDoc)
 }
