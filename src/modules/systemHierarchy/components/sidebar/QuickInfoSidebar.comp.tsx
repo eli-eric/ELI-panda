@@ -130,7 +130,11 @@ export const QuickInfoSidebar: FC<QuickInfoSidebarProps> = ({ system }) => {
                 </h2>
             </div>
             <div className="p-3 space-y-4">
-                <SystemImagePanel systemUid={system.uid} systemName={system.name} />
+                <SystemImagePanel
+                    systemUid={system.uid}
+                    systemName={system.name}
+                    catalogueItemUid={system.physicalItem?.catalogueItem?.uid}
+                />
                 <MetadataSection
                     title={fm({ id: message.systemHierarchy.sidebar.metadata })}
                     items={infoItems}

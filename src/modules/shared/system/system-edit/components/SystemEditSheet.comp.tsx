@@ -140,7 +140,11 @@ export const SystemEditSheet: FC<SystemEditSheetProps> = ({ system, onSelectSyst
                 refetch={editPermission.refetch}
             />
 
-            <SystemImagePanel systemUid={system.uid} systemName={system.name} />
+            <SystemImagePanel
+                systemUid={system.uid}
+                systemName={system.name}
+                catalogueItemUid={physicalItem?.catalogueItem?.uid}
+            />
 
             <SheetSection
                 id="details"

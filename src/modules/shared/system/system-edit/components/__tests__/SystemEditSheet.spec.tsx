@@ -76,4 +76,9 @@ describe('SystemEditSheet', () => {
         renderSheet(makeSystemDetail())
         expect(screen.queryByTestId('system-edit-physical-item-files')).not.toBeInTheDocument()
     })
+
+    it('passes the catalogue item to the image panel for read-only catalogue images', () => {
+        renderSheet()
+        expect(screen.getByTestId('image-panel')).toHaveTextContent('ci-1')
+    })
 })
