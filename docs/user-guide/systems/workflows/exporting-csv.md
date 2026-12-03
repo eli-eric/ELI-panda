@@ -2,7 +2,7 @@
 
 ## What this is for
 
-Download the current list of systems as a CSV file — for offline review, a spreadsheet analysis, or a status report. The export uses the same search and filters as the table.
+Download the current list of systems as a CSV file — for offline review, a spreadsheet analysis, or a status report. The export uses the same filters as the table.
 
 ## Who can do this
 
@@ -13,13 +13,13 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 ## Prerequisites
 
 - You are on **Systems → Overview**.
-- You have applied the search and filters you want — see [Searching and filtering the overview](./searching-and-filtering.md). Without filters you export every system.
+- You have applied the filters you want — see [Searching and filtering the overview](./searching-and-filtering.md). Without filters you export every system.
 
 ## Steps
 
-1. **Set up the table** with the search and filters you want in the file.
+1. **Set up the table** with the filters you want in the file.
 
-   `[SCREENSHOT PLACEHOLDER: Systems Overview with a search term and filter chips applied, and the Export CSV button in the toolbar]`
+   ![Systems Overview filtered by system level, with the Export CSV button in the toolbar](../images/overview-export.png)
 
 2. **Click *Export CSV*** in the toolbar.
 
@@ -32,7 +32,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 ## What gets exported
 
 **✅ Included:**
-- Every system matching the search and filters — all pages, not only the one on screen.
+- Every system matching the filters — all pages, not only the one on screen.
 
 **❌ Not included:**
 - Images, attachments, history and relationships.

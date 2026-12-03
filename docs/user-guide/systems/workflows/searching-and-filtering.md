@@ -2,7 +2,7 @@
 
 ## What this is for
 
-Narrow the full systems list down to the rows you need — by name, code, level, type, place, responsible person, spare coverage, catalogue item, order and more. Filters turn "every system at the facility" into "the seven systems I need to look at today".
+Narrow the full systems list down to the rows you need with filters — by name, code, level, type, place, responsible person, spare coverage, catalogue item, order and more. Filters turn "every system at the facility" into "the seven systems I need to look at today".
 
 ## Who can do this
 
@@ -17,13 +17,13 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 ## Steps
 
-1. **Type in the search field** in the toolbar. The table updates shortly after you stop typing.
+1. **To jump to one system, use global search.** The *Global search...* field in the toolbar opens the app-wide search palette (also **⌘K / Ctrl+K**); it does not filter the table. Type part of a name or code and pick the result. See [Getting around](../../getting-around.md).
 
-   `[SCREENSHOT PLACEHOLDER: Systems Overview toolbar with a partial name typed in the search field and the table showing matching rows]`
+   ![Global search palette opened from the Systems Overview toolbar](../images/overview-search.png)
 
 2. **Open *Filters*** (the filter button in the toolbar). A side sheet opens with the filter fields. All filters you fill in must match together.
 
-   `[SCREENSHOT PLACEHOLDER: Filters sheet open with a few fields filled in]`
+   ![Filters sheet of the Systems Overview](../images/overview-filter-sheet.png)
 
 3. **Fill in the fields you need:**
 
@@ -49,7 +49,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 ## Tips & gotchas
 
-- **Share the view.** Search and filters are kept in the page address, so you can bookmark or send the link.
+- **Share the view.** Filters are kept in the page address, so you can bookmark or send the link.
 - **Several values in one field** match any of them; different fields must all match.
 - **Blank catalogue and order columns** mean the system has no physical item. Filter on those fields to find systems without hardware.
 - **Triage spares** by combining *Spare Parts Coverage* with *Importance* to find important systems with too few spares.

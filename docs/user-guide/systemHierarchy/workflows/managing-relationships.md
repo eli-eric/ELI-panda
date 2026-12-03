@@ -61,7 +61,7 @@ The **Graph** tab draws the system and the systems it is linked to.
 
 1. **Open the *Graph* tab.** The legend explains the edge colours. Drag to pan, scroll to zoom.
 
-2. **Use the toolbar:** *Search nodes...*, the filters *All Levels*, *All Types* and *All Relationships*, the layout switch (*Vertical* / *Horizontal*), and **Refresh graph**. Parent–child links are hidden unless you pick them in the relationship filter.
+2. **Use the toolbar:** *Search nodes...*, the *All Levels* filter, an *All Types* filter (when the graph contains typed systems), the *All Relationships* menu where you tick which link types to show, a reset button, **Refresh graph**, and the vertical / horizontal layout buttons. Parent–child links (*Has Subsystem*) are hidden unless you tick them. When nothing is linked, the graph says *No connected systems for selected relationship filters*.
 
 3. **Click an edge** to open the *Relationship Detail* sheet with its *Source*, *Target*, *Type* and *Description*. Clicking a node does nothing, so you can pan freely.
 

@@ -22,7 +22,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 The top of the tab shows three single-employee fields. Each saves when you leave the field (*Saving...* → *Saved successfully*).
 
-`[SCREENSHOT PLACEHOLDER: top of the Persons tab showing Responsible Person, Owner (greyed out), and Team (responsible team) as inline combobox fields]`
+![Persons tab with Responsible Person, Team, Owner, Authorized Operators and Maintained By](../images/persons-tab.png)
 
 | Field | Editor | Notes |
 |---|---|---|
@@ -45,7 +45,7 @@ The lower portion of the tab shows two employee lists: **Authorized Operators** 
 
 > **Note:** these lists are hidden for systems at the *Subsystems and parts* level.
 
-`[SCREENSHOT PLACEHOLDER: Authorized Operators and Maintained By rows, each showing 2-3 employee badges with a small trash icon and a "+" add button]`
+![Persons tab with Responsible Person, Team, Owner, Authorized Operators and Maintained By](../images/persons-tab.png)
 
 4. **Add an employee.** Click the **+** button next to the list. A modal opens with a searchable list of employees; employees already on the list are excluded so you cannot add duplicates.
 

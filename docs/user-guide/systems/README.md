@@ -31,7 +31,7 @@ Editing a system you are not responsible for shows a notice and is marked in his
 
 ## Layout
 
-- **Toolbar.** Search field, **Refresh**, **Add New** (+), **Filters** and **Export CSV**, and the column-visibility menu. Active filters show as chips below.
+- **Toolbar.** **Refresh**, **Add New** (+), **Filters**, **Export CSV**, the *Global search...* field (opens the app-wide search palette, it does not filter the table) and the column-visibility menu. Active filters show as chips below.
 - **Table.** Wide and horizontally scrollable; the image, level icon and *Name* columns stay in place. Rows with a physical item are bold; under-covered rows are red.
 - **Row buttons.** Next to each name: a pencil (**Edit System**, or **View System** without edit rights), a **+** (**Create Subsystem**), and a **⋮** menu with **View Detail**, **Show Graph**, **Show Spare Parts (N)** / **Show Spare Parts For (N)** when there are any, and **Delete System**.
 - **Paging.** 50 rows per page by default.
@@ -40,7 +40,7 @@ Default columns: **Name**, **System Code**, **System Type**, **CS Zone**, **Loca
 
 ## Common workflows
 
-- [Searching and filtering the overview](./workflows/searching-and-filtering.md) — search, the filter sheet, chips, sorting and columns.
+- [Searching and filtering the overview](./workflows/searching-and-filtering.md) — the filter sheet, chips, sorting, columns, and global search.
 - [Exporting systems to CSV](./workflows/exporting-csv.md) — download the filtered list.
 - [Opening a system from the overview](./workflows/opening-a-system.md) — the *Edit System* sheet, the Systems Explorer, expanding rows, creating and deleting.
 
@@ -50,7 +50,7 @@ Most work on a single system (people, physical item, spares, relationships, hist
 
 Nothing announced for this module.
 
-`[VIDEO PLACEHOLDER: 60s end-to-end — open Systems → Overview → search a name → add two filters → sort by Importance → hide three columns → Export CSV → open a row in the Edit System sheet]`
+`[VIDEO PLACEHOLDER: 60s end-to-end — open Systems → Overview → add two filters → sort by Importance → hide three columns → Export CSV → open a row in the Edit System sheet]`
 
 ## Data model reference
 

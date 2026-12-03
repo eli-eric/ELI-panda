@@ -33,7 +33,7 @@ A move is not a copy. The system keeps its identity, name, physical item, relati
 - **Drop target.** Any row in either table — including the same table.
 - **Hide / show.** The − button (*Hide systems window*) hides a table to give the other one the full width; + (*Show systems window*) brings it back.
 
-`[SCREENSHOT PLACEHOLDER: both tables side by side, a branch expanded in each, the drag-handle icons visible next to the row names]`
+![Systems Moving with two tables side by side and drag handles next to the names](./images/moving-tables.png)
 
 ## Common workflows
 

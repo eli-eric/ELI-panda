@@ -29,7 +29,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 - **Pick another target.** Hover the target's name to see its path; if the system you are moving appears in it, that target is not allowed.
 - **Swapping parent and child?** Move the child out to a neutral place first, then move the former parent under it.
 
-`[SCREENSHOT PLACEHOLDER: error toast "System cannot be moved under itself or its sub-systems" over the two tables]`
+![Error toast "System cannot be moved under itself or its sub-systems"](../images/move-error-toast.png)
 
 ### 2. *Failed to update system: …*
 

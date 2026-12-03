@@ -33,7 +33,7 @@ Two tables side by side, each with its own search, *Filters*, filter chips, colu
 - **Right — *Target parent system*.** A checkbox per row; only one can be ticked. Once ticked, the **Move Systems here** button appears in that row, next to the name.
 - **Disabled checkboxes** mark rows that the selection rules don't allow right now.
 
-`[SCREENSHOT PLACEHOLDER: left table with several rows ticked, right table with one target ticked and the Move Systems here button next to its name]`
+![Systems to Move with rows ticked and the target ticked on the right, with Move Systems here in its row](./images/multi-move-selected.png)
 
 ## Common workflows
 

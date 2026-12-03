@@ -39,7 +39,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
    The dialog does not check the fields before saving — make sure *Name*, *Code* and *Mask* are filled in.
 
-   `[SCREENSHOT PLACEHOLDER: Add System Type dialog with Name, Code, Mask (default template) and System Attribute fields, Cancel and Save buttons]`
+   ![Add System Type dialog with Name, Code, Mask and System Attribute](../images/add-type-dialog.png)
 
 4. **Click *Save*.** The dialog closes, the list refreshes and a toast says *System Type was created.* (or *Failed to create SystemType.* on error).
 
@@ -47,7 +47,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 1. **Select the group**, open the **⋮** menu on the type row and choose **Edit Type**.
 
-   `[SCREENSHOT PLACEHOLDER: ⋮ menu open on a type row with Edit Type and Delete Type]`
+   ![Type row menu with Edit Type and Delete Type](../images/type-row-menu.png)
 
 2. **Change the fields** in the **Edit System Type** dialog and click **Save**. A toast confirms *<name> was updated.*
 

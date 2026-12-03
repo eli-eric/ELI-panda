@@ -23,7 +23,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 Click a field, change the value, then click outside it to save. **Escape** cancels. A toast confirms: *Saving...* → *Saved successfully* (or *Failed to save*). There is no Save button.
 
-`[SCREENSHOT PLACEHOLDER: Detail tab with Name at the top, then System Code with Generate / Release, System Level, Folder (show in tree), System Type, Location, Zone and Description]`
+![Detail tab with Name, System Code with Generate / Release, System Level, Folder (show in tree), System Type, Location, Zone, Attribute and Description](../images/detail-tab.png)
 
 | Field | How you edit it | Notes |
 |---|---|---|
@@ -45,7 +45,7 @@ The **System Code** field has two action buttons next to it: **Generate** and **
 
 1. **Generate the code.** Click *Generate*. The code is built from the mask of the system's type (see [Understanding the code mask](../../systemTypeEdit/workflows/code-mask.md)) and saved.
 
-   `[SCREENSHOT PLACEHOLDER: System Code row with Generate (and possibly Release) buttons highlighted to the right of the code value]`
+   ![System Code field with the Generate and Release buttons](../images/system-code-actions.png)
 
 2. **Generate is disabled** until a *System Type* is set on the system. Hovering the disabled button shows *System Type is required to generate a code*.
 

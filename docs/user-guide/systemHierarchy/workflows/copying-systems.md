@@ -25,7 +25,7 @@ The action is in two places — the right-click menu of a **tree** node and of a
 1. **Right-click the source system.**
    The menu has **Copy System** and **Paste System**.
 
-   `[SCREENSHOT PLACEHOLDER: tree node right-clicked, context menu open with "Copy System" and "Paste System" entries visible]`
+   ![Tree node context menu with Copy System and Paste System](../images/tree-context-menu-copy.png)
 
 2. **Click *Copy System*.**
    Nothing visible happens — the system is remembered until you paste. Copying another system replaces it.
@@ -35,7 +35,7 @@ The action is in two places — the right-click menu of a **tree** node and of a
 4. **Click *Paste System*.**
    The **Copy System** dialog opens (*Copy system structure to a new parent*). *Paste System* is disabled until something is copied, and on the copied system itself.
 
-   `[SCREENSHOT PLACEHOLDER: Copy System dialog showing Source block (system name + level badge + parent breadcrumb) above a Destination block, two checkboxes below, Cancel and Copy buttons at the bottom]`
+   ![Copy System dialog with Source, Destination and the two copy options](../images/copy-system-dialog.png)
 
 5. **Review the source and destination blocks** in the dialog. Each shows the system name, system-level badge, and the full parent path so you can confirm you've picked the right systems.
 

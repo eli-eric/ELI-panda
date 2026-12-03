@@ -36,7 +36,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 4. **In the [Systems overview](../../systems/README.md), open the row's ⋮ menu.** It offers **Show Spare Parts (N)** (spares that cover this system) and **Show Spare Parts For (N)** (systems this one is a spare for) when there are any. Each opens a read-only list.
 
-   `[SCREENSHOT PLACEHOLDER: Systems overview row menu open with View Detail, Show Graph, Show Spare Parts (2) and Delete System]`
+   ![Row menu in the Systems Overview with View Detail, Show Graph and Delete System](../../systems/images/overview-row-menu.png)
 
 ### Remove a relationship
 

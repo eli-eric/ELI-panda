@@ -32,7 +32,7 @@ A disabled checkbox is the only signal; there is no tooltip with the reason. Use
 
 The button appears in the target row once a target is ticked. If you later untick every system on the left, the button stays but is disabled, with the tooltip *Please select the systems you want to move before proceeding.*
 
-`[SCREENSHOT PLACEHOLDER: disabled Move Systems here button with its tooltip "Please select the systems you want to move before proceeding."]`
+![Disabled Move Systems here button with its tooltip](../images/move-button-disabled.png)
 
 ## When the button is missing
 

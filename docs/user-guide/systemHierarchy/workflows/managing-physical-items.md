@@ -41,7 +41,7 @@ The **Physical Item** tab is the read/edit surface for the hardware attached to 
 
 2. **Below the fields, the *Catalogue Properties* block** lists the technical parameters the item inherits from its catalogue item — grouped by category (for example *Other*, *TMP parameters*, *Flanges*). These are read-only.
 
-   `[SCREENSHOT PLACEHOLDER: Physical Item tab showing the editable fields at top and a "Catalogue Properties" section below with grouped property rows, one row marked as modified with a strikethrough original value]`
+   ![Physical Item tab with the item fields and its catalogue properties](../images/physical-item-tab.png)
 
 3. **Properties changed by a service are flagged.** When a service has rewritten a catalogue value, the row shows the **current** value with the original struck-through next to it (e.g. *240V ⚠ was 220V*), and the section header carries a **Modified** badge. Parameters a service added that the catalogue never had are listed as normal rows.
 
@@ -53,7 +53,7 @@ The **Assign Item** action attaches an existing physical item to the currently-s
 
 1. **Open the system in detail view.** In the detail header, expand the **Actions** menu and pick *Assign Item*.
 
-   `[SCREENSHOT PLACEHOLDER: detail view header with the Actions dropdown open and "Assign Item" highlighted]`
+   ![Actions menu in the system detail header (this system already has an item, so it shows Move Item instead of Assign Item)](../images/actions-menu.png)
 
 2. **The Assign Item modal opens** as a wide dialog with two steps.
 
@@ -83,7 +83,7 @@ The **Assign Item** action attaches an existing physical item to the currently-s
    - **Select Destination System for Item** — pick an existing system from a searchable table.
    - **Create New System for Item** — pick a parent and create a new system to hold the item.
 
-   `[SCREENSHOT PLACEHOLDER: Move Item dialog with the two choices "Create New System for Item" OR "Select Destination System for Item"]`
+   ![Move Item dialog offering Create New System for Item or Select Destination System for Item](../images/move-item-dialog.png)
 
 3. **Follow the steps.** If the destination already has an item of its own, the wizard asks where that item should go, since a system holds only one item.
 

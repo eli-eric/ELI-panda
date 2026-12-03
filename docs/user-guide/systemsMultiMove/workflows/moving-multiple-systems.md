@@ -23,7 +23,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 2. **Tick the systems to move.** The header checkbox ticks all top-level rows on the current page. When you tick a system, its subsystems can no longer be ticked separately — they move with it anyway.
 
-   `[SCREENSHOT PLACEHOLDER: left table with three rows ticked and the checkboxes of their subsystems disabled]`
+   ![Systems to Move table with a row ticked and its subsystems disabled](../images/multi-move-sources.png)
 
 3. **Narrow the right table (*Target parent system*)** to the new parent.
 
@@ -31,7 +31,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 5. **Click *Move Systems here*,** shown in the ticked parent's row next to its name.
 
-   `[SCREENSHOT PLACEHOLDER: right table with one parent ticked and the Move Systems here button in its row]`
+   ![Target parent system table with one row ticked and the Move Systems here button](../images/multi-move-target.png)
 
 6. **Read the toast.**
    - *Systems moved successfully* — both tables update and the selections are cleared.

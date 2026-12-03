@@ -46,11 +46,11 @@ The *System Level* picker only offers allowed levels. When only one is allowed, 
 
 1. **Right-click the parent in the tree.** The menu offers **Create System**, **Copy System**, **Paste System**, **Convert to leaf** and **Delete System**.
 
-   `[SCREENSHOT PLACEHOLDER: tree node right-clicked, context menu open with Create System at the top]`
+   ![Tree node context menu with Create System, Copy System, Paste System, Convert to leaf and Delete System](../images/tree-context-menu.png)
 
 2. **Click *Create System*.** The **Create new system** dialog opens, with *Subsystem of "<parent>" — <parent level>* under the title.
 
-   `[SCREENSHOT PLACEHOLDER: Create new system dialog with Name, System Level, the Folder (show in tree) checkbox, the Inherited at creation block and Cancel / Create buttons]`
+   ![Create new system dialog with Name, System Level, Folder (show in tree) and the Inherited at creation block](../images/create-system-dialog.png)
 
 3. **Enter a *Name*.** Required.
 

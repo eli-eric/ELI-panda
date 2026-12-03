@@ -38,7 +38,7 @@ Two panels side by side (stacked on small screens):
 - **Left — *System Type Groups*.** Subtitle *Manage groups for organizing system types*, the **Add Group** button, and the list of groups. Click a group to load its types; the selected group is highlighted. Type Editors see a **⋮** menu on each group with **Edit Group** and **Delete Group**.
 - **Right — *System Types*.** Until you pick a group it reads *Select a group from the left panel to view system types.* Once a group is selected, it lists the group's types (name with the code underneath) and enables **Add Type**. Each type has a **⋮** menu with **Edit Type** and, for Type Editors, **Delete Type**. An empty group shows *No system types found in this group. Add the first system type.*
 
-`[SCREENSHOT PLACEHOLDER: both panels with a group selected and the ⋮ menu open on a type row showing Edit Type / Delete Type]`
+![System Type Edit with a group selected and the menu open on a type](./images/type-edit-type-menu.png)
 
 ## Common workflows
 

@@ -21,7 +21,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 1. **Click the pencil** next to the name (tooltip *Edit System*, or *View System* without edit rights), or click the row's **image**. The **Edit System** sheet opens on the right.
 
-   `[SCREENSHOT PLACEHOLDER: Edit System sheet open over the overview, with breadcrumb, title, "Open in Systems Explorer" link and the Details and People sections]`
+   ![Edit System sheet over the Systems Overview](../images/edit-system-sheet.png)
 
 2. **Edit fields directly.** Each field saves on its own when you leave it (*Saving...* → *Saved successfully*); there is no Save button. The sheet has collapsible sections: **Details**, **People**, and — when they apply — **Physical item**, **Catalogue properties**, **Orders & services**, **Spare parts (N)**, **Spare for (N)**, **Subsystems (N)**, and **Activity** (history). See *Editing system details* in the [Systems Explorer](../../systemHierarchy/workflows/editing-system-details.md).
 
@@ -31,7 +31,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 4. **Open the row's ⋮ menu and choose *View Detail*.** The system opens in the Systems Explorer **in a new browser tab**, with the tree expanded to it. The address is `/systems/explorer?leaf=<id>`; old `/system/<id>` and `/systems/hierarchy` links still work.
 
-   `[SCREENSHOT PLACEHOLDER: row ⋮ menu open with View Detail, Show Graph, Show Spare Parts and Delete System]`
+   ![Row menu in the Systems Overview with View Detail, Show Graph and Delete System](../images/overview-row-menu.png)
 
 ### Expand subsystems in place
 
@@ -45,7 +45,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 - **⋮ → Show Spare Parts (N)** / **Show Spare Parts For (N)** — read-only lists of spares, shown when there are any.
 - **⋮ → Delete System** (edit rights only) — asks *Are you sure you want to delete this <name> and all sub-systems?* and deletes the system with everything beneath it. If it is still linked to other data, you see *System <name> cannot be deleted due to existing relationships.*
 
-`[VIDEO PLACEHOLDER: 30s — search a system → click its pencil → change the description in the Edit System sheet → close → open ⋮ → View Detail → the Systems Explorer opens in a new tab]`
+`[VIDEO PLACEHOLDER: 30s — filter the overview → click a row's pencil → change the description in the Edit System sheet → close → open ⋮ → View Detail → the Systems Explorer opens in a new tab]`
 
 ## Tips & gotchas
 

@@ -26,12 +26,12 @@ The action is available in three surfaces — the left **tree**, the **leaves ta
 1. **Right-click the system you want to delete.**
    A context menu opens. **Delete System** is at the bottom, shown in red.
 
-   `[SCREENSHOT PLACEHOLDER: tree node right-clicked, context menu open with "Delete System" highlighted in red at the bottom, below Create/Copy/Paste entries]`
+   ![Tree node context menu with Delete System at the bottom](../images/tree-context-menu-delete.png)
 
 2. **Click *Delete System*.**
    A **Warning** dialog asks *Are you sure you want to delete "&lt;name&gt;" and all its sub-systems?*
 
-   `[SCREENSHOT PLACEHOLDER: Warning dialog with the recursive-delete confirmation question, Cancel and Continue buttons]`
+   ![Warning dialog asking to confirm deleting the system and all its sub-systems](../images/delete-system-confirm.png)
 
 3. **Confirm with *Continue*** (or back out with *Cancel*).
    A toast tracks it: *Deleting system...* → *System "&lt;name&gt;" deleted*.

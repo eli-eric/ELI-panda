@@ -29,7 +29,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 4. **Watch for the small dot** just before the count badge. It means the node has at least one end system hanging *directly* off it. Because end systems never appear in the tree itself, the dot is your only cue that something is there — see [Finding a node's own end systems](#finding-a-nodes-own-end-systems) below.
 
-   `[SCREENSHOT PLACEHOLDER: two adjacent tree nodes at the same level, one showing the dot before its count badge and one without, to make the difference legible]`
+   ![System tree with count badges; some nodes show the dot for end systems directly beneath them](../images/tree-direct-dot.png)
 
 5. **Click *Collapse All*** to fold the entire tree back to the top level.
 
@@ -37,7 +37,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 6. **Look at the top of the middle panel** for the breadcrumb. It shows the full ancestor path of the currently selected system, ending with the system name and its system-code badge in bold.
 
-   `[SCREENSHOT PLACEHOLDER: breadcrumb showing ancestors separated by ">" arrows, ending with the current system in bold and a code badge]`
+   ![Detail header with Back to list and the breadcrumb of ancestors](../images/breadcrumb.png)
 
 7. **Click any ancestor** in the breadcrumb to navigate to it. The leaves panel and detail update to that ancestor.
 
@@ -61,7 +61,7 @@ The tree lists only folders and systems that *have* children, and the table list
 
 13. **Tick *Direct only*** next to the search box in the leaves panel toolbar. The table narrows to the end systems hanging immediately off the selected node, and the count in the panel header reads e.g. *(12 direct)* to distinguish it from the tree badge, which keeps counting everything below.
 
-    `[SCREENSHOT PLACEHOLDER: leaves panel toolbar with the Direct only checkbox ticked, and a short table below it — contrast with the same node unticked showing a long paginated list]`
+    ![Leaves panel with Direct only ticked and the "direct" count in the header](../images/direct-only.png)
 
 14. **Keep browsing with it on.** The setting stays as you move around the tree, so you can walk down level by level and see what each node holds directly. It is also part of the URL, so a shared link opens in the same mode.
 

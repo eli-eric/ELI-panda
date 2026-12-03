@@ -20,7 +20,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 1. **Find the system to move in the left table.** Use search and *Filters*; click a row's name to expand it and reach deeper systems.
 
-   `[SCREENSHOT PLACEHOLDER: left table searched for the system to move, its row visible with the drag-handle icon]`
+   ![Left table searched for the system to move](../images/moving-search.png)
 
 2. **Find the new parent in the right table** the same way. You can also use the same table if both rows are visible.
 
@@ -32,7 +32,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
    - **System Type** and **System Code**, read-only.
    - **Description** — shown, but changes made here are **not saved**. Edit the description in the Systems Explorer instead.
 
-   `[SCREENSHOT PLACEHOLDER: Move System dialog with the Target System path, Save and Exit buttons at the top, and the Name, Responsible Person, Control System Zone, Location, System Type, System Code and Description fields]`
+   ![Move System dialog with the Target System path and the editable fields](../images/move-system-dialog.png)
 
 5. **Click *Save*.** The field changes are saved first, then the system is moved. The toast reads *System <name> was moved under <new parent>*, the dialog closes and both tables update.
 

@@ -25,7 +25,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
    - a stock *Location*;
    - *System Level* *Subsystems and parts*.
 
-   `[SCREENSHOT PLACEHOLDER: Source Systems table filtered to spare units, three rows ticked, with the Part Number and Spare Parts Coverage columns visible]`
+   ![Source Systems table with rows ticked](../images/relations-sources.png)
 
 2. **Narrow the right (*Target Systems*) table to the systems they should cover.** Usually the same part number.
 

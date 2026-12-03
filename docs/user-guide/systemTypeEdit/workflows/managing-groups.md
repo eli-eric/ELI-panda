@@ -27,7 +27,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 2. **Enter a *Name*.** It is the only field. Pick a label that reads well in the system-type picker.
 
-   `[SCREENSHOT PLACEHOLDER: Add Group dialog with the Name field filled in, Cancel and Save buttons]`
+   ![Add Group dialog with the Name field](../images/add-group-dialog.png)
 
 3. **Click *Save*.** The dialog closes, the list refreshes and a toast says *Group was created.* If saving fails you see *Failed to create group.* and the dialog closes; open it again to retry.
 
@@ -35,7 +35,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 1. **Open the ⋮ menu** on the group row and choose **Edit Group**.
 
-   `[SCREENSHOT PLACEHOLDER: ⋮ menu open on a group row with Edit Group and Delete Group]`
+   ![Group row menu with Edit Group and Delete Group](../images/group-menu.png)
 
 2. **Change the *Name*** in the **Edit System Type Group** dialog and click **Save**. A toast confirms *<name> was updated.*
 

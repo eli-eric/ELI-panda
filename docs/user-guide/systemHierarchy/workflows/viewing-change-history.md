@@ -24,7 +24,7 @@ The History tab is a vertically scrolling timeline of events. Each entry shows:
 - **Message** — the human-readable description of what happened, with the changed field and its values inline.
 - **Timestamp** — right-aligned, when the change happened.
 
-`[SCREENSHOT PLACEHOLDER: History tab with the filter bar at the top (action-type radio group + user dropdown), and below it a vertical feed of 4-5 history entries showing user, action badge, change message, and timestamp]`
+![History tab with the action-type and user filters above the change feed](../images/history-tab.png)
 
 ### Event types
 
@@ -79,7 +79,7 @@ Changes made by someone who is not responsible for the system carry an amber **O
    - **System Moves** — hierarchy moves of this system.
    - **Item Moves** — moves of the physical item that was on this system.
 
-   `[SCREENSHOT PLACEHOLDER: filter bar with the action-type radio group expanded showing All / General / Item Changes / System Moves / Item Moves options]`
+   ![Filter by action type: All, General, Item Changes, System Moves, Item Moves](../images/history-filter.png)
 
 ### Filtering by user
 

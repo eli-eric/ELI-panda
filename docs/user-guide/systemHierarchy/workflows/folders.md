@@ -25,7 +25,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 2. **Tick *Folder (show in tree)*.** It is unticked by default, which creates an end system.
 3. **Click *Create*.** The new folder is selected in the tree, and the middle panel shows its (still empty) contents.
 
-   `[SCREENSHOT PLACEHOLDER: Create new system dialog with the Folder (show in tree) checkbox ticked below the System level field]`
+   ![Create new system dialog with Folder (show in tree) ticked](../images/create-system-dialog-folder.png)
 
 ### Turning an end system into a folder
 
@@ -33,13 +33,13 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
    Or open the system and switch on **Folder (show in tree)** on the *Detail* tab (or in the *Edit System* sheet).
 
-   `[SCREENSHOT PLACEHOLDER: Detail tab with the Folder (show in tree) switch between System Level and System Type]`
+   ![Folder (show in tree) switch on the Detail tab](../images/folder-switch.png)
 
 ### Adding a subsystem under an end system
 
 5. **Right-click the end system in the table** and choose **Create subsystem**. The *Create new system* dialog opens with that system as parent. After you create the child, the parent becomes a folder automatically and appears in the tree.
 
-   `[SCREENSHOT PLACEHOLDER: leaves table row right-clicked, context menu showing Create subsystem, Convert to folder, a separator and Delete System]`
+   ![Leaves table row context menu with Create subsystem, Convert to folder and Delete System](../images/leaves-context-menu.png)
 
 ### Filling an empty folder
 

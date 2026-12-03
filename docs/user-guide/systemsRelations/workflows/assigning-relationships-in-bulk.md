@@ -26,7 +26,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 1. **Narrow the left table to your sources.** Use search, *Filters* and sorting in the *Source Systems* table. Expand rows to reach subsystems.
 
-   `[SCREENSHOT PLACEHOLDER: Source Systems table with a filter chip above it and two rows ticked]`
+   ![Source Systems table with rows ticked](../images/relations-sources.png)
 
 2. **Tick the source rows.** The header checkbox ticks every row on the current page.
 
@@ -34,7 +34,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 4. **Tick the target rows.** A system already ticked on the left cannot be ticked on the right, and the other way round — its checkbox is disabled.
 
-   `[SCREENSHOT PLACEHOLDER: Target Systems table with one row ticked]`
+   ![Target Systems table with one row ticked](../images/relations-targets.png)
 
 5. **Pick the *Relationship Type*** in the dropdown next to the button. It starts on *Is Spare For*. The options are *Is Spare For*, *Is Cooled From*, *Is Powered From*, *Is Controlled By*, *Is Interlocked By*, *Provides Data To*, *Directs Beam To* and *Provides Vacuum For*.
 

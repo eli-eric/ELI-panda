@@ -58,7 +58,7 @@ A code built from `{LC}` or `{LN}` records where the system was when the code wa
 
 Only when someone clicks **Generate** on a system — never automatically on create. *Generate* is disabled until the system has a *System Type*. If a value the mask needs is missing (for example the zone for `{ZC}`), the server refuses and an error toast appears on the *Detail* tab; set the value and try again.
 
-`[SCREENSHOT PLACEHOLDER: Edit System Type dialog for an existing type with the Mask field showing its template]`
+![Edit System Type dialog showing the Mask field](../images/edit-type-dialog.png)
 
 ## Customising the mask
 

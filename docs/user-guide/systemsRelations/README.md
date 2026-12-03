@@ -48,7 +48,7 @@ Two tables side by side, each with its own search, *Filters*, filter chips, colu
 - A system ticked on one side cannot be ticked on the other; its checkbox is disabled there.
 - **Assign Relationship** is enabled once at least one row is ticked on each side.
 
-`[SCREENSHOT PLACEHOLDER: both tables with rows ticked on each side, the Relationship Type dropdown and the Assign Relationship button in the right toolbar]`
+![Source and target rows ticked, with the Relationship Type dropdown and Assign Relationship](./images/relations-selected.png)
 
 ## Common workflows
 

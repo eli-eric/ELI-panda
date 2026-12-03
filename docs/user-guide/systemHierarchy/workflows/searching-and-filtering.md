@@ -22,7 +22,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 1. **Find the search box** in the leaves panel toolbar (next to the *Filters* button at the top of the *Subsystems* table).
 
-   `[SCREENSHOT PLACEHOLDER: leaves panel toolbar with Filters button on the left, search input in the middle, column-visibility dropdown on the right]`
+   ![Leaves panel toolbar with Filters, search, Direct only and column visibility](../images/leaves-toolbar.png)
 
 2. **Type a query.** Search is debounced — results update shortly after you stop typing. The query also becomes part of the URL so you can copy the link to a colleague.
 
@@ -53,7 +53,7 @@ By default the table lists every end system beneath the selected parent, however
 
 8. **Watch the filter button:** when one or more filters are active, the button is filled (vs. outline when empty) and a *Filters Applied* tooltip appears on hover. A row of filter badges appears below the toolbar summarizing what is active.
 
-   `[SCREENSHOT PLACEHOLDER: leaves panel with the Filters button highlighted/filled and a row of small filter badges visible below the toolbar]`
+   ![Leaves panel with an active filter: filled Filters button and a filter chip](../images/leaves-filters-applied.png)
 
 ### Filter fields
 
@@ -68,7 +68,7 @@ All fields you fill in must match together.
 | Catalogue | **Part Number**, **Catalogue Name**, **Description**, **Catalogue Category**, **Supplier/Manufacturer** |
 | Order | **Order Name**, **Order Number**, **Order Request Number**, **Order Contract Number** |
 
-`[SCREENSHOT PLACEHOLDER: filter sheet open with several fields filled in across both columns, showing the variety of types — text inputs, multi-checkboxes, a range slider]`
+![Filter sheet of the leaves panel](../images/leaves-filter-sheet.png)
 
 ### Dynamic property filters
 
