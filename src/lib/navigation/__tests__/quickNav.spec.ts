@@ -25,6 +25,7 @@ describe('buildQuickNavItems', () => {
             PATH.LAYOUT,
             PATH.CODEBOOKS,
             PATH.ADMIN_USERS,
+            PATH.HELP,
         ])
     })
 
@@ -40,14 +41,17 @@ describe('buildQuickNavItems', () => {
             i => i.title,
         )
 
-        expect(titles).toEqual(['Orders', 'Services', 'Layout', 'Codebooks'])
+        expect(titles).toEqual(['Orders', 'Services', 'Layout', 'Codebooks', 'Help'])
     })
 
     it('offers Layout to every user (basics role), in the sidebar too', () => {
-        expect(buildQuickNavItems(ALL_ITEMS, [ROLE.BASICS]).map(i => i.url)).toContain(
-            PATH.LAYOUT,
-        )
+        expect(buildQuickNavItems(ALL_ITEMS, [ROLE.BASICS]).map(i => i.url)).toContain(PATH.LAYOUT)
         expect(SIDEBAR_URLS).toContain(PATH.LAYOUT)
+    })
+
+    it('offers the Help (user manual) to every user, in the sidebar too', () => {
+        expect(buildQuickNavItems(ALL_ITEMS, [ROLE.BASICS]).map(i => i.url)).toContain(PATH.HELP)
+        expect(SIDEBAR_URLS).toContain(PATH.HELP)
     })
 
     it('returns nothing without roles', () => {

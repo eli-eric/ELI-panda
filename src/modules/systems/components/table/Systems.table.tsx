@@ -1,6 +1,8 @@
 import type { Row } from '@tanstack/react-table'
 import { Fragment, memo, useCallback, useEffect, useRef } from 'react'
 
+import { HelpLink } from '@/components/help/HelpLink.comp'
+import type { HelpTopic } from '@/components/help/helpTopics'
 import { ColumnVisibilityDropdown } from '@/modules/shared/table/ColumnVisibilityDropdown.comp'
 import { PaginationV2 as Pagination } from '@/modules/shared/table/PaginationV2'
 import { usePandaTable } from '@/modules/shared/table/pandaTable/hooks/usePandaTable'
@@ -36,6 +38,8 @@ interface Props {
     SecondRowElement?: () => JSX.Element
     LeftSearchBarElement?: () => JSX.Element
     isGlobalSearch?: boolean
+    /** Shows a user-manual link in the search bar. */
+    helpTopic?: HelpTopic
 }
 
 export const SystemsTable = ({
@@ -50,6 +54,7 @@ export const SystemsTable = ({
     SecondRowElement,
     collapseOnUnMount,
     isGlobalSearch = false,
+    helpTopic,
 }: Props) => {
     const enableQueryURL = Boolean(settings?.enableQueryURL)
     const { systems, loading, queryKey } = useSystems(
@@ -120,7 +125,12 @@ export const SystemsTable = ({
                     ) : undefined
                 }
                 onChange={onChangeSearch}
-                right={<ColumnVisibilityDropdown table={table} />}
+                right={
+                    <>
+                        <ColumnVisibilityDropdown table={table} />
+                        {helpTopic && <HelpLink topic={helpTopic} />}
+                    </>
+                }
                 secondRow={SecondRowElement && <SecondRowElement />}
             />
             <PandaTableV2

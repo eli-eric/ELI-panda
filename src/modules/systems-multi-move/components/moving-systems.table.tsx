@@ -1,6 +1,8 @@
 import type { FC } from 'react'
 import { useEffect, useMemo } from 'react'
 
+import { HelpLink } from '@/components/help/HelpLink.comp'
+import type { HelpTopic } from '@/components/help/helpTopics'
 import { TableLayoutContainer } from '@/components/layout/TableLayoutContainer'
 import { cn } from '@/lib/utils'
 import { FilterBadges } from '@/modules/shared/form/FilterBadges'
@@ -22,12 +24,14 @@ interface MovingSystemsTableProps {
     tableId: string
     canSelectRow: (row: SystemDetail) => boolean
     tableHeading: string
+    helpTopic?: HelpTopic
 }
 
 export const MovingSystemsTable: FC<MovingSystemsTableProps> = ({
     tableId,
     canSelectRow,
     tableHeading,
+    helpTopic,
 }) => {
     const { systems, loading } = useSystems(tableId)
 
@@ -71,7 +75,12 @@ export const MovingSystemsTable: FC<MovingSystemsTableProps> = ({
                         enableQueryURL={false}
                     />
                 }
-                right={<ColumnVisibilityDropdown table={table} />}
+                right={
+                    <>
+                        <ColumnVisibilityDropdown table={table} />
+                        {helpTopic && <HelpLink topic={helpTopic} />}
+                    </>
+                }
                 secondRow={<FilterBadges enableQueryURL={false} tableId={tableId} />}
                 onChange={() => table.resetExpanded()}
             />

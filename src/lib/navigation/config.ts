@@ -1,4 +1,5 @@
 import {
+    CircleHelp,
     Cog,
     Cpu,
     CreditCard,
@@ -162,6 +163,14 @@ export const OTHERS_NAV_ITEMS: NavigationItem[] = [
                 : []),
         ],
     },
+    {
+        // in-app user manual — open to everyone
+        title: 'Help',
+        labelId: labels.help,
+        url: PATH.HELP,
+        role: ROLE.BASICS,
+        icon: CircleHelp,
+    },
 ]
 
 /** Everything the dashboard quick navigation is built from (filtered by role later). */
@@ -197,6 +206,8 @@ export const PROTECTED_PATHS = [
     PATH.SYSTEMS_EXPLORER,
     PATH.SYSTEMS_HIERARCHY,
     PATH.ZONES,
+    PATH.HELP,
+    PATH.HELP_IMAGES,
 ]
 
 export const PATH_ROLES_CONFIG: Record<PATH, ROLE[]> = {
@@ -243,4 +254,6 @@ export const PATH_ROLES_CONFIG: Record<PATH, ROLE[]> = {
     [PATH.SYSTEMS_HIERARCHY]: [ROLE.SYSTEM_EDIT, ROLE.SYSTEMS_VIEW],
     [PATH.ZONES]: [ROLE.ZONES_VIEW, ROLE.ZONES_EDIT],
     [PATH.NOT_FOUND]: [],
+    [PATH.HELP]: [ROLE.BASICS],
+    [PATH.HELP_IMAGES]: [ROLE.BASICS],
 }

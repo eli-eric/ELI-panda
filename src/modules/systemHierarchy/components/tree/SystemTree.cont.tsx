@@ -3,6 +3,7 @@ import type { FC } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 
+import { HelpLink } from '@/components/help/HelpLink.comp'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SidebarTrigger } from '@/components/ui/sidebar'
@@ -90,6 +91,7 @@ export const SystemTreeContainer: FC = () => {
                         <h2 className="text-sm font-semibold">
                             {fm({ id: message.systemHierarchy.tree.title })}
                         </h2>
+                        <HelpLink topic="systemsExplorer" className="size-7" />
                     </div>
                     <Button
                         variant="ghost"

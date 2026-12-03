@@ -1,5 +1,6 @@
 import type { FC } from 'react'
 
+import type { HelpTopic } from '@/components/help/helpTopics'
 import { TableLayoutContainer } from '@/components/layout/TableLayoutContainer'
 import { cn } from '@/lib/utils'
 import { isUnderCovered } from '@/modules/shared/system/coverage'
@@ -17,6 +18,7 @@ interface Props {
     SecondRowElement?: () => JSX.Element
     LeftSearchBarElement?: () => JSX.Element
     isGlobalSearch?: boolean
+    helpTopic?: HelpTopic
 }
 
 export const SystemsComponent: FC<Props> = ({
@@ -29,6 +31,7 @@ export const SystemsComponent: FC<Props> = ({
     LeftSearchBarElement,
     SecondRowElement,
     isGlobalSearch,
+    helpTopic,
 }: Props) => {
     return (
         <TableLayoutContainer className={className}>
@@ -37,6 +40,7 @@ export const SystemsComponent: FC<Props> = ({
                 enableDragAndDrop={enableDragAndDrop}
                 tableId={tableId}
                 isGlobalSearch={isGlobalSearch}
+                helpTopic={helpTopic}
                 SecondRowElement={SecondRowElement}
                 LeftSearchBarElement={LeftSearchBarElement}
                 pageSizeDefault={50}
