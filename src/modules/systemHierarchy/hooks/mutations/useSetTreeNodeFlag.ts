@@ -1,28 +1,35 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
+import { useCallback, useState } from 'react'
 
+import { runSystemScopedWrite } from '@/modules/shared/system/system-detail/hooks/mutations/useSystemScopedWrite'
 import type { SystemDetail, SystemPatchFields } from '@/modules/shared/system/system-detail/types'
-import { refreshAfterSystemWrite } from '@/modules/shared/system/system-detail/utils/refreshAfterSystemWrite'
-import type { AxiosError } from '@/types/http'
-import { queryMutate } from '@/utils/fetcher'
-
-type SetTreeNodeFlagVariables = { uid: string; isTreeNode: boolean }
 
 /**
- * PATCH /system/:uid `{ isTreeNode }` for any system (context-menu actions). No
- * concurrency token: a single-flag write can't clobber another field's edit.
+ * PATCH /system/:uid `{ isTreeNode }` for any system (context-menu actions). Goes through
+ * the same scoped write as the inline detail saves: queued per system, carries the cached
+ * concurrency token, writes the fresh detail back and refreshes the tree + leaves counts.
  */
 export const useSetTreeNodeFlag = () => {
     const queryClient = useQueryClient()
+    const [pendingCount, setPendingCount] = useState(0)
 
-    return useMutation<SystemDetail, AxiosError, SetTreeNodeFlagVariables>({
-        mutationFn: async ({ uid, isTreeNode }) => {
-            const response = await queryMutate<SystemDetail, SystemPatchFields>(
-                'systemDetail',
-                'patch',
-                { uid },
-            )({ isTreeNode })
-            return response.data
+    const setTreeNodeFlag = useCallback(
+        async (uid: string, isTreeNode: boolean): Promise<SystemDetail> => {
+            setPendingCount(count => count + 1)
+            try {
+                return await runSystemScopedWrite<SystemPatchFields>(
+                    queryClient,
+                    uid,
+                    'systemDetail',
+                    'patch',
+                    { body: { isTreeNode }, changedFields: ['isTreeNode'] },
+                )
+            } finally {
+                setPendingCount(count => count - 1)
+            }
         },
-        onSuccess: detail => refreshAfterSystemWrite(queryClient, detail, ['isTreeNode']),
-    })
+        [queryClient],
+    )
+
+    return { setTreeNodeFlag, isPending: pendingCount > 0 }
 }
