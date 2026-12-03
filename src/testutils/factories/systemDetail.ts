@@ -12,6 +12,7 @@ export const makeSystemDetail = (overrides: Partial<SystemDetail> = {}): SystemD
     systemAlias: null,
     systemLevel: null,
     lastUpdateTime: '2026-11-26T10:00:00.000+01:00',
+    isTreeNode: false,
     parentUid: null,
     parentPath: [],
     systemType: null,

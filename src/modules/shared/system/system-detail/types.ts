@@ -64,6 +64,8 @@ export interface SystemDetail {
     systemAlias: string | null
     systemLevel: SystemLevel | null
     lastUpdateTime: string | null
+    // folder: always shown in the explorer tree, excluded from leaves lists
+    isTreeNode: boolean
     parentUid: string | null
     parentPath: ParentPathEntry[]
     systemType: Codebook | null
@@ -102,6 +104,8 @@ export interface SystemPatchFields {
     operators?: UidRef[]
     maintainedBy?: UidRef[]
     minimalSpareParstCount?: number | null
+    // false while the system has (non-deleted) children → 400 validationErr
+    isTreeNode?: boolean
 }
 
 export interface PhysicalItemPatchFields {

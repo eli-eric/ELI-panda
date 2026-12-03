@@ -1622,6 +1622,9 @@ export const messages = {
             owner: 'Owner',
             team: 'Team',
             attribute: 'Attribute',
+            isTreeNode: 'Folder (show in tree)',
+            isTreeNodeLockedTooltip:
+                'A system with subsystems is always a folder. Move or delete its subsystems first.',
             noneEntered: 'None entered',
             clickToEdit: 'Click to edit',
         },
