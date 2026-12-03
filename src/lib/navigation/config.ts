@@ -43,7 +43,8 @@ export const NAV_ITEMS: NavigationItem[] = [
             {
                 title: 'System Type Edit',
                 url: PATH.SYSTEM_TYPE_EDIT,
-                role: ROLE.SYSTEM_EDIT,
+                // same roles as PATH_ROLES_CONFIG; API writes need system-types-edit (admin alone: 401)
+                role: [ROLE.SYSTEM_TYPE_EDIT, ROLE.SYSTEM_TYPE_VIEW],
             },
             {
                 title: 'Multi Move',

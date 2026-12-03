@@ -21,6 +21,11 @@ const navConfig: NavigationItem[] = [
             { title: 'Users', url: '/admin/users', role: ROLE.ADMIN },
             { title: 'Logs', url: '/admin/logs', role: ROLE.ADMIN },
             { title: 'Hidden', url: '/admin/hidden', role: ROLE.CATALOGUE_VIEW },
+            {
+                title: 'Types',
+                url: '/admin/types',
+                role: [ROLE.SYSTEM_TYPE_EDIT, ROLE.SYSTEM_TYPE_VIEW],
+            },
         ],
     },
     {
@@ -75,5 +80,15 @@ describe('mapNavBarToQuickNav', () => {
             icon: LayoutDashboard,
         })
         expect(dashboard?.category).toBeUndefined()
+    })
+
+    it('includes a multi-role sub-item when the user has any of its roles', () => {
+        const titles = mapNavBarToQuickNav(navConfig, [ROLE.ADMIN, ROLE.SYSTEM_TYPE_VIEW]).map(
+            i => i.title,
+        )
+        expect(titles).toContain('Types')
+        expect(mapNavBarToQuickNav(navConfig, [ROLE.ADMIN]).map(i => i.title)).not.toContain(
+            'Types',
+        )
     })
 })
