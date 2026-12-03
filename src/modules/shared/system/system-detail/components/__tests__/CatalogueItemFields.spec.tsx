@@ -32,8 +32,9 @@ describe('CatalogueItemFields', () => {
     })
 
     it('omits the description row when the API does not send it', () => {
-        const { description: _omitted, ...withoutDescription } = catalogueItem
-        renderWithProviders(<CatalogueItemFields catalogueItem={withoutDescription} />)
+        renderWithProviders(
+            <CatalogueItemFields catalogueItem={{ ...catalogueItem, description: undefined }} />,
+        )
         expect(screen.queryByText(/catalogue description/i)).not.toBeInTheDocument()
     })
 
