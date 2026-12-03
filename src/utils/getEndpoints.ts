@@ -81,6 +81,7 @@ export const getEndpoints = ({
         history: `/system/${uid}/history`,
         systemTypeGroupTypes: `/system/system-type-group/${uid}/system-types`,
         systemTypeGroups: `/system/system-type-groups`,
+        systemTypeGroup: `/system/system-type-group${uidPart}`,
         systemTypeGroupsTree: `/system/system-type-groups/tree${query}`,
         codebookTree: `/codebook/${codebook}/tree${query}`,
         generalGraph: `/general/${uid}/graph`,

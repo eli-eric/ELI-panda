@@ -13,6 +13,7 @@ import { AddGroupButton } from './components/AddGroupButton'
 import { AddSystemTypeButton } from './components/AddSystemTypeButton'
 import { SystemTypeGroup } from './components/SystemTypeGroup'
 import { SystemTypeItem } from './components/SystemTypeItem'
+import { SYSTEM_TYPE_GROUPS_QUERY_KEY } from './constants'
 import type { SystemTypesResponse } from './types'
 
 export const SystemTypeEditContainer: FC = () => {
@@ -24,7 +25,7 @@ export const SystemTypeEditContainer: FC = () => {
         refetch: refetchGroups,
         isLoading: isLoadingGroups,
     } = useQuery({
-        queryKey: ['system-type-groups'],
+        queryKey: [SYSTEM_TYPE_GROUPS_QUERY_KEY],
         queryFn: queryFetcher<CodebookType[]>(`systemTypeGroups`),
     })
     const {
