@@ -90,7 +90,7 @@ All single-system writes share one engine, `useSystemScopedWrite`: soft-lock con
 | `usePhysicalItemPatch(uid)` | `PATCH /system/{uid}/physical-item` | serial, notes, usage, condition. Same token + scope as the system (audit lands on the System node). |
 | `useGenerateSystemCode(uid)` | `POST /system/{uid}/system-code` | generate + save in one step. Release = `useSystemPatch` `{ systemCode: null }`. |
 | `useCreateSystem()` | `POST /systems` | the shared Create System dialog (`shared/system/system-create`), root or child: `{ parentUid?, name, systemLevel, isTreeNode }`; the server inherits absent responsible / location / zone from the parent and validates level rules. Seeds the new detail, then `refreshSystemStructure`. |
-| `useSetTreeNodeFlag()` | `PATCH /system/{uid}` `{ isTreeNode }` | any uid (context menus), no concurrency token; `refreshAfterSystemWrite(…, ['isTreeNode'])`. UX in `useTreeNodeFlagAction` — see [Folders](#folders-istreenode). |
+| `useSetTreeNodeFlag()` | `PATCH /system/{uid}` `{ isTreeNode }` | any uid known at call time (context menus) via `runSystemScopedWrite` — same per-system queue (`getSystemMutationScope`), cached non-seed token and write-back as `useSystemPatch`. UX in `useTreeNodeFlagAction` — see [Folders](#folders-istreenode). |
 | `useDeleteSystemRelationship()` | `DELETE /system/{from}/relationships/{type}/{to}` | only the 8 engineering types (`REMOVABLE_RELATIONSHIP_TYPES`); the server re-splits spare coverage in the same transaction, so there is no client recalc. 404 also refreshes the views. |
 | `useSystemCopy` | `PUT /systems/copy` | server orchestrates the recursive copy. |
 | `useDeleteSystem` | `DELETE /system/{uid}` | soft + recursive; immediate invalidate, then background `recalculateSpareParts` + second invalidate. UX in `useDeleteSystemAction` — see [Delete System](#delete-system). |
@@ -213,13 +213,15 @@ Existing data is backfilled by a data migration that is **run manually** on each
 | Surface | Code | Gate |
 |---|---|---|
 | Create dialog checkbox *Folder (show in tree)*, default off | `CreateSystemDialog.comp.tsx` | — |
-| Detail tab + Edit System sheet switch | `SystemTreeNodeField` (in `SystemClassificationFields`) → `useSystemFieldSave` → `useSystemPatch` (soft lock, token) | role; disabled + tooltip when `isTreeNodeLocked(system)` (`isTreeNode && statistics.directSubsystemsCount > 0`, `system-detail/utils/treeNodePredicates.ts`) |
-| Tree node menu **Convert to leaf** | `TreeNode` `onConvertToLeaf` → `useTreeNodeFlagAction.handleConvertToLeaf` | `canEdit`; disabled when `hasTreeNodeSubsystems(node)` (`children.length > 0 \|\| hasLeafChildren`) |
+| Detail tab + Edit System sheet switch | `SystemTreeNodeField` (in `SystemClassificationFields`) → `useSystemFieldSave` → `useSystemPatch` (soft lock, token) | role; disabled + tooltip per `getTreeNodeLockReason(system)` (`system-detail/utils/treeNodePredicates.ts`): `root` (no `parentUid`) or `hasSubsystems` (`isTreeNode && statistics.directSubsystemsCount > 0`) |
+| Tree node menu **Convert to leaf** | `TreeNode` `onConvertToLeaf` → `useTreeNodeFlagAction.handleConvertToLeaf` | `canEdit`; enabled only for uids in `collectConvertibleToLeafUids(nodes)` — built by `SystemTree.cont` from the **unfiltered** tree (search drops children): not a root, no `children`, no `hasLeafChildren` |
 | Leaves row menu **Convert to folder** | `LeavesTable` `onConvertToFolder` → `handleConvertToFolder` | `canEdit` |
 | Leaves row menu **Create subsystem** | `LeavesTable` `onCreateSubsystem` → `useCreateSubsystemAction` | `canEdit` + `canCreateUnderLeaf(row)` (level rules) |
-| Empty folder **Create subsystem** button | `LeavesEmptyState` `onCreateSubsystem` (from `LeavesPanel.cont`) | `canOfferCreateInEmptyFolder({ canEdit, parentLevel, hasNarrowedQuery })` |
+| Empty folder **Create subsystem** button | `LeavesEmptyState` `onCreateSubsystem` (from `LeavesPanel.cont`) | `canOfferCreateInEmptyFolder(…)`: editor, level allows children, no search/filter, not *Direct only*, 0 leaves, no child folders in the tree |
 
-`useTreeNodeFlagAction` mirrors `useDeleteSystemAction`: role gate + re-entry guard, `confirmSystemEdit` (soft lock), `toast.promise`; a 400 toasts `systemHierarchy.treeNode.hasSubsystems`. `LeavesTable` now wraps its rows in a context menu when **any** of delete / convert / create handlers is given. History labels `isTreeNode` changes via `historyFieldLabels.ts`.
+**Parentless roots** always stay in the tree (API rule), so the flag is locked for them in both the menu and the switch.
+
+`useTreeNodeFlagAction` mirrors `useDeleteSystemAction`: role gate + re-entry guard, `confirmSystemEdit` (soft lock), `toast.promise`; a 400 toasts `systemHierarchy.treeNode.hasSubsystems`. Converting the **selected** tree node to a leaf moves the selection in one navigation (`openLeafUnderParent(parent, uid)`): its parent becomes the selected node and it opens as the detail — otherwise the URL would keep a stale empty folder whose *Create subsystem* would re-flag it. A created folder expands its ancestors (`expandNodes(parentPath)`) before `selectParent`. Deleting from the leaves menu passes the row's `parentUid` (fallback: selected node) to `useDeleteSystem`, which refreshes that parent's detail so `directSubsystemsCount` (and the switch lock) is current. `LeavesTable` now wraps its rows in a context menu when **any** of delete / convert / create handlers is given. History labels `isTreeNode` changes via `historyFieldLabels.ts`.
 
 ## Per-system edit permission
 

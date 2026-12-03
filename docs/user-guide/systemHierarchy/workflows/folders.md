@@ -41,20 +41,23 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 ### Filling an empty folder
 
-6. **Select the empty folder in the tree.** The middle panel says *No subsystems found* and offers a **Create subsystem** button.
+6. **Select the empty folder in the tree.** The middle panel says *No subsystems found* and offers a **Create subsystem** button. It only appears when the folder is really empty: no subsystems, no search or filter, and *Direct only* off.
 
    `[SCREENSHOT PLACEHOLDER: empty leaves panel for a selected folder with the Create subsystem button below the "No subsystems found" message]`
 
 ### Turning a folder back into an end system
 
-7. **Right-click the folder in the tree** and choose **Convert to leaf**. It leaves the tree and appears in its parent's table.
+7. **Right-click the folder in the tree** and choose **Convert to leaf**. It leaves the tree and appears in its parent's table. If it was the selected node, its parent is selected instead and the system opens in detail.
 
    Or switch off **Folder (show in tree)** on the *Detail* tab.
+
+   Top-level systems (no parent) always stay in the tree, so for them *Convert to leaf* and the switch are disabled.
 
 `[VIDEO PLACEHOLDER: 40s — create a folder from the tree, see it selected and empty, click Create subsystem in the empty panel, then right-click a row in the table and Convert to folder]`
 
 ## Limitations
 
+- **Top-level systems always stay in the tree.** Their folder setting can't be changed.
 - **A folder with subsystems stays a folder.** *Convert to leaf* is disabled for a tree node that has subsystems, and the *Folder (show in tree)* switch is disabled, with a tooltip, while the system has subsystems. Move or delete the subsystems first.
 - **Creating a subsystem always makes the parent a folder.** This happens automatically.
 - ***Create subsystem* follows the level rules.** It is disabled where the level allows no children (for example `TRASH`). See [Allowed parent → child levels](./creating-systems.md#allowed-parent--child-levels).
