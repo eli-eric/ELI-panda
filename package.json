@@ -8,7 +8,9 @@
     "scripts": {
         "preinstall": "node ./scripts/enforce-package-manager.cjs",
         "prepare": "husky",
+        "predev": "node scripts/copy-help-images.cjs",
         "dev": "PORT=5001 next dev",
+        "prebuild": "node scripts/copy-help-images.cjs",
         "build": "next build",
         "start": "PORT=5001 next start --hostname 0.0.0.0",
         "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
