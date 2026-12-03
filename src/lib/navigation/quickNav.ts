@@ -23,8 +23,8 @@ const toQuickNavItem = (item: NavigationItem): QuickNavItem => ({
 })
 
 /**
- * Dashboard quick navigation: the sidebar's top-level modules the user can access
- * (same roles + feature flags as the sidebar), minus the dashboard itself.
+ * Dashboard quick navigation: the top-level modules the user can access (same roles +
+ * feature flags as the sidebar, plus `DASHBOARD_ONLY_NAV_ITEMS`), minus the dashboard.
  */
 export const buildQuickNavItems = (items: NavigationItem[], roles?: ROLE[]): QuickNavItem[] =>
     filterNavigationByPermission(items, roles)

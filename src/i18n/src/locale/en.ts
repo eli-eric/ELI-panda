@@ -144,6 +144,7 @@ export const messages = {
                 services: 'Services',
                 codebooks: 'Codebooks',
                 administration: 'Administration',
+                layout: 'Layout',
             },
         },
         imageGallery: {

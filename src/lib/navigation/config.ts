@@ -3,6 +3,7 @@ import {
     Cpu,
     CreditCard,
     Home,
+    Image as ImageIcon,
     Layers,
     LayoutGrid,
     Library,
@@ -152,6 +153,24 @@ export const OTHERS_NAV_ITEMS: NavigationItem[] = [
                 : []),
         ],
     },
+]
+
+// Dashboard quick navigation only — not part of the sidebar. Layout is open to everyone.
+export const DASHBOARD_ONLY_NAV_ITEMS: NavigationItem[] = [
+    {
+        title: 'Layout',
+        labelId: labels.layout,
+        url: PATH.LAYOUT,
+        role: ROLE.BASICS,
+        icon: ImageIcon,
+    },
+]
+
+/** Everything the dashboard quick navigation is built from (filtered by role later). */
+export const QUICK_NAV_SOURCE_ITEMS: NavigationItem[] = [
+    ...NAV_ITEMS,
+    ...OTHERS_NAV_ITEMS,
+    ...DASHBOARD_ONLY_NAV_ITEMS,
 ]
 
 export const PROTECTED_PATHS = [
