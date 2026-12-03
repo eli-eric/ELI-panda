@@ -3,6 +3,7 @@ import {
     Cpu,
     CreditCard,
     Home,
+    Image as ImageIcon,
     Layers,
     LayoutGrid,
     Library,
@@ -129,6 +130,14 @@ export const NAV_ITEMS: NavigationItem[] = [
         role: ROLE.BASICS,
         icon: Cog,
     },
+    {
+        // facility layout — open to everyone
+        title: 'Layout',
+        labelId: labels.layout,
+        url: PATH.LAYOUT,
+        role: ROLE.BASICS,
+        icon: ImageIcon,
+    },
 ]
 
 export const OTHERS_NAV_ITEMS: NavigationItem[] = [
@@ -153,6 +162,9 @@ export const OTHERS_NAV_ITEMS: NavigationItem[] = [
         ],
     },
 ]
+
+/** Everything the dashboard quick navigation is built from (filtered by role later). */
+export const QUICK_NAV_SOURCE_ITEMS: NavigationItem[] = [...NAV_ITEMS, ...OTHERS_NAV_ITEMS]
 
 export const PROTECTED_PATHS = [
     PATH.DASHBOARD,

@@ -2,11 +2,12 @@ import { messages } from '@/i18n/src/messages'
 import { PATH } from '@/types/constants/paths'
 import { ROLE } from '@/types/constants/roles'
 
-import { NAV_ITEMS, OTHERS_NAV_ITEMS } from '../config'
+import { NAV_ITEMS, OTHERS_NAV_ITEMS, QUICK_NAV_SOURCE_ITEMS } from '../config'
 import { buildQuickNavItems } from '../quickNav'
 
-const ALL_ITEMS = [...NAV_ITEMS, ...OTHERS_NAV_ITEMS]
+const ALL_ITEMS = QUICK_NAV_SOURCE_ITEMS
 const ALL_ROLES = Object.values(ROLE)
+const SIDEBAR_URLS = [...NAV_ITEMS, ...OTHERS_NAV_ITEMS].map(item => item.url)
 
 describe('buildQuickNavItems', () => {
     it('lists every module from the sidebar config except the dashboard itself', () => {
@@ -21,6 +22,7 @@ describe('buildQuickNavItems', () => {
             PATH.ROOM_CARDS,
             PATH.PUBLICATIONS,
             PATH.SERVICES,
+            PATH.LAYOUT,
             PATH.CODEBOOKS,
             PATH.ADMIN_USERS,
         ])
@@ -38,7 +40,14 @@ describe('buildQuickNavItems', () => {
             i => i.title,
         )
 
-        expect(titles).toEqual(['Orders', 'Services', 'Codebooks'])
+        expect(titles).toEqual(['Orders', 'Services', 'Layout', 'Codebooks'])
+    })
+
+    it('offers Layout to every user (basics role), in the sidebar too', () => {
+        expect(buildQuickNavItems(ALL_ITEMS, [ROLE.BASICS]).map(i => i.url)).toContain(
+            PATH.LAYOUT,
+        )
+        expect(SIDEBAR_URLS).toContain(PATH.LAYOUT)
     })
 
     it('returns nothing without roles', () => {
