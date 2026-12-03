@@ -37,11 +37,25 @@ interface EmptyFolderCreateContext {
     parentLevel: SystemLevel | null | undefined
     // search / filters may be hiding subsystems that exist — not an empty folder
     hasNarrowedQuery: boolean
+    // direct-only hides deeper subsystems
+    directOnly: boolean
+    leavesCount: number
+    hasChildFolders: boolean
 }
 
+/** "Create subsystem" in the empty leaves panel: only for a truly empty folder. */
 export const canOfferCreateInEmptyFolder = ({
     canEdit,
     parentLevel,
     hasNarrowedQuery,
+    directOnly,
+    leavesCount,
+    hasChildFolders,
 }: EmptyFolderCreateContext) =>
-    canEdit && !hasNarrowedQuery && !!parentLevel && canCreateUnder(parentLevel)
+    canEdit &&
+    !hasNarrowedQuery &&
+    !directOnly &&
+    leavesCount === 0 &&
+    !hasChildFolders &&
+    !!parentLevel &&
+    canCreateUnder(parentLevel)

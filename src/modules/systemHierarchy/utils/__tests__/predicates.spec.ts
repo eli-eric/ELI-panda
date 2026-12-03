@@ -95,7 +95,14 @@ describe('canCreateUnderLeaf', () => {
 })
 
 describe('canOfferCreateInEmptyFolder', () => {
-    const base = { canEdit: true, parentLevel: SystemLevel.KeySystems, hasNarrowedQuery: false }
+    const base = {
+        canEdit: true,
+        parentLevel: SystemLevel.KeySystems,
+        hasNarrowedQuery: false,
+        directOnly: false,
+        leavesCount: 0,
+        hasChildFolders: false,
+    }
 
     it('true for an editor on a folder whose level allows children', () => {
         expect(canOfferCreateInEmptyFolder(base)).toBe(true)
@@ -108,6 +115,15 @@ describe('canOfferCreateInEmptyFolder', () => {
     it('false when the level allows no children or is unknown', () => {
         expect(canOfferCreateInEmptyFolder({ ...base, parentLevel: SystemLevel.Trash })).toBe(false)
         expect(canOfferCreateInEmptyFolder({ ...base, parentLevel: null })).toBe(false)
+    })
+
+    it('false in direct-only mode (deeper subsystems may exist)', () => {
+        expect(canOfferCreateInEmptyFolder({ ...base, directOnly: true })).toBe(false)
+    })
+
+    it('false when the folder has leaves or child folders', () => {
+        expect(canOfferCreateInEmptyFolder({ ...base, leavesCount: 2 })).toBe(false)
+        expect(canOfferCreateInEmptyFolder({ ...base, hasChildFolders: true })).toBe(false)
     })
 
     it('false when search / filters may be hiding existing subsystems', () => {
