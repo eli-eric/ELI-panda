@@ -21,7 +21,19 @@ const argValue = name => {
 
 const BASE_URL = argValue('--base-url') ?? process.env.DOCS_BASE_URL ?? 'http://localhost:5001'
 
-const isLoginPage = url => new URL(url).pathname === '/'
+const APP_ORIGIN = new URL(BASE_URL).origin
+
+// Logged in = back on the app (not the Microsoft login) and past the login page.
+const isBackInApp = url => {
+    const { origin, pathname } = new URL(url)
+    return origin === APP_ORIGIN && pathname !== '/' && !pathname.startsWith('/api/auth')
+}
+
+async function hasSession(context) {
+    const response = await context.request.get(`${BASE_URL}/api/auth/session`)
+    const session = await response.json().catch(() => ({}))
+    return Boolean(session?.user)
+}
 
 async function main() {
     const browser = await chromium.launch({ headless: false })
@@ -31,8 +43,11 @@ async function main() {
     await page.goto(BASE_URL)
     console.log(`Log in in the opened browser window (waiting up to ${LOGIN_TIMEOUT_MS / 60000} min)…`)
 
-    await page.waitForURL(url => !isLoginPage(url.toString()), { timeout: LOGIN_TIMEOUT_MS })
+    await page.waitForURL(url => isBackInApp(url.toString()), { timeout: LOGIN_TIMEOUT_MS })
     await page.waitForLoadState('networkidle')
+    if (!(await hasSession(context))) {
+        throw new Error('Back in the app, but no session was found. Run the login again.')
+    }
 
     await mkdir(path.dirname(STATE_PATH), { recursive: true })
     await context.storageState({ path: STATE_PATH })
