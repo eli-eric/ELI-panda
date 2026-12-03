@@ -33,7 +33,7 @@ A move is not a copy. The system keeps its identity, name, physical item, relati
 - **Drop target.** Any row in either table — including the same table.
 - **Hide / show.** The − button (*Hide systems window*) hides a table to give the other one the full width; + (*Show systems window*) brings it back.
 
-![Systems Moving with two tables side by side and drag handles next to the names](./images/moving-tables.png)
+![Systems Moving with a branch expanded in each table and drag handles next to the names](./images/moving-tables.png)
 
 ## Common workflows
 
@@ -52,7 +52,7 @@ Nothing announced for this module.
 
 > 🔧 *This section is for engineers reading the docs in the repo. The wiki generator strips it.*
 >
-> Save runs two GraphQL calls in sequence: `UpdateSystemMovingMutation` (name, location, responsible, zone — description is not sent) and then `MoveSystemMutation`, a custom resolver that replaces the `HAS_SUBSYSTEM` edge and writes `WAS_MOVED_FROM` on the old parent. They are not one transaction. See `src/server/apollo/resolvers/moveSystemResolver.ts`.
+> Save runs two GraphQL calls in sequence: `MoveSystemMutation` (a custom resolver that replaces the `HAS_SUBSYSTEM` edge and writes `WAS_MOVED_FROM` on the old parent) and then `UpdateSystemMovingMutation` (name, description, location, responsible, zone). They are not one transaction: a failed move saves nothing; a failed update leaves the system moved. See `src/server/apollo/resolvers/moveSystemResolver.ts`.
 
 ## Language
 

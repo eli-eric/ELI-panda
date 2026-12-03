@@ -2,7 +2,7 @@
 
 ## What this is for
 
-The **mask** on a system type is the template for generated system codes. When someone clicks **Generate** next to *System Code* on a system's *Detail* tab in the [Systems Explorer](../../systemHierarchy/README.md), the server takes the system's type, reads its mask, fills in the tokens from the system (zone, location, …) and saves the result as the system's code.
+The **mask** on a system type is the template for generated system codes. When someone clicks **Gen** (generate) next to *System Code* on a system's *Detail* tab in the [Systems Explorer](../../systemHierarchy/README.md), the server takes the system's type, reads its mask, fills in the tokens from the system (zone, location, …) and saves the result as the system's code.
 
 This page explains the tokens and how to plan a custom mask. You set the mask on the type in [Managing System Types](./managing-types.md).
 
@@ -56,7 +56,7 @@ A code built from `{LC}` or `{LN}` records where the system was when the code wa
 
 ## When generation runs
 
-Only when someone clicks **Generate** on a system — never automatically on create. *Generate* is disabled until the system has a *System Type*. If a value the mask needs is missing (for example the zone for `{ZC}`), the server refuses and an error toast appears on the *Detail* tab; set the value and try again.
+Only when someone clicks **Gen** on a system — never automatically on create. **Gen** is disabled until the system has a *System Type*. If a value the mask needs is missing (for example the zone for `{ZC}`), the server refuses and an error toast appears on the *Detail* tab; set the value and try again.
 
 ![Edit System Type dialog showing the Mask field](../images/edit-type-dialog.png)
 
@@ -73,7 +73,7 @@ Edit the *Mask* field in [Managing System Types](./managing-types.md). Patterns 
 ## What gets changed when you edit a mask
 
 **✅ Affected:**
-- The next **Generate** on any system of this type.
+- The next **Gen** on any system of this type.
 
 **❌ Not affected:**
 - Codes already generated. They are stored on the system and never recalculated.

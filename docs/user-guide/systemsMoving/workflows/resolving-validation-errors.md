@@ -31,25 +31,25 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 ![Error toast "System cannot be moved under itself or its sub-systems"](../images/move-error-toast.png)
 
-### 2. *Failed to update system: …*
+### 2. The move failed — *… was not moved and no changes were saved*
 
-**What you see.** After **Save**, a toast starting with *Failed to update system:* followed by the reason.
+**What you see.** After **Save**, a toast *System <name> was not moved and no changes were saved:* followed by the reason. The dialog stays open.
 
-**Why.** Saving the changed fields failed (for example a connection problem or an expired session). The system was **not** moved.
+**Why.** The move was refused — for example because someone else moved or deleted the system in the meantime, a connection problem, or an expired session. Nothing was changed.
 
-**What to do.** Read the reason, reload the page, and drag again. If it keeps failing, edit the fields in the Systems Explorer first and then move without changes.
+**What to do.** Read the reason, close the dialog, reload the page and check where the system is now. Then drag again.
 
-### 3. *Failed to move system: …*
+### 3. Moved, but the fields were not saved — *… but its field changes were not saved*
 
-**What you see.** After **Save**, a toast starting with *Failed to move system:* followed by the reason.
+**What you see.** A toast *System <name> was moved under <new parent>, but its field changes were not saved:* followed by the reason. The dialog closes.
 
-**Why.** The field changes were already saved, but the move itself failed — for example because someone else moved or deleted the system in the meantime.
+**Why.** The move worked; saving the changed fields afterwards failed.
 
-**What to do.** Reload the page and check where the system is now. Your field changes are kept; drag again to retry the move.
+**What to do.** The system is already in its new place. Open it in the Systems Explorer and apply the field changes there.
 
 ## Tips & gotchas
 
-- **Field changes and the move are saved separately.** If the move fails, changed fields stay changed.
+- **The move is saved first, the fields second.** A failed move changes nothing; a failed field save leaves the system moved with its old field values.
 - **Path tooltip.** Hovering a system's name shows its full path — the quickest way to check a target.
 - **A refused drop changes nothing.** The toast is the only effect.
 

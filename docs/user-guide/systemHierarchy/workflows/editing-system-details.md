@@ -23,12 +23,12 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 Click a field, change the value, then click outside it to save. **Escape** cancels. A toast confirms: *Saving...* → *Saved successfully* (or *Failed to save*). There is no Save button.
 
-![Detail tab with Name, System Code with Generate / Release, System Level, Folder (show in tree), System Type, Location, Zone, Attribute and Description](../images/detail-tab.png)
+![Detail tab with Name, System Code with Gen / Release, System Level, Folder (show in tree), System Type, Location, Zone, Attribute and Description](../images/detail-tab.png)
 
 | Field | How you edit it | Notes |
 |---|---|---|
 | **Name** | text | In the *Edit System* sheet it is the title at the top. |
-| **System Code** | **Generate** / **Release** buttons | See below. |
+| **System Code** | **Gen** (generate) / **Release** buttons | See below. |
 | **System Level** | dropdown | Only levels allowed under the parent — see below. |
 | **Folder (show in tree)** | switch | See [Organizing systems into folders](./folders.md). |
 | **System Type** | picker dialog | |
@@ -41,13 +41,13 @@ Empty fields show *None entered*.
 
 ### System code generation
 
-The **System Code** field has two action buttons next to it: **Generate** and **Release**.
+The **System Code** field has two action buttons next to it: **Gen** (generate) and **Release**.
 
-1. **Generate the code.** Click *Generate*. The code is built from the mask of the system's type (see [Understanding the code mask](../../systemTypeEdit/workflows/code-mask.md)) and saved.
+1. **Generate the code.** Click **Gen**. The code is built from the mask of the system's type (see [Understanding the code mask](../../systemTypeEdit/workflows/code-mask.md)) and saved.
 
-   ![System Code field with the Generate and Release buttons](../images/system-code-actions.png)
+   ![System Code field with the Gen and Release buttons](../images/system-code-actions.png)
 
-2. **Generate is disabled** until a *System Type* is set on the system. Hovering the disabled button shows *System Type is required to generate a code*.
+2. **Gen is disabled** until a *System Type* is set on the system. Hovering the disabled button shows *System Type is required to generate a code*.
 
 3. **Re-generating an existing code** asks first: *Replace existing system code? Current code "<old>" will be replaced with a new generated code. This action cannot be undone.*
 
@@ -75,7 +75,7 @@ The level drives colours in the tree and tables, and which levels new subsystems
 
 ## Tips & gotchas
 
-- **Generate before Release.** If you Release a code, the field is empty and Generate becomes available again — but Generate still requires a System Type.
+- **Gen after Release.** If you release a code, the field is empty and **Gen** becomes available again — but it still requires a System Type.
 - **Modal pickers stack.** When you open the System Type or Location picker, it opens on top of the detail view — close it via its own close button or the backdrop, not the browser back button.
 - **Errors come as toasts.** Watch for *Failed to save* and check the value.
 - **Setting the level to *Trash*** does not move or remove anything; it only changes the classification.

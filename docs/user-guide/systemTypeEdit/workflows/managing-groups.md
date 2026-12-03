@@ -2,7 +2,7 @@
 
 ## What this is for
 
-Groups are the top level of the system-type list: broad buckets that keep related types together. Add a group when a new area of hardware appears (a new diagnostics bench, a new control family), or rename one whose name has become misleading.
+Groups are the top level of the system-type list: broad buckets that keep related types together. Add a group when a new area of hardware appears (a new diagnostics bench, a new control family), rename one whose name has become misleading, or delete one that is no longer needed.
 
 Groups do not affect system codes. Codes come from the *code* and *mask* on each type.
 
@@ -41,14 +41,17 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 ### Delete a group
 
-**Delete Group** is in the same ⋮ menu and asks *Are you sure you want to delete <name>?* Today, confirming does **not** delete the group — nothing changes. If you need a group removed, ask an administrator.
+1. **Open the ⋮ menu** on the group row and choose **Delete Group**.
+2. **Confirm** *Are you sure you want to delete <name>?* with **Continue**. The toast shows *Deleting group...* → *Group <name> was deleted.*
 
-`[VIDEO PLACEHOLDER: 20s — Add Group with a new name → Save → select the new group and see the empty System Types panel → Edit Group to rename it → Save]`
+A group that still contains system types is **not** deleted: you see *Group <name> contains N system types — move or delete them first.* Delete its types first (see [Managing System Types](./managing-types.md)), then delete the group.
+
+`[VIDEO PLACEHOLDER: 20s — Add Group with a new name → Save → select the new group and see the empty System Types panel → Edit Group to rename it → Save → Delete Group on a group that still has types shows the "contains N system types" toast]`
 
 ## What gets changed
 
 **✅ Affected:**
-- The group's name, everywhere the group is shown.
+- The group's name, everywhere the group is shown, or the group itself when deleted.
 
 **❌ Not affected:**
 - Which type each system has. Renaming a group does not change system assignments.
@@ -57,7 +60,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 ## Limitations
 
 - **Name only.** A group has no other fields.
-- **No deleting.** See [Delete a group](#delete-a-group).
+- **Only empty groups can be deleted.** Delete the types first; types cannot be moved to another group.
 - **No reordering.** Groups appear in the order the server returns them.
 - **Types cannot change group.** A type stays in the group it was created in.
 

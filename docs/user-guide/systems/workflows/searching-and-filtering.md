@@ -53,7 +53,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 - **Several values in one field** match any of them; different fields must all match.
 - **Blank catalogue and order columns** mean the system has no physical item. Filter on those fields to find systems without hardware.
 - **Triage spares** by combining *Spare Parts Coverage* with *Importance* to find important systems with too few spares.
-- **Refresh doesn't reload today.** To see other people's changes, reload the browser page.
+- **Refresh** (circular arrow in the toolbar) reloads the list and any rows you have expanded, keeping your filters — use it to see other people's changes.
 
 ## Related
 

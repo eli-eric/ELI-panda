@@ -10,17 +10,17 @@ When a new class of hardware arrives, it starts here as a new system type.
 
 **Today's reality:**
 - `system-types-view` — open the page and browse groups and types. You can open a type's *Edit Type* dialog to read its code and mask, but every field is read-only.
-- `system-types-edit` — add and rename groups; add, edit and delete types.
-- The `admin` role alone does not open this page; admins need one of the two roles above.
+- `system-types-edit` — add, rename and delete groups; add, edit and delete types.
+- The `admin` role alone does not open this page, and the server accepts group and type changes only with `system-types-edit`. Admins who manage the list need that role too.
 
 **Personas (today):**
 
 | Persona | Role(s) | Can do |
 |---|---|---|
 | 👁️ **Viewer** | `system-types-view` | Browse groups, select a group to see its types, read each type's code, mask and system attribute |
-| 🛡️ **Type Editor** | `system-types-edit` | Everything a Viewer can do, plus add and rename groups, and add, edit and delete types |
+| 🛡️ **Type Editor** | `system-types-edit` | Everything a Viewer can do, plus add, rename and delete groups, and add, edit and delete types |
 
-> ℹ️ The sidebar entry **Systems → System Type Edit** is shown only to users who also have `systems-edit`. If you have one of the type roles but not `systems-edit`, open the page directly at `/system/type-edit`.
+> ℹ️ The sidebar entry **Systems → System Type Edit** is shown to users with `system-types-view` or `system-types-edit`. It sits in the *Systems* group, which needs `systems-view`; without it, open the page directly at `/system/type-edit`. The group and type lists are also read with `systems-view`, so in practice you need that role too.
 
 ## Key concepts
 
@@ -29,7 +29,7 @@ When a new class of hardware arrives, it starts here as a new system type.
 - **Code** — a short identifier for the type (a few letters or digits). It is inserted into the mask when a system code is generated.
 - **Mask** — the template for generated system codes. The default `{STC}{ZC}-{serial(3)}` means: type code, zone code, a hyphen, then a 3-digit running number. See [Understanding the code mask](./workflows/code-mask.md).
 - **System Attribute** — an optional value from the *System Attribute* codebook linked to the type.
-- **System code generation** — happens on a system's *Detail* tab with the **Generate** button (see *Editing system details* in the [Systems Explorer](../systemHierarchy/README.md)). This page defines the template; the Systems Explorer applies it.
+- **System code generation** — happens on a system's *Detail* tab with the **Gen** (generate) button (see *Editing system details* in the [Systems Explorer](../systemHierarchy/README.md)). This page defines the template; the Systems Explorer applies it.
 
 ## Layout
 
@@ -58,7 +58,7 @@ Nothing announced for this module.
 
 > 🔧 *This section is for engineers reading the docs in the repo. The wiki generator strips it.*
 >
-> The module is REST-backed. Groups: `GET /system/system-type-groups`, `POST /system/system-type-group`, `PUT /system/system-type-group/{uid}`. Types: `GET /system/system-type-group/{uid}/system-types`, `POST /system/system-type-group/{uid}/system-type`, `PUT /system/system-type-group/{groupUid}/system-type/{typeUid}`, `DELETE /system/system-type/{uid}`. There is no group delete call wired in the UI today. Code generation and mask parsing happen in the backend.
+> The module is REST-backed. Groups: `GET /system/system-type-groups`, `POST /system/system-type-group`, `PUT /system/system-type-group/{uid}`. Types: `GET /system/system-type-group/{uid}/system-types`, `POST /system/system-type-group/{uid}/system-type`, `PUT /system/system-type-group/{groupUid}/system-type/{typeUid}`, `DELETE /system/system-type/{uid}`. Group delete: `DELETE /system/system-type-group/{uid}` — the app refuses a group that still has types; the server answers 409 when it still holds types. Code generation and mask parsing happen in the backend.
 
 ## Language
 

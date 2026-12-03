@@ -28,13 +28,14 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 4. **Check the *Move System* dialog.** It shows:
    - **Target System:** the full path of the new parent — check it is the right one.
-   - **Name**, **Responsible Person**, **Control System Zone** and **Location**, pre-filled with the system's current values. Change them if the move calls for it (for example a new responsible person).
+   - **Name**, **Responsible Person**, **Control System Zone**, **Location** and **Description**, pre-filled with the system's current values. Change them if the move calls for it (for example a new responsible person).
    - **System Type** and **System Code**, read-only.
-   - **Description** — shown, but changes made here are **not saved**. Edit the description in the Systems Explorer instead.
 
    ![Move System dialog with the Target System path and the editable fields](../images/move-system-dialog.png)
 
-5. **Click *Save*.** The field changes are saved first, then the system is moved. The toast reads *System <name> was moved under <new parent>*, the dialog closes and both tables update.
+5. **Click *Save*.** The system is moved first, then your field changes are saved. The toast shows *Moving <name>...* → *System <name> was moved under <new parent>.*, the dialog closes and both tables update.
+
+   The two steps are not one transaction. If the **move** fails, nothing is saved and the dialog stays open. If the move works but saving the fields fails, the system stays moved and the toast says its field changes were not saved — apply them again in the Systems Explorer. See [Resolving move errors](./resolving-validation-errors.md).
 
    Click **Exit** instead to cancel; nothing is changed.
 
@@ -44,11 +45,11 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 **✅ Changed:**
 - The system's parent.
-- Name, responsible person, zone and location, if you changed them in the dialog.
+- Name, responsible person, zone, location and description, if you changed them in the dialog.
 - The system's history records the move (see *System Moves* in *Viewing change history* in the [Systems Explorer](../../systemHierarchy/README.md)).
 
 **✅ Kept:**
-- Code, type, level, description and all other fields.
+- Code, type, level and all other fields.
 - The physical item, attachments and people.
 - All relationships, including spare links and coverage.
 - Everything beneath the system — it moves along.
@@ -61,7 +62,6 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 - **One system per move.** For several at once, use [Systems Multi-Move](../../systemsMultiMove/README.md).
 - **No level check.** The move does not check the system-level rules used when creating systems. Make sure the new parent's level fits.
 - **No undo.** To reverse a move, drag the system back.
-- **Description is not saved** from the dialog.
 
 ## Tips & gotchas
 
