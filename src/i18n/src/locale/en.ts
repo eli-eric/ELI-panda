@@ -1507,6 +1507,8 @@ export const messages = {
         deniedTitle: "You're not responsible for this system.",
         deniedDescription:
             'You can still edit it — you will be asked to confirm once, and your changes are marked in history.',
+        deniedDescriptionNoConfirm:
+            'You can still edit it — your changes are marked in history as made outside your responsibility.',
         deniedResponsiblesTooltip: 'Show who is responsible for this system',
         deniedNoResponsibles: 'No responsible person is set for this system.',
         errorTitle: 'Could not verify your responsibility for this system.',

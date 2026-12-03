@@ -31,6 +31,13 @@ interface FeatureFlags {
      * Logs user context, request body, and response data
      */
     enableGraphqlLogging: boolean
+
+    /**
+     * Enable team-based responsibility features: Teams administration and the
+     * one-time "outside your responsibility" confirm before editing a system.
+     * The informational banner on the system stays visible regardless.
+     */
+    enableTeamResponsibility: boolean
 }
 
 export const featureFlags: FeatureFlags = {
@@ -38,6 +45,7 @@ export const featureFlags: FeatureFlags = {
     enableMutationLogging: false,
     enableSparePartsAssignment: !isProductionEnvironment(),
     enableGraphqlLogging: !isLocalEnvironment(),
+    enableTeamResponsibility: !isProductionEnvironment(),
 }
 
 /**

@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 
+import { isFeatureEnabled } from '@/config/featureFlags'
 import { confirmWithWarningModal } from '@/store/useWarningModalStore'
 
 import { ensureSystemCanEdit } from '../../hooks/useSystemCanEdit'
@@ -8,9 +9,11 @@ import { confirmSystemEdit, getOutsideResponsibilityNote } from '../confirmSyste
 
 jest.mock('../../hooks/useSystemCanEdit', () => ({ ensureSystemCanEdit: jest.fn() }))
 jest.mock('@/store/useWarningModalStore', () => ({ confirmWithWarningModal: jest.fn() }))
+jest.mock('@/config/featureFlags', () => ({ isFeatureEnabled: jest.fn() }))
 
 const mockEnsure = ensureSystemCanEdit as jest.Mock
 const mockConfirmModal = confirmWithWarningModal as jest.Mock
+const mockIsFeatureEnabled = isFeatureEnabled as jest.Mock
 
 const queryClient = {} as QueryClient
 const fm = (({ id }: { id: string }, values?: Record<string, unknown>) =>
@@ -26,10 +29,22 @@ const responsible = {
 
 beforeEach(() => {
     jest.clearAllMocks()
+    mockIsFeatureEnabled.mockReturnValue(true)
     useSystemEditConfirmationStore.getState().reset()
 })
 
 describe('confirmSystemEdit (soft lock)', () => {
+    it('never prompts while enableTeamResponsibility is off', async () => {
+        mockIsFeatureEnabled.mockReturnValue(false)
+        mockEnsure.mockResolvedValue({ result: false, responsibles: [responsible] })
+
+        await expect(confirmSystemEdit(queryClient, 'sys-1', fm)).resolves.toBe(true)
+        await expect(getOutsideResponsibilityNote(queryClient, 'sys-1', fm)).resolves.toBeNull()
+        expect(mockIsFeatureEnabled).toHaveBeenCalledWith('enableTeamResponsibility')
+        expect(mockConfirmModal).not.toHaveBeenCalled()
+        expect(mockEnsure).not.toHaveBeenCalled()
+    })
+
     it('proceeds without a prompt when the user is responsible', async () => {
         mockEnsure.mockResolvedValue({ result: true, responsibles: [] })
 
