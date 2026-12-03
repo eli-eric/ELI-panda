@@ -6,6 +6,7 @@ import { openItemAssignModal } from '@/modules/shared/form/itemAssign/item-assig
 import { openItemMoveModal } from '@/modules/shared/form/itemMoving/item-move.modal'
 import type { SystemDetail } from '@/modules/shared/system/system-detail'
 import { makeSystemDetail } from '@/testutils/factories/systemDetail'
+import { SystemLevel } from '@/types/constants/systemLevel'
 
 import { ActionsDropdown } from '../ActionsDropdown.comp'
 import { openSetMinimalSparesModal } from '../set-minimal-spares.modal'
@@ -18,6 +19,11 @@ jest.mock('@/modules/shared/form/itemAssign/item-assign.modal', () => ({
 }))
 jest.mock('../set-minimal-spares.modal', () => ({
     openSetMinimalSparesModal: jest.fn(),
+}))
+
+const mockCreateSubsystem = jest.fn()
+jest.mock('../../../hooks/useCreateSubsystemAction', () => ({
+    useCreateSubsystemAction: () => ({ handleCreateSubsystem: mockCreateSubsystem }),
 }))
 
 const mockAssignSpares = jest.fn()
@@ -59,6 +65,7 @@ const messages: Record<string, string> = {
     'systemHierarchy.detail.assignSpares': 'Assign Spares',
     'systemHierarchy.detail.setMinimalSpares': 'Set Minimal Spares',
     'systemHierarchy.detail.assignItem': 'Assign Item',
+    'systemHierarchy.detail.createSubsystem': 'Create subsystem',
 }
 
 const baseSystem = makeSystemDetail({ uid: 'sys-1', name: 'Test System', systemCode: 'SYS-001' })
@@ -174,5 +181,38 @@ describe('ActionsDropdown', () => {
         expect(screen.getByText('Move Item').closest('button')).toBeDisabled()
         expect(screen.getByText('Assign Spares').closest('button')).toBeDisabled()
         expect(screen.getByText('Set Minimal Spares').closest('button')).toBeDisabled()
+    })
+
+    describe('Create subsystem', () => {
+        const keySystem = makeSystemDetail({
+            ...baseSystem,
+            systemLevel: SystemLevel.KeySystems,
+        })
+
+        it('opens the create dialog under this system', () => {
+            renderDropdown(keySystem)
+            fireEvent.click(screen.getByText('Create subsystem'))
+            expect(mockCreateSubsystem).toHaveBeenCalledWith(
+                'sys-1',
+                'Test System',
+                SystemLevel.KeySystems,
+            )
+        })
+
+        it('is hidden when the level takes no children', () => {
+            renderDropdown(makeSystemDetail({ ...baseSystem, systemLevel: SystemLevel.Trash }))
+            expect(screen.queryByText('Create subsystem')).not.toBeInTheDocument()
+        })
+
+        it('is hidden without a system level', () => {
+            renderDropdown(baseSystem)
+            expect(screen.queryByText('Create subsystem')).not.toBeInTheDocument()
+        })
+
+        it('is disabled without the SYSTEM_EDIT role', () => {
+            mockHasEditRole.mockReturnValue(false)
+            renderDropdown(keySystem)
+            expect(screen.getByText('Create subsystem').closest('button')).toBeDisabled()
+        })
     })
 })

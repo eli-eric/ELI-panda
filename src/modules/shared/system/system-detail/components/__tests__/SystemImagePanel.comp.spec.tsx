@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 
 import { renderWithProviders } from '@/testutils/wrappers/renderWithProviders'
 
@@ -14,6 +14,15 @@ let mockState: {
 
 jest.mock('@/modules/shared/imageManager/utils/useImageAutoSave', () => ({
     useImageAutoSave: () => ({ ...mockState, uploadImages, deleteImage }),
+}))
+
+let mockCatalogueImages: Array<{ id: string; name: string; url: string }> = []
+const mockUseImages = jest.fn()
+jest.mock('@/modules/shared/imageManager/v2/hooks', () => ({
+    useImages: (params: unknown) => {
+        mockUseImages(params)
+        return { data: mockCatalogueImages, isLoading: false }
+    },
 }))
 
 const mockHasPermission = jest.fn()
@@ -36,6 +45,7 @@ const img = (id: string) => ({ id, name: `img-${id}`, url: `http://x/${id}.png`,
 beforeEach(() => {
     jest.clearAllMocks()
     mockState = { images: [], isLoading: false, isMutating: false }
+    mockCatalogueImages = []
     mockHasPermission.mockReturnValue(true)
 })
 
@@ -93,5 +103,35 @@ describe('SystemImagePanel', () => {
         mockHasPermission.mockReturnValue(false)
         renderWithProviders(<SystemImagePanel systemUid="s1" />)
         expect(screen.getByText(/no images available/i)).toBeInTheDocument()
+    })
+
+    describe('catalogue images', () => {
+        it('shows the catalogue item images read-only, labelled as from the catalogue', () => {
+            mockState.images = [img('1')]
+            mockCatalogueImages = [img('c1'), img('c2')]
+            renderWithProviders(<SystemImagePanel systemUid="s1" catalogueItemUid="ci-1" />)
+            expect(mockUseImages).toHaveBeenCalledWith({ itemType: 'catalogue', itemId: 'ci-1' })
+            const strip = screen.getByTestId('catalogue-images')
+            expect(strip).toHaveTextContent(/catalogue images/i)
+            expect(within(strip).getAllByRole('link')).toHaveLength(2)
+            expect(within(strip).queryByRole('button')).not.toBeInTheDocument()
+        })
+
+        it('shows catalogue images even when the system has none', () => {
+            mockCatalogueImages = [img('c1')]
+            renderWithProviders(<SystemImagePanel systemUid="s1" catalogueItemUid="ci-1" />)
+            expect(screen.getByTestId('catalogue-images')).toBeInTheDocument()
+        })
+
+        it('renders no catalogue strip without catalogue images', () => {
+            renderWithProviders(<SystemImagePanel systemUid="s1" catalogueItemUid="ci-1" />)
+            expect(screen.queryByTestId('catalogue-images')).not.toBeInTheDocument()
+        })
+
+        it('does not query catalogue images without a catalogue item', () => {
+            renderWithProviders(<SystemImagePanel systemUid="s1" />)
+            expect(mockUseImages).toHaveBeenCalledWith({ itemType: 'catalogue', itemId: undefined })
+            expect(screen.queryByTestId('catalogue-images')).not.toBeInTheDocument()
+        })
     })
 })

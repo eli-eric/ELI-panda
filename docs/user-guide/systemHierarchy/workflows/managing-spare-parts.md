@@ -32,7 +32,7 @@ Lists all systems flagged as a spare *for* the currently-selected system, plus t
 | Element | What it shows |
 |---|---|
 | (Icon) | Item-usage icon for the spare's physical item (in use, in storage, …). |
-| **Name** | Spare-part system name. |
+| **Name** | Spare-part system name, with its system code, location and part number in small grey text below (whichever are set). |
 | **Coverage badge** | Numeric coverage value for this individual spare, two decimals. |
 | **EUN badge** | Equipment Unique Number of the spare's physical item (only when the spare has an item assigned). |
 | **Use** | Opens the spare-swap wizard (tooltip *Use this spare part*). |
@@ -80,12 +80,13 @@ The item's identity, parameters (EUN, serial, condition status), notes, and serv
 
 The inverse view of *Spare Parts*. Lists the parent systems this system is registered as a spare for. Useful when you're looking at a spare system and want to know **what it could replace**.
 
-`[SCREENSHOT PLACEHOLDER: Spare For tab with two rows showing parent system icon, name, EUN badge, an arrow, and a trash icon]`
+`[SCREENSHOT PLACEHOLDER: Spare For tab with two rows showing parent system icon, name (one in red) with code · location · part number below, EUN badge, an arrow, and a trash icon]`
 
 **Each row shows:**
 
 - Item-usage icon for the parent system's physical item.
-- Parent system name.
+- Parent system name — shown in **red** when that system's spare coverage is below 100 % (it lacks spares, so this one matters).
+- Below the name, in small grey text: the parent's system code, location and part number (whichever are set).
 - EUN badge (if the parent has a physical item attached).
 - A right-pointing arrow indicating the row is clickable.
 - A trash icon (right-aligned) to remove this designation.
