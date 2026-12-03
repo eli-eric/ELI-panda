@@ -4,11 +4,11 @@ import { useIntl } from 'react-intl'
 import { Card, CardContent } from '@/components/ui/card'
 import { useAccessControl } from '@/hooks/useAccessControl'
 import { message } from '@/i18n/src/messages'
+import { CatalogueStatisticsContainer } from '@/modules/catalogueItem/components/statistics/CatalogueStatistics.cont'
 import FileManager from '@/modules/shared/fileManager/FileManager'
 import { FILE_TYPE } from '@/modules/shared/fileManager/types'
 import { ROLE } from '@/types/constants/roles'
 
-import { CatalogueStatisticsSection } from './components/CatalogueStatisticsSection.cont'
 import { DashboardFooter } from './components/DashboardFooter.comp'
 import { QuickNavigationContainer } from './components/QuickNavigation.cont'
 import { RecentlyVisitedContainer } from './components/RecentlyVisited.cont'
@@ -32,7 +32,7 @@ export const DashboardContainer: FC = () => {
                     />
                 </CardContent>
             </Card>
-            <CatalogueStatisticsSection />
+            <CatalogueStatisticsContainer />
             <DashboardFooter />
         </div>
     )

@@ -42,7 +42,7 @@ describe('DashboardContainer', () => {
             'recently-visited',
             'quick-navigation',
             'general-files-stub',
-            'catalogue-statistics-section',
+            'catalogue-statistics-stub',
             'dashboard-footer',
         ]
         const nodes = ids.map(id => screen.getByTestId(id))

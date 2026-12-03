@@ -462,7 +462,6 @@ export const messages = {
         },
         quickNavigation: 'Quick navigation',
         generalFiles: 'GENERAL FILES',
-        catalogueStatistics: 'Catalogue statistics',
         supportFeedback: 'Support / Feedback',
     },
     cataloguePage: {
