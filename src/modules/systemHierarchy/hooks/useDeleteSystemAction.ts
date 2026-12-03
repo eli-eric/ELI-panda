@@ -37,7 +37,12 @@ type PhysicalItemConflict = {
     itemName: string
 }
 
-export const useDeleteSystemAction = () => {
+interface UseDeleteSystemActionOptions {
+    /** after a successful delete (e.g. the graph drops the node and refetches) */
+    onDeleted?: (uid: string) => void
+}
+
+export const useDeleteSystemAction = ({ onDeleted }: UseDeleteSystemActionOptions = {}) => {
     const { formatMessage: fm } = useIntl()
     const queryClient = useQueryClient()
     const canEdit = usePermission([ROLE.SYSTEM_EDIT])
@@ -94,6 +99,7 @@ export const useDeleteSystemAction = () => {
                     loading: fm({ id: messages.deleting }),
                     success: () => {
                         if (isOpenOrAncestor(uid)) clearSelection()
+                        onDeleted?.(uid)
                         return fm({ id: messages.success }, createMessageValues({ name }))
                     },
                     error: (error: AxiosError) => {
@@ -119,6 +125,7 @@ export const useDeleteSystemAction = () => {
             isOpenOrAncestor,
             clearSelection,
             buildConflictMessage,
+            onDeleted,
         ],
     )
 

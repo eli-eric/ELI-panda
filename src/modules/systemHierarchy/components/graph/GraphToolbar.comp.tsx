@@ -1,4 +1,4 @@
-import { ChevronDown, RotateCcw, Search } from 'lucide-react'
+import { ChevronDown, RefreshCw, RotateCcw, Search } from 'lucide-react'
 import type { FC, ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 
@@ -18,6 +18,7 @@ import {
     SelectValue,
 } from '@/components/ui/select'
 import { message } from '@/i18n/src/messages'
+import { cn } from '@/lib/utils'
 
 import type { RelationshipType } from '../../types/graph'
 import { RELATIONSHIP_TYPE_LABELS, RELATIONSHIP_TYPES } from '../../types/graph'
@@ -33,6 +34,9 @@ interface GraphToolbarProps {
     onResetFilters: () => void
     systemTypes: string[]
     systemLevels: string[]
+    /** manual refetch of the graph (root + expanded nodes) */
+    onRefresh?: () => void
+    isRefreshing?: boolean
     children?: ReactNode
 }
 
@@ -49,6 +53,8 @@ export const GraphToolbar: FC<GraphToolbarProps> = ({
     onResetFilters,
     systemTypes,
     systemLevels,
+    onRefresh,
+    isRefreshing = false,
     children,
 }) => {
     const { formatMessage: fm } = useIntl()
@@ -162,7 +168,23 @@ export const GraphToolbar: FC<GraphToolbarProps> = ({
                 <RotateCcw className="h-3.5 w-3.5" />
             </Button>
 
-            <div className="ml-auto flex items-center gap-2">{children}</div>
+            <div className="ml-auto flex items-center gap-2">
+                {onRefresh && (
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={onRefresh}
+                        disabled={isRefreshing}
+                        aria-label={fm({ id: message.systemHierarchy.graph.actions.refresh })}
+                        title={fm({ id: message.systemHierarchy.graph.actions.refresh })}
+                        className="h-8"
+                        data-testid="graph-refresh"
+                    >
+                        <RefreshCw className={cn('h-3.5 w-3.5', isRefreshing && 'animate-spin')} />
+                    </Button>
+                )}
+                {children}
+            </div>
         </div>
     )
 }

@@ -23,6 +23,7 @@ interface UseRelationshipGraphScopesResult {
     loadMoreLoading: Record<string, boolean>
     expandedScopeUids: string[]
     registerExpandedScopeUid: (uid: string) => void
+    unregisterExpandedScopeUid: (uid: string) => void
     setActiveScopeKey: (scopeKey: string | null) => void
     setNodeScopeMeta: (uid: string, meta?: RelationshipGraphMeta) => void
     setNodeScopesMeta: (nodeScopes: Record<string, RelationshipGraphMeta | undefined>) => void
@@ -81,6 +82,11 @@ export const useRelationshipGraphScopes = ({
         setExpandedScopeUids(prev => (prev.includes(uid) ? prev : [...prev, uid]))
     }, [])
 
+    // a deleted system's scope must not be re-fetched (404) by the expanded-scope reload
+    const unregisterExpandedScopeUid = useCallback((uid: string) => {
+        setExpandedScopeUids(prev => prev.filter(scopeUid => scopeUid !== uid))
+    }, [])
+
     const setNodeScopeMeta = useCallback((uid: string, meta?: RelationshipGraphMeta) => {
         const scopeKey = toNodeScopeKey(uid)
         setScopeStates(prev => ({
@@ -129,6 +135,7 @@ export const useRelationshipGraphScopes = ({
             loadMoreLoading,
             expandedScopeUids,
             registerExpandedScopeUid,
+            unregisterExpandedScopeUid,
             setActiveScopeKey,
             setNodeScopeMeta,
             setNodeScopesMeta,
@@ -141,6 +148,7 @@ export const useRelationshipGraphScopes = ({
             loadMoreLoading,
             expandedScopeUids,
             registerExpandedScopeUid,
+            unregisterExpandedScopeUid,
             setActiveScopeKey,
             setNodeScopeMeta,
             setNodeScopesMeta,

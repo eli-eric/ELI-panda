@@ -6,6 +6,8 @@ import {
     canCreateUnderLeaf,
     canOfferCreateInEmptyFolder,
     collectConvertibleToLeafUids,
+    collectTreeNodeUids,
+    getGraphNodeFlagState,
     hasPhysicalItem,
     hasSpareFor,
     hasSpareParts,
@@ -151,5 +153,70 @@ describe('collectConvertibleToLeafUids', () => {
         ]
 
         expect([...collectConvertibleToLeafUids(tree)].sort()).toEqual(['deep', 'empty'])
+    })
+})
+
+describe('collectTreeNodeUids', () => {
+    it('collects every uid in the tree', () => {
+        const tree = [
+            {
+                uid: 'r',
+                name: 'r',
+                systemLevel: SystemLevel.KeySystems,
+                hasLeafChildren: false,
+                children: [
+                    {
+                        uid: 'c',
+                        name: 'c',
+                        systemLevel: SystemLevel.KeySystems,
+                        hasLeafChildren: false,
+                        children: [],
+                    },
+                ],
+            },
+        ]
+        expect([...collectTreeNodeUids(tree)].sort()).toEqual(['c', 'r'])
+    })
+})
+
+describe('getGraphNodeFlagState', () => {
+    const ctx = {
+        isHierarchyReady: true,
+        treeNodeUids: new Set(['root', 'folder', 'busy']),
+        convertibleToLeafUids: new Set(['folder']),
+    }
+
+    it('an end system (not in the tree) can become a folder, not a leaf', () => {
+        expect(getGraphNodeFlagState('leaf', ctx)).toEqual({
+            isKnown: true,
+            canConvertToFolder: true,
+            canConvertToLeaf: false,
+        })
+    })
+
+    it('an empty non-root folder can become a leaf', () => {
+        expect(getGraphNodeFlagState('folder', ctx)).toEqual({
+            isKnown: true,
+            canConvertToFolder: false,
+            canConvertToLeaf: true,
+        })
+    })
+
+    it('roots and nodes with subsystems can do neither', () => {
+        for (const uid of ['root', 'busy']) {
+            expect(getGraphNodeFlagState(uid, ctx)).toEqual({
+                isKnown: true,
+                canConvertToFolder: false,
+                canConvertToLeaf: false,
+            })
+        }
+    })
+
+    it('is unknown (both disabled) until the hierarchy has loaded', () => {
+        expect(getGraphNodeFlagState('leaf', { ...ctx, isHierarchyReady: false })).toEqual({
+            isKnown: false,
+            canConvertToFolder: false,
+            canConvertToLeaf: false,
+        })
     })
 })

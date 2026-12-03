@@ -182,6 +182,19 @@ export const createRelationshipPayloadSchema = z.object({
     description: z.string().optional(),
 })
 
+/** Hierarchy actions of one graph node, bound to it (see `useGraphHierarchyActions`). */
+export interface GraphNodeHierarchyMenu {
+    canEdit: boolean
+    canCreate: boolean
+    // false while the hierarchy tree (source of the folder flag) is loading
+    isFlagKnown: boolean
+    canConvertToFolder: boolean
+    canConvertToLeaf: boolean
+    onCreateSubsystem: () => void
+    onConvertToFolder: () => void
+    onConvertToLeaf: () => void
+}
+
 // --- Inferred types ---
 export type RelationshipGraphNode = z.infer<typeof relationshipGraphNodeSchema>
 export type RelationshipGraphEdge = z.infer<typeof relationshipGraphEdgeSchema>

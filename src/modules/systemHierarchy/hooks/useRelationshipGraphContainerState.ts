@@ -8,6 +8,8 @@ import { isNodeScopeKey, toGraphScopeKey } from '../utils/graphScope'
 import { useRelationshipGraph } from './queries/useRelationshipGraph'
 import { useDeleteSystemAction } from './useDeleteSystemAction'
 import type { GraphFiltersApi } from './useGraphFilters'
+import { useGraphHierarchyActions } from './useGraphHierarchyActions'
+import { useGraphMutationRefresh } from './useGraphMutationRefresh'
 import { useHierarchyNavigation } from './useHierarchyNavigation'
 import { useRelationshipGraphApiQuery } from './useRelationshipGraphApiQuery'
 import { useRelationshipGraphExpansionActions } from './useRelationshipGraphExpansionActions'
@@ -80,6 +82,7 @@ export const useRelationshipGraphContainerState = ({
         loadMoreLoading,
         expandedScopeUids,
         registerExpandedScopeUid,
+        unregisterExpandedScopeUid,
         setActiveScopeKey,
         setNodeScopeMeta,
         setNodeScopesMeta,
@@ -118,16 +121,15 @@ export const useRelationshipGraphContainerState = ({
         loadMoreLoading,
     })
 
-    const { handleContextMenuChange, handleViewDetail, handleNodeClick, handleEdgeClick } =
-        useRelationshipGraphInteractions({
-            mergedNodes,
-            mergedEdges,
-            selectLeaf,
-            openSystemEdit,
-            openModal,
-        })
+    const { handleViewDetail, handleEdit, handleEdgeClick } = useRelationshipGraphInteractions({
+        mergedNodes,
+        mergedEdges,
+        selectLeaf,
+        openSystemEdit,
+        openModal,
+    })
 
-    const { handleExpand, handleLoadMore, handleNodeLoadMore } =
+    const { handleExpand, handleLoadMore, handleNodeLoadMore, refreshGraph } =
         useRelationshipGraphExpansionActions({
             apiFilterQuery,
             initialScopeQuery,
@@ -150,7 +152,19 @@ export const useRelationshipGraphContainerState = ({
     const { copiedSystemUid, canEdit, handleCopySystem, handlePasteSystem } = useSystemCopyPaste({
         onExpandNode: handleExpand,
     })
-    const { handleDeleteSystem } = useDeleteSystemAction()
+
+    // graph mutations stay in the graph and keep its expansion state in step
+    const { handleSystemCreated, handleSystemDeleted } = useGraphMutationRefresh({
+        expandedNodes,
+        expandedEdges,
+        setExpanded,
+        unregisterExpandedScopeUid,
+        handleExpand,
+        refreshGraph,
+        onGraphChanged,
+    })
+    const { getHierarchyMenu } = useGraphHierarchyActions({ onCreated: handleSystemCreated })
+    const { handleDeleteSystem } = useDeleteSystemAction({ onDeleted: handleSystemDeleted })
 
     const { layoutMode, systemLevels, rfNodes, rfEdges, handleLayoutChange } =
         useRelationshipGraphFlow({
@@ -162,7 +176,8 @@ export const useRelationshipGraphContainerState = ({
             onExpand: handleExpand,
             onNodeLoadMore: handleNodeLoadMore,
             onViewDetail: handleViewDetail,
-            onContextMenuChange: handleContextMenuChange,
+            onEdit: handleEdit,
+            getHierarchyMenu,
             onCopySystem: canEdit ? handleCopySystem : undefined,
             onPasteSystem: canEdit ? handlePasteSystem : undefined,
             onDeleteSystem: canEdit ? handleDeleteSystem : undefined,
@@ -186,6 +201,8 @@ export const useRelationshipGraphContainerState = ({
             onSystemTypeChange: setSystemType,
             onToggleRelationshipType: toggleRelationshipType,
             onResetFilters: resetFilters,
+            onRefresh: () => void refreshGraph(),
+            isRefreshing: isFetching,
         }),
         [
             filters,
@@ -198,6 +215,8 @@ export const useRelationshipGraphContainerState = ({
             setSystemType,
             toggleRelationshipType,
             resetFilters,
+            refreshGraph,
+            isFetching,
         ],
     )
 
@@ -214,7 +233,6 @@ export const useRelationshipGraphContainerState = ({
             showBackToGraph: isNodeScopeKey(activeScopeKey ?? graphScopeKey),
             onBackToGraph,
             onLoadMore: handleLoadMore,
-            onNodeClick: handleNodeClick,
             onEdgeClick: handleEdgeClick,
         }),
         [
@@ -231,7 +249,6 @@ export const useRelationshipGraphContainerState = ({
             graphScopeKey,
             onBackToGraph,
             handleLoadMore,
-            handleNodeClick,
             handleEdgeClick,
         ],
     )

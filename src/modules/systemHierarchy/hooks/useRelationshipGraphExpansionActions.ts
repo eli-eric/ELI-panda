@@ -46,6 +46,7 @@ interface UseRelationshipGraphExpansionActionsResult {
     handleExpand: (uid: string, forceRefresh?: boolean) => Promise<void>
     handleLoadMore: (type: string) => void
     handleNodeLoadMore: (uid: string) => void
+    refreshGraph: () => Promise<void>
 }
 
 export const useRelationshipGraphExpansionActions = ({
@@ -80,18 +81,17 @@ export const useRelationshipGraphExpansionActions = ({
         [queryClient],
     )
 
-    useEffect(() => {
-        if (expandedScopeUids.length === 0) return
-
-        let cancelled = false
-
-        const reloadExpandedScopes = async () => {
+    // Re-fetches every expanded node scope and replaces the expansion state with the
+    // result, so created / deleted systems show up / drop out.
+    const reloadExpandedScopes = useCallback(
+        async (isCancelled: () => boolean = () => false) => {
+            if (expandedScopeUids.length === 0) return
             try {
                 const results = await Promise.all(
                     expandedScopeUids.map(uid => fetchGraphData(uid, initialScopeQuery)),
                 )
 
-                if (cancelled) return
+                if (isCancelled()) return
 
                 const seenNodes = new Set<string>()
                 const seenEdges = new Set<string>()
@@ -124,7 +124,7 @@ export const useRelationshipGraphExpansionActions = ({
                 setNodeScopesMeta(nextNodeScopes)
                 onGraphChanged()
             } catch (error) {
-                if (cancelled) return
+                if (isCancelled()) return
 
                 toast.error(
                     error instanceof Error
@@ -132,21 +132,31 @@ export const useRelationshipGraphExpansionActions = ({
                         : 'Failed to reload expanded graph',
                 )
             }
-        }
+        },
+        [
+            expandedScopeUids,
+            fetchGraphData,
+            initialScopeQuery,
+            onGraphChanged,
+            setGraphExpanded,
+            setNodeScopesMeta,
+        ],
+    )
 
-        void reloadExpandedScopes()
-
+    useEffect(() => {
+        let cancelled = false
+        void reloadExpandedScopes(() => cancelled)
         return () => {
             cancelled = true
         }
-    }, [
-        expandedScopeUids,
-        fetchGraphData,
-        initialScopeQuery,
-        onGraphChanged,
-        setGraphExpanded,
-        setNodeScopesMeta,
-    ])
+    }, [reloadExpandedScopes])
+
+    /** Manual / post-mutation refresh: refetch the root graph and every expanded scope. */
+    const refreshGraph = useCallback(async () => {
+        await queryClient.invalidateQueries({ queryKey: [RELATIONSHIP_GRAPH_QUERY_KEY] })
+        await reloadExpandedScopes()
+        onGraphChanged()
+    }, [queryClient, reloadExpandedScopes, onGraphChanged])
 
     const loadMoreForScope = useCallback(
         async (scopeKey: string, type: string) => {
@@ -262,5 +272,6 @@ export const useRelationshipGraphExpansionActions = ({
         handleExpand,
         handleLoadMore,
         handleNodeLoadMore,
+        refreshGraph,
     }
 }

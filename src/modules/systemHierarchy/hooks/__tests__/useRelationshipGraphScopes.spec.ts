@@ -31,6 +31,16 @@ describe('useRelationshipGraphScopes', () => {
         expect(result.current.scopeStates['graph:g-1']).toBeDefined()
     })
 
+    it('unregisterExpandedScopeUid drops a deleted node scope', () => {
+        const { result } = renderHook(() => useRelationshipGraphScopes(baseProps))
+        act(() => {
+            result.current.registerExpandedScopeUid('a')
+            result.current.registerExpandedScopeUid('b')
+        })
+        act(() => result.current.unregisterExpandedScopeUid('a'))
+        expect(result.current.expandedScopeUids).toEqual(['b'])
+    })
+
     it('registerExpandedScopeUid dedupes added uid', () => {
         const { result } = renderHook(() => useRelationshipGraphScopes(baseProps))
         act(() => {

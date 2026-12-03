@@ -263,4 +263,14 @@ describe('useDeleteSystemAction', () => {
 
         expect(mutateAsync).toHaveBeenCalledWith({ uid: 'leaf-1', parentUid: 'selected' })
     })
+
+    it('notifies onDeleted after a successful delete', async () => {
+        const onDeleted = jest.fn()
+        const { result } = renderHook(() => useDeleteSystemAction({ onDeleted }))
+
+        await act(async () => result.current.handleDeleteSystem('sys-1', 'Pump A'))
+        getToastHandlers().success()
+
+        expect(onDeleted).toHaveBeenCalledWith('sys-1')
+    })
 })

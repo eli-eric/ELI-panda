@@ -96,4 +96,16 @@ describe('useCreateSubsystemAction', () => {
             expect.arrayContaining(['root', 'p-1']),
         )
     })
+
+    it('hands the created system to a caller-provided onCreated instead of navigating', () => {
+        const onCreated = jest.fn()
+        renderHook(() => useCreateSubsystemAction({ onCreated }))
+        const created = makeSystemDetail({ uid: 'new', isTreeNode: true })
+
+        getOnCreated()(created)
+
+        expect(onCreated).toHaveBeenCalledWith(created)
+        expect(selectParent).not.toHaveBeenCalled()
+        expect(selectLeaf).not.toHaveBeenCalled()
+    })
 })

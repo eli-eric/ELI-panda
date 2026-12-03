@@ -14,11 +14,16 @@ const toNavigationHint = (created: SystemDetail) => ({
     parentPath: created.parentPath,
 })
 
+interface UseCreateSubsystemActionOptions {
+    /** replaces the default navigation (e.g. the graph stays put and expands instead) */
+    onCreated?: (created: SystemDetail) => void
+}
+
 /**
- * Explorer entry to the shared Create System dialog: a new folder is selected in the
- * tree (its leaves panel), a new end system becomes the open detail.
+ * Explorer entry to the shared Create System dialog: by default a new folder is selected
+ * in the tree (its leaves panel), a new end system becomes the open detail.
  */
-export const useCreateSubsystemAction = () => {
+export const useCreateSubsystemAction = ({ onCreated }: UseCreateSubsystemActionOptions = {}) => {
     const { selectLeaf, selectParent } = useHierarchyNavigation()
     const expandNodes = useHierarchyStore(state => state.expandNodes)
     const handleCreated = useCallback(
@@ -30,7 +35,7 @@ export const useCreateSubsystemAction = () => {
         },
         [selectLeaf, selectParent, expandNodes],
     )
-    const openCreateSystem = useCreateSystemDialog({ onCreated: handleCreated })
+    const openCreateSystem = useCreateSystemDialog({ onCreated: onCreated ?? handleCreated })
 
     const handleCreateSubsystem = useCallback(
         (parentUid: string, parentName: string, parentLevel: SystemLevel) =>
