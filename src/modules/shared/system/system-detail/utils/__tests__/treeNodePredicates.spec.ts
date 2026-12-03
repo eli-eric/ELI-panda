@@ -9,20 +9,20 @@ const withChildren = (count: number) => ({
 
 describe('isTreeNodeLocked', () => {
     it('locks a folder that has subsystems', () => {
-        expect(isTreeNodeLocked(makeSystemDetail({ isTreeNode: true, statistics: withChildren(2) }))).toBe(
-            true,
-        )
+        expect(
+            isTreeNodeLocked(makeSystemDetail({ isTreeNode: true, statistics: withChildren(2) })),
+        ).toBe(true)
     })
 
     it('does not lock an empty folder', () => {
-        expect(isTreeNodeLocked(makeSystemDetail({ isTreeNode: true, statistics: withChildren(0) }))).toBe(
-            false,
-        )
+        expect(
+            isTreeNodeLocked(makeSystemDetail({ isTreeNode: true, statistics: withChildren(0) })),
+        ).toBe(false)
     })
 
     it('does not lock a leaf (turning it on is always allowed)', () => {
-        expect(isTreeNodeLocked(makeSystemDetail({ isTreeNode: false, statistics: withChildren(3) }))).toBe(
-            false,
-        )
+        expect(
+            isTreeNodeLocked(makeSystemDetail({ isTreeNode: false, statistics: withChildren(3) })),
+        ).toBe(false)
     })
 })

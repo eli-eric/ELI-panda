@@ -35,7 +35,9 @@ describe('SystemTreeNodeField', () => {
 
     it('saves isTreeNode through the system patch', async () => {
         setup()
-        renderWithProviders(<SystemTreeNodeField system={makeSystemDetail({ isTreeNode: false })} />)
+        renderWithProviders(
+            <SystemTreeNodeField system={makeSystemDetail({ isTreeNode: false })} />,
+        )
 
         fireEvent.click(screen.getByRole('switch'))
 
