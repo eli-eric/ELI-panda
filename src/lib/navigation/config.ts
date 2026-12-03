@@ -12,20 +12,26 @@ import {
 } from 'lucide-react'
 
 import { isFeatureEnabled } from '@/config/featureFlags'
+import { message } from '@/i18n/src/messages'
 import { PATH } from '@/types/constants/paths'
 import { ROLE } from '@/types/constants/roles'
 
 import type { NavigationItem } from './types'
 
+const labels = message.common.navigation.items
+
 export const NAV_ITEMS: NavigationItem[] = [
     {
         title: 'Dashboard',
+        labelId: labels.dashboard,
         url: PATH.DASHBOARD,
         role: ROLE.BASICS,
         icon: Home,
     },
     {
         title: 'Systems',
+        labelId: labels.systems,
+        quickNavUrl: PATH.SYSTEMS_EXPLORER,
         url: PATH.SYSTEMS,
         role: ROLE.SYSTEMS_VIEW,
         icon: LayoutGrid,
@@ -49,6 +55,7 @@ export const NAV_ITEMS: NavigationItem[] = [
     },
     {
         title: 'Control Systems',
+        labelId: labels.controlSystems,
         url: PATH.CONTROL_SYSTEMS,
         role: ROLE.CONTROL_SYSTEMS_VIEW,
         icon: Cpu,
@@ -67,6 +74,8 @@ export const NAV_ITEMS: NavigationItem[] = [
     },
     {
         title: 'Catalogue',
+        labelId: labels.catalogue,
+        quickNavUrl: PATH.CATALOGUE_EXPLORER,
         url: PATH.CATALOGUE,
         role: ROLE.CATALOGUE_VIEW,
         icon: Layers,
@@ -77,18 +86,21 @@ export const NAV_ITEMS: NavigationItem[] = [
     },
     {
         title: 'Orders',
+        labelId: labels.orders,
         url: PATH.ORDERS,
         role: ROLE.ORDERS_VIEW,
         icon: ShoppingCart,
     },
     {
         title: 'Room Cards',
+        labelId: labels.roomCards,
         url: PATH.ROOM_CARDS,
         role: ROLE.ROOM_CARD_VIEW,
         icon: CreditCard,
     },
     {
         title: 'Publications',
+        labelId: labels.publications,
         url: PATH.PUBLICATIONS,
         role: ROLE.PUBLICATIONS_VIEW,
         icon: Library,
@@ -112,6 +124,7 @@ export const NAV_ITEMS: NavigationItem[] = [
     },
     {
         title: 'Services',
+        labelId: labels.services,
         url: PATH.SERVICES,
         role: ROLE.BASICS,
         icon: Cog,
@@ -121,12 +134,14 @@ export const NAV_ITEMS: NavigationItem[] = [
 export const OTHERS_NAV_ITEMS: NavigationItem[] = [
     {
         title: 'Codebooks',
+        labelId: labels.codebooks,
         url: PATH.CODEBOOKS,
         role: ROLE.BASICS,
         icon: Table,
     },
     {
         title: 'Administration',
+        labelId: labels.administration,
         url: PATH.ADMIN_USERS,
         role: ROLE.ADMIN,
         icon: Users,

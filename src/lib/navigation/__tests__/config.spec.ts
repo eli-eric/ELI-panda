@@ -1,6 +1,7 @@
+import { messages } from '@/i18n/src/messages'
 import { ROLE } from '@/types/constants/roles'
 
-import { NAV_ITEMS } from '../config'
+import { NAV_ITEMS, OTHERS_NAV_ITEMS } from '../config'
 
 describe('NAV_ITEMS', () => {
     it('is a non-empty array', () => {
@@ -40,5 +41,12 @@ describe('NAV_ITEMS', () => {
         const titles = systems?.items?.map(s => s.title)
         expect(titles).toContain('Explorer')
         expect(titles).toContain('Moving')
+    })
+
+    it('every root item (incl. others) has a translated label', () => {
+        ;[...NAV_ITEMS, ...OTHERS_NAV_ITEMS].forEach(item => {
+            expect(item.labelId).toBeDefined()
+            expect(messages.en[item.labelId as string]).toBe(item.title)
+        })
     })
 })
