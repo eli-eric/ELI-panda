@@ -57,6 +57,43 @@ describe('QuickInfoSidebar', () => {
         expect(screen.getAllByTestId('section').length).toBe(2)
     })
 
+    describe('catalogue identity', () => {
+        const physicalItem = {
+            uid: 'p-1',
+            catalogueItem: {
+                uid: 'ci-1',
+                name: 'Turbo pump',
+                supplier: { uid: 'sup-1', name: 'Pfeiffer Vacuum' },
+            },
+        }
+
+        it('links the catalogue item to the Catalogue Explorer', () => {
+            renderWithProviders(
+                <QuickInfoSidebar system={{ statistics: {}, physicalItem } as any} />,
+            )
+            expect(screen.getByRole('link', { name: 'Turbo pump' })).toHaveAttribute(
+                'href',
+                expect.stringContaining('item=ci-1'),
+            )
+        })
+
+        it('shows the manufacturer / supplier', () => {
+            renderWithProviders(
+                <QuickInfoSidebar system={{ statistics: {}, physicalItem } as any} />,
+            )
+            expect(screen.getByTestId('item-Manufacturer / supplier')).toHaveTextContent(
+                'Pfeiffer Vacuum',
+            )
+        })
+
+        it('falls back to N/A without a catalogue item', () => {
+            renderWithProviders(
+                <QuickInfoSidebar system={{ statistics: {}, physicalItem: { uid: 'p-1' } } as any} />,
+            )
+            expect(screen.getByTestId('item-Catalogue item')).toHaveTextContent('N/A')
+        })
+    })
+
     describe('spare parts statistics', () => {
         const renderWithStatistics = (statistics: Record<string, number>) => {
             renderWithProviders(<QuickInfoSidebar system={{ statistics } as any} />)

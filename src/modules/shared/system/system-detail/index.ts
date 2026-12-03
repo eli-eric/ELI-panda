@@ -1,5 +1,6 @@
 // REST read model + write hooks + inline field sections for a single system.
 // Consumed by the Systems Explorer (systemHierarchy) and the Edit System sheet.
+export { CatalogueItemFields } from './components/CatalogueItemFields.comp'
 export { CataloguePropertiesList } from './components/CataloguePropertiesList.comp'
 export { CataloguePropertiesSection } from './components/CataloguePropertiesSection.cont'
 export { PhysicalItemFields } from './components/PhysicalItemFields.cont'
