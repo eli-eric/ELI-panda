@@ -17,6 +17,7 @@ import { useRecalculate } from '@/modules/systemItem/hooks/useRecalculate'
 import type { PageSizeOption } from '@/types/pagination'
 import type { SystemDetail } from '@/types/responses/systems'
 
+import { useRefreshSystems } from '../../hooks/useRefreshSystems'
 import { useSystems } from '../../hooks/useSystems'
 import { SearchBarButtons } from '../SearchBarButtons'
 import { useSystemsColumns } from './useSystemsColumns'
@@ -51,7 +52,13 @@ export const SystemsTable = ({
     isGlobalSearch = false,
 }: Props) => {
     const enableQueryURL = Boolean(settings?.enableQueryURL)
-    const { systems, loading } = useSystems(tableId, false, pageSizeDefault, enableQueryURL)
+    const { systems, loading, queryKey } = useSystems(
+        tableId,
+        false,
+        pageSizeDefault,
+        enableQueryURL,
+    )
+    const { refresh, isRefreshing } = useRefreshSystems(queryKey)
     const { columns, pending } = useSystemsColumns({
         tableId,
         hideButtons,
@@ -107,7 +114,7 @@ export const SystemsTable = ({
                 isGlobalSearch={isGlobalSearch}
                 left={
                     !hideButtons && !enableDragAndDrop ? (
-                        <SearchBarButtons />
+                        <SearchBarButtons onRefresh={refresh} isRefreshing={isRefreshing} />
                     ) : LeftSearchBarElement ? (
                         <LeftSearchBarElement />
                     ) : undefined
