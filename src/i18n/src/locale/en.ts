@@ -1791,6 +1791,7 @@ export const messages = {
             catalogueImagesHint: 'From the catalogue item — read-only',
             properties: {
                 was: 'was {value}',
+                wasEmpty: 'was empty',
             },
         },
         spareParts: {
