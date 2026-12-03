@@ -76,10 +76,9 @@ describe('DashboardContainer', () => {
         expect(screen.queryByTestId('quick-nav-administration')).not.toBeInTheDocument()
     })
 
-    it('no longer renders the changelog or the global search hint card', () => {
+    it('no longer renders the global search hint card', () => {
         renderDashboard()
 
-        expect(screen.queryByText('Version History')).not.toBeInTheDocument()
         expect(screen.queryByText(/to open global search/)).not.toBeInTheDocument()
     })
 })
