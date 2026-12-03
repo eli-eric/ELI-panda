@@ -12,6 +12,7 @@ const SystemsContainer: FC = () => (
             tableId={SYSTEMS_TABLE_ID}
             hideButtons={false}
             isGlobalSearch={true}
+            helpTopic="systemsOverview"
             SecondRowElement={() => <FilterBadges tableId={SYSTEMS_TABLE_ID} />}
         />
     </>
