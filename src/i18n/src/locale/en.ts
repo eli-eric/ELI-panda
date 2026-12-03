@@ -1630,6 +1630,7 @@ export const messages = {
             assignSpares: 'Assign Spares',
             setMinimalSpares: 'Set Minimal Spares',
             assignItem: 'Assign Item',
+            createSubsystem: 'Create subsystem',
             notFoundTitle: 'System not found',
             notFoundDescription: 'The system may have been deleted or the link is no longer valid.',
             notFoundBack: 'Back to hierarchy',
@@ -1780,8 +1781,17 @@ export const messages = {
         physicalItem: {
             title: 'Physical Item',
             noItem: 'No physical item assigned',
+            catalogueItem: 'Catalogue item',
+            supplier: 'Manufacturer / supplier',
+            catalogueDescription: 'Catalogue description',
+            openInCatalogue: 'Open in Catalogue Explorer',
+            files: 'Physical item files',
+            orders: 'Orders & services',
+            catalogueImages: 'Catalogue images',
+            catalogueImagesHint: 'From the catalogue item — read-only',
             properties: {
                 was: 'was {value}',
+                wasEmpty: 'was empty',
             },
         },
         spareParts: {
@@ -1866,6 +1876,7 @@ export const messages = {
             physicalItem: 'Physical item',
             properties: 'Catalogue properties',
             orders: 'Orders & services',
+            files: 'Physical item files',
             spareParts: 'Spare parts',
             spareFor: 'Spare for',
             subsystems: 'Subsystems',

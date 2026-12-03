@@ -15,12 +15,15 @@ import { ImagePlaceHolder } from '@/modules/shared/imageManager/components/Image
 import { useImageAutoSave } from '@/modules/shared/imageManager/utils/useImageAutoSave'
 import { ROLE } from '@/types/constants/roles'
 
-interface SystemImagePanelProps {
+import { CatalogueImageStrip } from './CatalogueImageStrip.comp'
+
+interface SystemOwnImagesProps {
     systemUid: string
     systemName?: string | null
 }
 
-export const SystemImagePanel: FC<SystemImagePanelProps> = ({ systemUid, systemName }) => {
+// The system's own (editable) gallery.
+const SystemOwnImages: FC<SystemOwnImagesProps> = ({ systemUid, systemName }) => {
     const { formatMessage: fm } = useIntl()
     // role gate only: images are files, not audited system fields (no soft-lock prompt)
     const hasEditRole = !!usePermission([ROLE.SYSTEM_EDIT])
@@ -206,3 +209,19 @@ export const SystemImagePanel: FC<SystemImagePanelProps> = ({ systemUid, systemN
         </div>
     )
 }
+
+interface SystemImagePanelProps extends SystemOwnImagesProps {
+    // catalogue item of the physical item: its images show read-only below the system's own
+    catalogueItemUid?: string | null
+}
+
+export const SystemImagePanel: FC<SystemImagePanelProps> = ({
+    systemUid,
+    systemName,
+    catalogueItemUid,
+}) => (
+    <div className="space-y-2">
+        <SystemOwnImages systemUid={systemUid} systemName={systemName} />
+        <CatalogueImageStrip catalogueItemUid={catalogueItemUid} />
+    </div>
+)

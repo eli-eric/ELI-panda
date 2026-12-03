@@ -28,6 +28,8 @@ export interface SystemDetailCatalogueItem {
     uid: string
     name: string
     catalogueNumber: string | null
+    // optional: added to the REST detail later (eli-panda-api#461); absent on older APIs
+    description?: string | null
     category: Codebook | null
     supplier: Codebook | null
 }
@@ -129,6 +131,8 @@ export interface SpareSystemRef {
     name: string
     systemCode: string | null
     systemLevel: SystemLevel | null
+    // optional: added to the REST response later (eli-panda-api#461); absent on older APIs
+    sp_coverage?: number | null
     parentPath: { uid: string; name: string }[]
     location: Codebook | null
     physicalItem: {

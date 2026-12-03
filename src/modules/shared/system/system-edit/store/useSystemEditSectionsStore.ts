@@ -7,6 +7,7 @@ export type SystemEditSectionId =
     | 'physicalItem'
     | 'properties'
     | 'orders'
+    | 'physicalItemFiles'
     | 'spareParts'
     | 'spareFor'
     | 'subsystems'
