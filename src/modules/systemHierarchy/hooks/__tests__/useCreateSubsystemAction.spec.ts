@@ -5,6 +5,7 @@ import type { SystemDetail } from '@/modules/shared/system/system-detail'
 import { makeSystemDetail } from '@/testutils/factories/systemDetail'
 import { SystemLevel } from '@/types/constants/systemLevel'
 
+import { useHierarchyStore } from '../../store/useHierarchyStore'
 import { useCreateSubsystemAction } from '../useCreateSubsystemAction'
 import { useHierarchyNavigation } from '../useHierarchyNavigation'
 
@@ -25,6 +26,7 @@ const getOnCreated = () =>
 
 beforeEach(() => {
     jest.clearAllMocks()
+    useHierarchyStore.setState({ expandedNodes: [] })
     openCreateSystem = jest.fn()
     selectLeaf = jest.fn()
     selectParent = jest.fn()
@@ -74,5 +76,24 @@ describe('useCreateSubsystemAction', () => {
             expect.objectContaining({ name: 'Folder', systemLevel: SystemLevel.KeySystems }),
         )
         expect(selectLeaf).not.toHaveBeenCalled()
+    })
+
+    it('expands the ancestors of a created folder so it is visible', () => {
+        renderHook(() => useCreateSubsystemAction())
+
+        getOnCreated()(
+            makeSystemDetail({
+                uid: 'folder-1',
+                isTreeNode: true,
+                parentPath: [
+                    { uid: 'root', name: 'Root' },
+                    { uid: 'p-1', name: 'Parent' },
+                ],
+            }),
+        )
+
+        expect(useHierarchyStore.getState().expandedNodes).toEqual(
+            expect.arrayContaining(['root', 'p-1']),
+        )
     })
 })
