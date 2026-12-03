@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import type { FC } from 'react'
 import { useIntl } from 'react-intl'
 
@@ -9,6 +10,8 @@ interface LeavesEmptyStateProps {
     hasNarrowedQuery: boolean
     onShowAllLevels: () => void
     onClearFilters: () => void
+    /** given only when the user may create under the selected folder */
+    onCreateSubsystem?: () => void
 }
 
 /**
@@ -24,6 +27,7 @@ export const LeavesEmptyState: FC<LeavesEmptyStateProps> = ({
     hasNarrowedQuery,
     onShowAllLevels,
     onClearFilters,
+    onCreateSubsystem,
 }) => {
     const { formatMessage: fm } = useIntl()
 
@@ -49,6 +53,17 @@ export const LeavesEmptyState: FC<LeavesEmptyStateProps> = ({
                             data-testid="leaves-show-all-levels"
                         >
                             {fm({ id: message.systemHierarchy.leaves.showAllLevels })}
+                        </Button>
+                    )}
+                    {onCreateSubsystem && (
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={onCreateSubsystem}
+                            data-testid="leaves-create-subsystem"
+                        >
+                            <Plus className="size-4 mr-1" />
+                            {fm({ id: message.systemHierarchy.treeNode.createSubsystem })}
                         </Button>
                     )}
                     {hasNarrowedQuery && (

@@ -1671,6 +1671,17 @@ export const messages = {
                 nameRequired: 'Name is required',
             },
         },
+        treeNode: {
+            convertToFolder: 'Convert to folder',
+            convertToLeaf: 'Convert to leaf',
+            convertToLeafDisabled: 'Only a folder without subsystems can become a leaf',
+            converting: 'Converting system...',
+            convertedToFolder: '"{name}" is now a folder',
+            convertedToLeaf: '"{name}" is now a leaf',
+            hasSubsystems: 'Cannot convert "{name}" to a leaf: it still has subsystems.',
+            error: 'Failed to convert "{name}".',
+            createSubsystem: 'Create subsystem',
+        },
         delete: {
             menuItem: 'Delete System',
             confirm: 'Are you sure you want to delete "{name}" and all its sub-systems?',

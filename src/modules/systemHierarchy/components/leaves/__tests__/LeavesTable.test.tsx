@@ -32,9 +32,16 @@ jest.mock('@/modules/shared/table/pandaTableV2/PandaTableV2', () => ({
 jest.mock('@/modules/shared/table/PaginationV2', () => ({ PaginationV2: () => null }))
 
 const leaves = [
-    { uid: 'leaf-1', name: 'Pump A' },
-    { uid: 'leaf-2', name: 'Valve B' },
+    { uid: 'leaf-1', name: 'Pump A', systemLevel: 'KEY_SYSTEMS' },
+    { uid: 'leaf-2', name: 'Valve B', systemLevel: 'SUBSYSTEMS_AND_PARTS' },
+    { uid: 'leaf-trash', name: 'Bin', systemLevel: 'TRASH' },
 ]
+
+const tableMessages = {
+    'systemHierarchy.delete.menuItem': 'Delete System',
+    'systemHierarchy.treeNode.convertToFolder': 'Convert to folder',
+    'systemHierarchy.treeNode.createSubsystem': 'Create subsystem',
+}
 
 const coverageLeaves = [
     { uid: 'under', name: 'Under covered', statistics: { sp_coverage: 0.5 } },
@@ -44,7 +51,7 @@ const coverageLeaves = [
 
 const renderTable = (props: Partial<React.ComponentProps<typeof LeavesTableComponent>> = {}) =>
     render(
-        <IntlProvider locale="en" messages={{ 'systemHierarchy.delete.menuItem': 'Delete System' }}>
+        <IntlProvider locale="en" messages={tableMessages}>
             <LeavesTableComponent
                 data={leaves as never}
                 totalCount={leaves.length}
@@ -90,6 +97,55 @@ describe('LeavesTableComponent context menu', () => {
         renderTable({ onDeleteSystem: undefined })
 
         fireEvent.contextMenu(screen.getByTestId('row-leaf-1'))
+        expect(screen.queryByTestId('context-delete-system')).not.toBeInTheDocument()
+    })
+})
+
+describe('LeavesTableComponent folder actions', () => {
+    it('converts the right-clicked row to a folder', () => {
+        const onConvertToFolder = jest.fn()
+        renderTable({ onConvertToFolder })
+
+        fireEvent.contextMenu(screen.getByTestId('row-leaf-1'))
+        fireEvent.click(screen.getByTestId('context-convert-to-folder'))
+
+        expect(onConvertToFolder).toHaveBeenCalledWith('leaf-1', 'Pump A')
+    })
+
+    it('creates a subsystem under the right-clicked row with its level', () => {
+        const onCreateSubsystem = jest.fn()
+        renderTable({ onCreateSubsystem })
+
+        fireEvent.contextMenu(screen.getByTestId('row-leaf-2'))
+        fireEvent.click(screen.getByTestId('context-create-system'))
+
+        expect(onCreateSubsystem).toHaveBeenCalledWith('leaf-2', 'Valve B', 'SUBSYSTEMS_AND_PARTS')
+    })
+
+    it('disables Create subsystem when the level allows no children', () => {
+        const onCreateSubsystem = jest.fn()
+        renderTable({ onCreateSubsystem })
+
+        fireEvent.contextMenu(screen.getByTestId('row-leaf-trash'))
+        const item = screen.getByTestId('context-create-system')
+        expect(item).toHaveAttribute('data-disabled')
+        fireEvent.click(item)
+        expect(onCreateSubsystem).not.toHaveBeenCalled()
+    })
+
+    it('disables both actions without edit rights', () => {
+        renderTable({ canEdit: false, onConvertToFolder: jest.fn(), onCreateSubsystem: jest.fn() })
+
+        fireEvent.contextMenu(screen.getByTestId('row-leaf-1'))
+        expect(screen.getByTestId('context-convert-to-folder')).toHaveAttribute('data-disabled')
+        expect(screen.getByTestId('context-create-system')).toHaveAttribute('data-disabled')
+    })
+
+    it('opens the menu with only folder actions when no delete handler is provided', () => {
+        renderTable({ onDeleteSystem: undefined, onConvertToFolder: jest.fn() })
+
+        fireEvent.contextMenu(screen.getByTestId('row-leaf-1'))
+        expect(screen.getByTestId('context-convert-to-folder')).toBeInTheDocument()
         expect(screen.queryByTestId('context-delete-system')).not.toBeInTheDocument()
     })
 })

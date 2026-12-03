@@ -19,6 +19,7 @@ interface SystemTreeComponentProps {
     onPasteSystem?: (uid: string) => void
     onCreateSubsystem?: (parentUid: string, parentName: string, parentLevel: SystemLevel) => void
     onDeleteSystem?: (uid: string, name: string) => void
+    onConvertToLeaf?: (uid: string, name: string) => void
 }
 
 export const SystemTreeComponent: FC<SystemTreeComponentProps> = ({
@@ -34,6 +35,7 @@ export const SystemTreeComponent: FC<SystemTreeComponentProps> = ({
     onPasteSystem,
     onCreateSubsystem,
     onDeleteSystem,
+    onConvertToLeaf,
 }) => {
     const renderNode = useCallback(
         (node: HierarchyNode, depth: number) => {
@@ -56,6 +58,7 @@ export const SystemTreeComponent: FC<SystemTreeComponentProps> = ({
                     onPasteSystem={onPasteSystem}
                     onCreateSubsystem={onCreateSubsystem}
                     onDeleteSystem={onDeleteSystem}
+                    onConvertToLeaf={onConvertToLeaf}
                 >
                     {isExpanded && node.children.map(child => renderNode(child, depth + 1))}
                 </TreeNode>
@@ -73,6 +76,7 @@ export const SystemTreeComponent: FC<SystemTreeComponentProps> = ({
             onPasteSystem,
             onCreateSubsystem,
             onDeleteSystem,
+            onConvertToLeaf,
         ],
     )
 

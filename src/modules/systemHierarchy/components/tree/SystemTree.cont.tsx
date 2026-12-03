@@ -13,6 +13,7 @@ import { useCreateSubsystemAction } from '../../hooks/useCreateSubsystemAction'
 import { useDeleteSystemAction } from '../../hooks/useDeleteSystemAction'
 import { useHierarchyNavigation } from '../../hooks/useHierarchyNavigation'
 import { useSystemCopyPaste } from '../../hooks/useSystemCopyPaste'
+import { useTreeNodeFlagAction } from '../../hooks/useTreeNodeFlagAction'
 import { useHierarchyStore } from '../../store/useHierarchyStore'
 import { findHierarchyPath } from '../../utils/treePath'
 import { collectAllNodeUids, filterTree } from '../../utils/treeSearch'
@@ -28,6 +29,7 @@ export const SystemTreeContainer: FC = () => {
     const { copiedSystemUid, canEdit, handleCopySystem, handlePasteSystem } = useSystemCopyPaste()
     const { handleCreateSubsystem } = useCreateSubsystemAction()
     const { handleDeleteSystem } = useDeleteSystemAction()
+    const { handleConvertToLeaf } = useTreeNodeFlagAction()
 
     const [searchInput, setSearchInput] = useState('')
     const [search, setSearch] = useState('')
@@ -133,6 +135,7 @@ export const SystemTreeContainer: FC = () => {
                         onPasteSystem={handlePasteSystem}
                         onCreateSubsystem={handleCreateSubsystem}
                         onDeleteSystem={handleDeleteSystem}
+                        onConvertToLeaf={handleConvertToLeaf}
                     />
                 )}
             </div>

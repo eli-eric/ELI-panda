@@ -12,9 +12,12 @@ import useTableStateStore from '@/store/useTableStateStore'
 import { parseColumnFilterParam } from '@/utils/urlQuery'
 
 import { useSystemLeaves } from '../../hooks/queries/useSystemLeaves'
+import { useCreateSubsystemAction } from '../../hooks/useCreateSubsystemAction'
 import { useDeleteSystemAction } from '../../hooks/useDeleteSystemAction'
 import { useHierarchyNavigation } from '../../hooks/useHierarchyNavigation'
+import { useTreeNodeFlagAction } from '../../hooks/useTreeNodeFlagAction'
 import { LEAVES_TABLE_ID } from '../../types/constants'
+import { canOfferCreateInEmptyFolder } from '../../utils/predicates'
 import { SystemDetailViewContainer } from '../detail/SystemDetailView.cont'
 import { LeavesEmptyState } from './LeavesEmptyState.comp'
 import { LeavesPanelHeader } from './LeavesPanelHeader.comp'
@@ -40,6 +43,8 @@ export const LeavesPanelContainer: FC = () => {
 
     const { columns } = useLeavesColumns({ parentUid: selectedParentUid })
     const { canEdit, handleDeleteSystem } = useDeleteSystemAction()
+    const { handleConvertToFolder } = useTreeNodeFlagAction()
+    const { handleCreateSubsystem } = useCreateSubsystemAction()
 
     const table = usePandaTable({
         tableId: LEAVES_TABLE_ID,
@@ -113,6 +118,17 @@ export const LeavesPanelContainer: FC = () => {
         [resetPagination, setDirectOnly],
     )
 
+    const parentLevel = parentSystem?.systemLevel
+    const handleCreateInEmptyFolder = useCallback(() => {
+        if (!parentSystem?.systemLevel) return
+        void handleCreateSubsystem(parentSystem.uid, parentSystem.name, parentSystem.systemLevel)
+    }, [parentSystem, handleCreateSubsystem])
+    const canCreateInEmptyFolder = canOfferCreateInEmptyFolder({
+        canEdit: !!canEdit,
+        parentLevel,
+        hasNarrowedQuery,
+    })
+
     const handleViewParentDetail = useCallback(() => {
         if (selectedParentUid) {
             selectLeaf(selectedParentUid)
@@ -159,12 +175,13 @@ export const LeavesPanelContainer: FC = () => {
     )
 
     const emptyState =
-        directOnly || hasNarrowedQuery ? (
+        directOnly || hasNarrowedQuery || canCreateInEmptyFolder ? (
             <LeavesEmptyState
                 directOnly={directOnly}
                 hasNarrowedQuery={hasNarrowedQuery}
                 onShowAllLevels={() => handleDirectOnlyChange(false)}
                 onClearFilters={handleClearNarrowing}
+                onCreateSubsystem={canCreateInEmptyFolder ? handleCreateInEmptyFolder : undefined}
             />
         ) : undefined
 
@@ -186,6 +203,8 @@ export const LeavesPanelContainer: FC = () => {
                     emptyState={emptyState}
                     canEdit={canEdit}
                     onDeleteSystem={handleDeleteSystem}
+                    onConvertToFolder={handleConvertToFolder}
+                    onCreateSubsystem={handleCreateSubsystem}
                 />
             </div>
         </div>

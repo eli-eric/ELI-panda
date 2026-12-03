@@ -7,6 +7,7 @@ import {
     ContextMenu,
     ContextMenuContent,
     ContextMenuItem,
+    ContextMenuSeparator,
     ContextMenuTrigger,
 } from '@/components/ui/context-menu'
 import { message } from '@/i18n/src/messages'
@@ -17,9 +18,11 @@ import {
     PandaTableV2,
     type PandaTableV2Handle,
 } from '@/modules/shared/table/pandaTableV2/PandaTableV2'
+import { isSystemLevel, type SystemLevel } from '@/types/constants/systemLevel'
 
 import type { SystemLeaf } from '../../types'
 import { LEAVES_TABLE_ID } from '../../types/constants'
+import { canCreateUnderLeaf } from '../../utils/predicates'
 
 interface LeavesTableProps {
     data: SystemLeaf[]
@@ -32,6 +35,8 @@ interface LeavesTableProps {
     emptyState?: ReactNode
     canEdit?: boolean
     onDeleteSystem?: (uid: string, name: string) => void
+    onConvertToFolder?: (uid: string, name: string) => void
+    onCreateSubsystem?: (parentUid: string, parentName: string, parentLevel: SystemLevel) => void
 }
 
 export const LeavesTableComponent: FC<LeavesTableProps> = ({
@@ -45,10 +50,20 @@ export const LeavesTableComponent: FC<LeavesTableProps> = ({
     emptyState,
     canEdit = false,
     onDeleteSystem,
+    onConvertToFolder,
+    onCreateSubsystem,
 }) => {
     const { formatMessage: fm } = useIntl()
     const tableRef = useRef<PandaTableV2Handle>(null)
     const [contextSystem, setContextSystem] = useState<SystemLeaf | null>(null)
+
+    const hasContextMenu = !!onDeleteSystem || !!onConvertToFolder || !!onCreateSubsystem
+    const canCreate = !!contextSystem && canCreateUnderLeaf(contextSystem)
+
+    const handleCreateSubsystem = () => {
+        if (!contextSystem || !isSystemLevel(contextSystem.systemLevel)) return
+        onCreateSubsystem?.(contextSystem.uid, contextSystem.name, contextSystem.systemLevel)
+    }
 
     const handlePageChange = useCallback(() => {
         tableRef.current?.scrollToTop()
@@ -58,7 +73,7 @@ export const LeavesTableComponent: FC<LeavesTableProps> = ({
         <div
             className="flex flex-col h-full"
             data-testid="system-hierarchy-leaves-table"
-            onContextMenuCapture={onDeleteSystem ? () => setContextSystem(null) : undefined}
+            onContextMenuCapture={hasContextMenu ? () => setContextSystem(null) : undefined}
         >
             <div className="flex-1 min-h-0 flex flex-col">
                 <PandaTableV2
@@ -70,7 +85,7 @@ export const LeavesTableComponent: FC<LeavesTableProps> = ({
                     skeletonRowCount={25}
                     getRowProps={({ original }) => ({
                         onClick: () => onRowClick(original.uid),
-                        onContextMenu: onDeleteSystem
+                        onContextMenu: hasContextMenu
                             ? () => setContextSystem(original)
                             : undefined,
                         className: cn(
@@ -105,7 +120,7 @@ export const LeavesTableComponent: FC<LeavesTableProps> = ({
 
     // Only wrap in a context menu when there's an action — otherwise the trigger
     // would suppress the native right-click menu without offering anything.
-    if (!onDeleteSystem) return tableContent
+    if (!hasContextMenu) return tableContent
 
     return (
         <ContextMenu
@@ -115,16 +130,43 @@ export const LeavesTableComponent: FC<LeavesTableProps> = ({
         >
             <ContextMenuTrigger asChild>{tableContent}</ContextMenuTrigger>
             <ContextMenuContent>
-                <ContextMenuItem
-                    disabled={!canEdit || !contextSystem}
-                    className="text-destructive focus:text-destructive"
-                    data-testid="context-delete-system"
-                    onSelect={() =>
-                        contextSystem && onDeleteSystem(contextSystem.uid, contextSystem.name)
-                    }
-                >
-                    {fm({ id: message.systemHierarchy.delete.menuItem })}
-                </ContextMenuItem>
+                {onCreateSubsystem && (
+                    <ContextMenuItem
+                        disabled={!canEdit || !canCreate}
+                        data-testid="context-create-system"
+                        onSelect={handleCreateSubsystem}
+                    >
+                        {fm({ id: message.systemHierarchy.treeNode.createSubsystem })}
+                    </ContextMenuItem>
+                )}
+                {onConvertToFolder && (
+                    <ContextMenuItem
+                        disabled={!canEdit || !contextSystem}
+                        data-testid="context-convert-to-folder"
+                        onSelect={() =>
+                            contextSystem &&
+                            onConvertToFolder(contextSystem.uid, contextSystem.name)
+                        }
+                    >
+                        {fm({ id: message.systemHierarchy.treeNode.convertToFolder })}
+                    </ContextMenuItem>
+                )}
+                {onDeleteSystem && (
+                    <>
+                        {(onCreateSubsystem || onConvertToFolder) && <ContextMenuSeparator />}
+                        <ContextMenuItem
+                            disabled={!canEdit || !contextSystem}
+                            className="text-destructive focus:text-destructive"
+                            data-testid="context-delete-system"
+                            onSelect={() =>
+                                contextSystem &&
+                                onDeleteSystem(contextSystem.uid, contextSystem.name)
+                            }
+                        >
+                            {fm({ id: message.systemHierarchy.delete.menuItem })}
+                        </ContextMenuItem>
+                    </>
+                )}
             </ContextMenuContent>
         </ContextMenu>
     )

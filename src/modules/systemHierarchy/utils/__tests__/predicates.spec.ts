@@ -1,6 +1,14 @@
 import type { SystemDetail } from '@/modules/shared/system/system-detail'
+import { SystemLevel } from '@/types/constants/systemLevel'
 
-import { hasPhysicalItem, hasSpareFor, hasSpareParts } from '../predicates'
+import {
+    canCreateUnderLeaf,
+    canOfferCreateInEmptyFolder,
+    hasPhysicalItem,
+    hasSpareFor,
+    hasSpareParts,
+    hasTreeNodeSubsystems,
+} from '../predicates'
 
 const statistics = (
     overrides: Partial<SystemDetail['statistics']>,
@@ -50,5 +58,57 @@ describe('hasSpareFor', () => {
         expect(
             hasSpareFor({ physicalItem: null, statistics: statistics({ sparesForCount: count }) }),
         ).toBe(expected)
+    })
+})
+
+describe('hasTreeNodeSubsystems', () => {
+    it('true when the node has child folders', () => {
+        expect(hasTreeNodeSubsystems({ children: [{} as never], hasLeafChildren: false })).toBe(
+            true,
+        )
+    })
+
+    it('true when the node has end systems directly under it', () => {
+        expect(hasTreeNodeSubsystems({ children: [], hasLeafChildren: true })).toBe(true)
+    })
+
+    it('false for an empty folder', () => {
+        expect(hasTreeNodeSubsystems({ children: [], hasLeafChildren: false })).toBe(false)
+    })
+})
+
+describe('canCreateUnderLeaf', () => {
+    it('true when the leaf level allows children', () => {
+        expect(canCreateUnderLeaf({ systemLevel: SystemLevel.KeySystems })).toBe(true)
+    })
+
+    it('false under Trash', () => {
+        expect(canCreateUnderLeaf({ systemLevel: SystemLevel.Trash })).toBe(false)
+    })
+
+    it('false when the level is missing or unknown', () => {
+        expect(canCreateUnderLeaf({ systemLevel: null })).toBe(false)
+        expect(canCreateUnderLeaf({ systemLevel: 'NOPE' })).toBe(false)
+    })
+})
+
+describe('canOfferCreateInEmptyFolder', () => {
+    const base = { canEdit: true, parentLevel: SystemLevel.KeySystems, hasNarrowedQuery: false }
+
+    it('true for an editor on a folder whose level allows children', () => {
+        expect(canOfferCreateInEmptyFolder(base)).toBe(true)
+    })
+
+    it('false without edit rights', () => {
+        expect(canOfferCreateInEmptyFolder({ ...base, canEdit: false })).toBe(false)
+    })
+
+    it('false when the level allows no children or is unknown', () => {
+        expect(canOfferCreateInEmptyFolder({ ...base, parentLevel: SystemLevel.Trash })).toBe(false)
+        expect(canOfferCreateInEmptyFolder({ ...base, parentLevel: null })).toBe(false)
+    })
+
+    it('false when search / filters may be hiding existing subsystems', () => {
+        expect(canOfferCreateInEmptyFolder({ ...base, hasNarrowedQuery: true })).toBe(false)
     })
 })

@@ -30,6 +30,8 @@ const messages = {
     'systemHierarchy.copy.pasteSystem': 'Paste System',
     'systemHierarchy.create.menuItem': 'Create System',
     'systemHierarchy.delete.menuItem': 'Delete System',
+    'systemHierarchy.treeNode.convertToLeaf': 'Convert to leaf',
+    'systemHierarchy.treeNode.convertToLeafDisabled': 'Only an empty folder',
     'systemHierarchy.tree.hasDirectLeaves': 'Has end systems directly under it',
 }
 
@@ -289,6 +291,57 @@ describe('TreeNode', () => {
             expect(onCopySystem).not.toHaveBeenCalled()
             expect(onPasteSystem).not.toHaveBeenCalled()
             expect(onCreateSubsystem).not.toHaveBeenCalled()
+        })
+
+        describe('Convert to leaf', () => {
+            const emptyFolder = { ...baseNode, hasLeafChildren: false, children: [] }
+
+            it('calls the handler with uid and name for an empty folder', () => {
+                const onConvertToLeaf = jest.fn()
+                renderTreeNode({ node: emptyFolder, onConvertToLeaf, canEdit: true })
+
+                fireEvent.contextMenu(screen.getByTestId('tree-node-node-1').firstChild!)
+                const item = screen.getByTestId('context-convert-to-leaf')
+                expect(item).not.toHaveAttribute('data-disabled')
+
+                fireEvent.click(item)
+                expect(onConvertToLeaf).toHaveBeenCalledWith('node-1', 'Node 1')
+            })
+
+            it('is disabled when the node has child folders', () => {
+                renderTreeNode({
+                    node: { ...emptyFolder, children: [{ ...emptyFolder, uid: 'child' }] },
+                    onConvertToLeaf: jest.fn(),
+                    canEdit: true,
+                })
+
+                fireEvent.contextMenu(screen.getByTestId('tree-node-node-1').firstChild!)
+                expect(screen.getByTestId('context-convert-to-leaf')).toHaveAttribute(
+                    'data-disabled',
+                )
+            })
+
+            it('is disabled when the node has end systems directly under it', () => {
+                renderTreeNode({
+                    node: { ...emptyFolder, hasLeafChildren: true },
+                    onConvertToLeaf: jest.fn(),
+                    canEdit: true,
+                })
+
+                fireEvent.contextMenu(screen.getByTestId('tree-node-node-1').firstChild!)
+                expect(screen.getByTestId('context-convert-to-leaf')).toHaveAttribute(
+                    'data-disabled',
+                )
+            })
+
+            it('is disabled without edit rights', () => {
+                renderTreeNode({ node: emptyFolder, onConvertToLeaf: jest.fn(), canEdit: false })
+
+                fireEvent.contextMenu(screen.getByTestId('tree-node-node-1').firstChild!)
+                expect(screen.getByTestId('context-convert-to-leaf')).toHaveAttribute(
+                    'data-disabled',
+                )
+            })
         })
     })
 })

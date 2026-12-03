@@ -20,6 +20,7 @@ import { getFontBySystemLevel } from '@/utils/systemLevel'
 
 import { useSystemLeavesCount } from '../../hooks/queries/useSystemLeavesCount'
 import type { HierarchyNode } from '../../types'
+import { hasTreeNodeSubsystems } from '../../utils/predicates'
 
 interface TreeNodeProps {
     node: HierarchyNode
@@ -36,6 +37,7 @@ interface TreeNodeProps {
     onPasteSystem?: (uid: string) => void
     onCreateSubsystem?: (parentUid: string, parentName: string, parentLevel: SystemLevel) => void
     onDeleteSystem?: (uid: string, name: string) => void
+    onConvertToLeaf?: (uid: string, name: string) => void
 }
 
 export const TreeNode: FC<TreeNodeProps> = ({
@@ -53,6 +55,7 @@ export const TreeNode: FC<TreeNodeProps> = ({
     onPasteSystem,
     onCreateSubsystem,
     onDeleteSystem,
+    onConvertToLeaf,
 }) => {
     const { formatMessage: fm } = useIntl()
     const hasChildren = node.children.length > 0
@@ -74,8 +77,13 @@ export const TreeNode: FC<TreeNodeProps> = ({
 
     const canPaste = !!copiedSystemUid && copiedSystemUid !== node.uid
     const canCreate = canCreateUnder(node.systemLevel)
+    const hasSubsystems = hasTreeNodeSubsystems(node)
     const hasContextMenu =
-        !!onCopySystem || !!onPasteSystem || !!onCreateSubsystem || !!onDeleteSystem
+        !!onCopySystem ||
+        !!onPasteSystem ||
+        !!onCreateSubsystem ||
+        !!onDeleteSystem ||
+        !!onConvertToLeaf
 
     const nodeContent = (
         <div
@@ -165,6 +173,23 @@ export const TreeNode: FC<TreeNodeProps> = ({
                                 data-testid="context-paste-system"
                             >
                                 {fm({ id: message.systemHierarchy.copy.pasteSystem })}
+                            </ContextMenuItem>
+                        )}
+                        {onConvertToLeaf && (
+                            <ContextMenuItem
+                                onSelect={() => onConvertToLeaf(node.uid, node.name)}
+                                disabled={!canEdit || hasSubsystems}
+                                title={
+                                    hasSubsystems
+                                        ? fm({
+                                              id: message.systemHierarchy.treeNode
+                                                  .convertToLeafDisabled,
+                                          })
+                                        : undefined
+                                }
+                                data-testid="context-convert-to-leaf"
+                            >
+                                {fm({ id: message.systemHierarchy.treeNode.convertToLeaf })}
                             </ContextMenuItem>
                         )}
                         {onDeleteSystem && (
