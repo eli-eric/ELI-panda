@@ -1868,7 +1868,6 @@ export const messages = {
                 viewDetail: 'View Detail',
                 edit: 'Edit System',
                 loadMore: 'Load 10 More',
-                hierarchyUnknown: 'The system tree is still loading — try again in a moment.',
                 refresh: 'Refresh graph',
             },
             loadMore: {

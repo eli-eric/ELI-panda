@@ -37,7 +37,6 @@ const renderNode = (props = defaultProps) =>
                 'systemHierarchy.copy.pasteSystem': 'Paste System',
                 'systemHierarchy.delete.menuItem': 'Delete System',
                 'systemHierarchy.graph.actions.edit': 'Edit System',
-                'systemHierarchy.graph.actions.hierarchyUnknown': 'Tree still loading',
                 'systemHierarchy.treeNode.createSubsystem': 'Create subsystem',
                 'systemHierarchy.treeNode.convertToFolder': 'Convert to folder',
                 'systemHierarchy.treeNode.convertToLeaf': 'Convert to leaf',
@@ -246,12 +245,7 @@ describe('SystemNode', () => {
         const menu = (overrides: Record<string, unknown> = {}) => ({
             canEdit: true,
             canCreate: true,
-            isFlagKnown: true,
-            canConvertToFolder: true,
-            canConvertToLeaf: false,
             onCreateSubsystem: jest.fn(),
-            onConvertToFolder: jest.fn(),
-            onConvertToLeaf: jest.fn(),
             ...overrides,
         })
         const renderWithMenu = (hierarchyMenu: ReturnType<typeof menu>) => {
@@ -263,10 +257,9 @@ describe('SystemNode', () => {
             renderNode()
             fireEvent.contextMenu(screen.getByTestId('system-node'))
             expect(screen.queryByTestId('context-create-system')).not.toBeInTheDocument()
-            expect(screen.queryByTestId('context-convert-to-folder')).not.toBeInTheDocument()
         })
 
-        it('creates a subsystem and converts to folder through the bound handlers', () => {
+        it('creates a subsystem through the bound handler', () => {
             const hierarchyMenu = menu()
             renderWithMenu(hierarchyMenu)
 
@@ -274,23 +267,10 @@ describe('SystemNode', () => {
             expect(hierarchyMenu.onCreateSubsystem).toHaveBeenCalled()
         })
 
-        it('enables only the allowed conversion', () => {
+        it('never offers folder / leaf conversion', () => {
             renderWithMenu(menu())
-            expect(screen.getByTestId('context-convert-to-folder')).not.toHaveAttribute(
-                'data-disabled',
-            )
-            expect(screen.getByTestId('context-convert-to-leaf')).toHaveAttribute('data-disabled')
-            expect(screen.getByTestId('context-convert-to-leaf')).toHaveAttribute(
-                'title',
-                'Only an empty folder',
-            )
-        })
-
-        it('converts to leaf when allowed', () => {
-            const hierarchyMenu = menu({ canConvertToFolder: false, canConvertToLeaf: true })
-            renderWithMenu(hierarchyMenu)
-            fireEvent.click(screen.getByTestId('context-convert-to-leaf'))
-            expect(hierarchyMenu.onConvertToLeaf).toHaveBeenCalled()
+            expect(screen.queryByTestId('context-convert-to-folder')).not.toBeInTheDocument()
+            expect(screen.queryByTestId('context-convert-to-leaf')).not.toBeInTheDocument()
         })
 
         it('disables create when the level allows no children', () => {
@@ -298,21 +278,9 @@ describe('SystemNode', () => {
             expect(screen.getByTestId('context-create-system')).toHaveAttribute('data-disabled')
         })
 
-        it('disables everything without edit rights', () => {
-            renderWithMenu(menu({ canEdit: false, canConvertToLeaf: true }))
+        it('disables create without edit rights', () => {
+            renderWithMenu(menu({ canEdit: false }))
             expect(screen.getByTestId('context-create-system')).toHaveAttribute('data-disabled')
-            expect(screen.getByTestId('context-convert-to-folder')).toHaveAttribute('data-disabled')
-            expect(screen.getByTestId('context-convert-to-leaf')).toHaveAttribute('data-disabled')
-        })
-
-        it('explains disabled conversions while the tree is still loading', () => {
-            renderWithMenu(
-                menu({ isFlagKnown: false, canConvertToFolder: false, canConvertToLeaf: false }),
-            )
-            expect(screen.getByTestId('context-convert-to-folder')).toHaveAttribute(
-                'title',
-                'Tree still loading',
-            )
         })
     })
 })

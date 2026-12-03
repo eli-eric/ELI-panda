@@ -1,62 +1,34 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback } from 'react'
 
+import { usePermission } from '@/hooks/usePermission'
 import type { SystemDetail } from '@/modules/shared/system/system-detail/types'
+import { ROLE } from '@/types/constants/roles'
 import { isSystemLevel } from '@/types/constants/systemLevel'
 
 import type { GraphNodeHierarchyMenu, RelationshipGraphNode } from '../types/graph'
-import {
-    canCreateUnderLeaf,
-    collectConvertibleToLeafUids,
-    collectTreeNodeUids,
-    getGraphNodeFlagState,
-} from '../utils/predicates'
-import { useSystemHierarchy } from './queries/useSystemHierarchy'
+import { canCreateUnderLeaf } from '../utils/predicates'
 import { useCreateSubsystemAction } from './useCreateSubsystemAction'
-import { useTreeNodeFlagAction } from './useTreeNodeFlagAction'
 
 interface UseGraphHierarchyActionsOptions {
     /** the graph refreshes / expands instead of navigating away */
     onCreated: (created: SystemDetail) => void
 }
 
-/**
- * Create subsystem + folder/leaf conversion for graph nodes, on the same hooks and rules
- * as the tree and the leaves table. The graph payload has no folder flag or child count,
- * so those come from the hierarchy tree query (see `getGraphNodeFlagState`).
- */
+/** Create subsystem for graph nodes, on the same hook and level rules as the tree. */
 export const useGraphHierarchyActions = ({ onCreated }: UseGraphHierarchyActionsOptions) => {
     const { handleCreateSubsystem } = useCreateSubsystemAction({ onCreated })
-    const { canEdit, handleConvertToFolder, handleConvertToLeaf } = useTreeNodeFlagAction()
-    const { nodes, isLoading, isFetching, error } = useSystemHierarchy()
-
-    const flagContext = useMemo(
-        () => ({
-            // a refetch means the cached tree may be stale (e.g. right after a convert)
-            isHierarchyReady: !isLoading && !isFetching && !error,
-            treeNodeUids: collectTreeNodeUids(nodes),
-            convertibleToLeafUids: collectConvertibleToLeafUids(nodes),
-        }),
-        [nodes, isLoading, isFetching, error],
-    )
+    const canEdit = !!usePermission([ROLE.SYSTEM_EDIT])
 
     const getHierarchyMenu = useCallback(
-        (node: RelationshipGraphNode): GraphNodeHierarchyMenu => {
-            const flag = getGraphNodeFlagState(node.uid, flagContext)
-            return {
-                canEdit: !!canEdit,
-                canCreate: canCreateUnderLeaf(node),
-                isFlagKnown: flag.isKnown,
-                canConvertToFolder: flag.canConvertToFolder,
-                canConvertToLeaf: flag.canConvertToLeaf,
-                onCreateSubsystem: () => {
-                    if (!isSystemLevel(node.systemLevel)) return
-                    void handleCreateSubsystem(node.uid, node.name, node.systemLevel)
-                },
-                onConvertToFolder: () => void handleConvertToFolder(node.uid, node.name),
-                onConvertToLeaf: () => void handleConvertToLeaf(node.uid, node.name),
-            }
-        },
-        [flagContext, canEdit, handleCreateSubsystem, handleConvertToFolder, handleConvertToLeaf],
+        (node: RelationshipGraphNode): GraphNodeHierarchyMenu => ({
+            canEdit,
+            canCreate: canCreateUnderLeaf(node),
+            onCreateSubsystem: () => {
+                if (!isSystemLevel(node.systemLevel)) return
+                void handleCreateSubsystem(node.uid, node.name, node.systemLevel)
+            },
+        }),
+        [canEdit, handleCreateSubsystem],
     )
 
     return { getHierarchyMenu }

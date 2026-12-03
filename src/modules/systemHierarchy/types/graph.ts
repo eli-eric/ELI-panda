@@ -186,13 +186,7 @@ export const createRelationshipPayloadSchema = z.object({
 export interface GraphNodeHierarchyMenu {
     canEdit: boolean
     canCreate: boolean
-    // false while the hierarchy tree (source of the folder flag) is loading
-    isFlagKnown: boolean
-    canConvertToFolder: boolean
-    canConvertToLeaf: boolean
     onCreateSubsystem: () => void
-    onConvertToFolder: () => void
-    onConvertToLeaf: () => void
 }
 
 // --- Inferred types ---
