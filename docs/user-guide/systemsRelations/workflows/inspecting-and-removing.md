@@ -2,83 +2,70 @@
 
 ## What this is for
 
-See what relationships a system already has — particularly its spares — without leaving the Systems Relations workbench, and remove a relationship when the link is no longer valid (a spare has been consumed and re-assigned elsewhere, a power source has been re-routed, a control link has been retired).
+Check what relationships a system has, and remove one that no longer applies (a spare was used elsewhere, a power feed was re-routed, a control link was retired).
 
-Bulk *creation* is the workbench's primary purpose; bulk *removal* lives in the per-system detail view (see *Managing relationships* in the [System Hierarchy](../../systemHierarchy/README.md) module). This workflow covers the read-only inspection surfaces in the workbench and points you at the right place for deletions.
+The Systems Relations page only **creates** relationships. Checking and removing happen on the system itself in the [Systems Explorer](../../systemHierarchy/README.md), or from the [Systems overview](../../systems/README.md) for spares.
 
 ## Who can do this
 
 | Action | Required role |
 |---|---|
-| View *Spare Parts* / *Spare Part for Systems* modals from a row | `systems-view` |
-| Remove an individual relationship from a system's *Relationships* tab | `systems-edit` |
-
-> 🔮 *Coming soon:* a future enhancement will surface bulk *remove* directly in the workbench. Today, batch removal is reached one system at a time through the detail page.
+| View a system's relationships and spares | `systems-view` |
+| Remove a relationship or spare link | `systems-edit` |
 
 See [Access & Responsibilities](../README.md#access--responsibilities) for what these personas mean.
 
 ## Prerequisites
 
-- You are on the **Systems Relations** page (for the modal-based inspection) or on a system's detail page in the [System Hierarchy](../../systemHierarchy/README.md) (for the actual remove action).
-- See [Key concepts](../README.md#key-concepts) for relationship terminology.
+- You know which system to look at.
+- See [Key concepts](../README.md#key-concepts) for the relationship types and directions.
 
 ## Steps
 
-### Inspect a system's current spares from the workbench
+### See a system's relationships
 
-1. **Find the row** in either pane (Source or Target) by search or filter.
+1. **Open the system in the Systems Explorer** — from the tree, global search (⌘K / Ctrl+K), or *View Detail* in the overview's row menu.
 
-2. **Click the *Spare Parts* affordance on the row.** A modal opens listing every system currently linked as a spare for this one. Columns include name, parent path, system type, zone, and location.
+2. **Find the *Relationships* list.** On wide screens it is in the *Quick Info* sidebar on the right; on smaller screens it is the *Relationships* tab. Links are grouped into **Inbound** and **Outbound**, each with its direction label (for example *Powered from*) and the related system.
 
-   `[SCREENSHOT PLACEHOLDER: Spare Parts modal open over the workbench — title "Spare Parts:" followed by the system name, table of three spare rows, Close button at the bottom]`
+   `[SCREENSHOT PLACEHOLDER: Relationships section in the Systems Explorer with Inbound and Outbound groups, direction labels, related system pills and delete icons]`
 
-3. **Click the *Spare Part for Systems* affordance on the row** (the mirror affordance). Lists every system that *this* row is a spare for.
+3. **For a picture,** open the **Graph** tab. See *Managing relationships* in the [Systems Explorer](../../systemHierarchy/README.md).
 
-   `[SCREENSHOT PLACEHOLDER: Spare Part for Systems modal — title "Spare Part for Systems:" with the system name, two rows of primary systems this spare covers]`
+### See a system's spares from the overview
 
-4. **Close the modal.** Your selection state, filters, and scroll position in the workbench are preserved.
+4. **In the [Systems overview](../../systems/README.md), open the row's ⋮ menu.** It offers **Show Spare Parts (N)** (spares that cover this system) and **Show Spare Parts For (N)** (systems this one is a spare for) when there are any. Each opens a read-only list.
 
-### Inspect or remove other relationship types
+   `[SCREENSHOT PLACEHOLDER: Systems overview row menu open with View Detail, Show Graph, Show Spare Parts (2) and Delete System]`
 
-For relationship types other than `IS_SPARE_FOR`, and for actual removal of any type, switch to the system's detail page:
+### Remove a relationship
 
-1. **Open the system detail view** — either from the workbench (click the row's name) or from the [System Hierarchy](../../systemHierarchy/README.md) module or the [Systems Overview](../../systems/README.md). It opens in the System Hierarchy; the URL takes the form `/systems/hierarchy?leaf=<uid>` (old `/system/<uid>` links redirect there).
+5. **Click the delete icon** on the row in the *Relationships* list and confirm *Delete this relationship?* The toast shows *Deleting relationship…* → *Relationship deleted*. The link disappears from both systems.
 
-2. **Go to the *Relationships* tab.** It lists every relationship for that system in both directions, grouped by type, with a *Delete* affordance on each row (visible only with `systems-edit`).
+6. **To remove a spare link,** you can also use the trash icon on the system's **Spare Parts** tab (*Remove this spare part?*) or **Spare For** tab (*Remove this designated spare relationship?*). See *Managing spare parts* in the [Systems Explorer](../../systemHierarchy/README.md).
 
-3. **Click *Delete* on the relationship row** you want to remove. Confirm in the modal.
-
-   `[SCREENSHOT PLACEHOLDER: Relationships tab in the System Hierarchy detail view, showing groups for Is Powered From / Is Spare For / Provides Data To, one row hovered with the Delete affordance visible]`
-
-4. **Read the toast.** Success → the relationship is gone from both sides. The opposite system's *Relationships* tab updates immediately on next view.
-
-5. **Verify on the other side.** Open the partner system and confirm the relationship no longer appears in its inbound / outbound list. The *SP Coverage* metric on either side updates for `IS_SPARE_FOR` removals.
-
-`[VIDEO PLACEHOLDER: 35s — open Systems Relations → filter target pane to one system → open Spare Parts modal → close → click row name → land on system detail → Relationships tab → delete one Is Spare For link → confirm → SP Coverage decreases]`
+`[VIDEO PLACEHOLDER: 30s — open a system in the Systems Explorer → find an Is Spare For link in Relationships → delete it and confirm → see Spare Coverage drop in Quick Info]`
 
 ## What gets removed
 
-**✅ Removed by the delete action:**
-- The single directed relationship between the two systems.
-- The link disappears from *both* sides — the source's outbound view and the target's inbound view.
-- *SP Coverage* on the affected primary recomputes immediately for `IS_SPARE_FOR` removals.
+**✅ Removed:**
+- The one link between the two systems, on both sides.
+- For a spare link, the coverage of the covered system is recalculated.
 
 **❌ Not affected:**
-- Either system's other relationships (other types, or same type to other partners).
-- Physical items, persons, hierarchy parent, or any other system attribute.
-- Change history — a removal is logged as its own audit entry.
+- Other links of the same systems.
+- The systems, their physical items and their place in the hierarchy.
+- History: the removal is recorded on both systems as *removed the link to …*.
 
 ## Tips & gotchas
 
-- **Modals are read-only.** The *Spare Parts* and *Spare Part for Systems* modals in the workbench do not offer a delete action. Use them to verify; delete from the system detail view in the System Hierarchy.
-- **Mirror affordances are not symmetric in label.** *Spare Parts* lists the spares **for** this system; *Spare Part for Systems* lists the systems **this** spare covers. Confirm which side of the link you are inspecting before deleting.
-- **One link, one delete.** Each click of *Delete* removes a single directed relationship. The reverse direction does not exist as a separate link — deletion is symmetric.
-- **No undo.** Recreate the relationship via the workbench if you delete the wrong one.
-- **Coverage can flip after removal.** A primary that was at exactly coverage 1 will drop below 1 (and turn red) if you remove one of its spares.
+- **Overview lists are read-only.** *Show Spare Parts* and *Show Spare Parts For* only list; remove links in the Systems Explorer.
+- **No undo.** Recreate a link with [Assigning relationships in bulk](./assigning-relationships-in-bulk.md).
+- **Coverage can turn red.** A system at exactly 100% drops below it when one spare is removed.
+- **Already gone?** *Relationship was not found (may have been already deleted)* means someone removed it first.
 
 ## Related
 
 - [Assigning relationships in bulk](./assigning-relationships-in-bulk.md)
 - [Assigning spare parts](./assigning-spare-parts.md)
-- *Managing relationships* on a single system → see the [System Hierarchy](../../systemHierarchy/README.md) module.
-- *Managing spare parts* on a single system → see the [System Hierarchy](../../systemHierarchy/README.md) module.
+- *Managing relationships* and *Managing spare parts* → see the [Systems Explorer](../../systemHierarchy/README.md) module.
