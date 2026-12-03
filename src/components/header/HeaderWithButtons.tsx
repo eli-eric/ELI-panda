@@ -107,9 +107,11 @@ export const HeaderWithButtons = ({
                     </Button>
                     {customElement && (
                         <>
-                            <div className="h-4 w-px bg-border" />
+                            <div data-testid="header-divider" className="h-4 w-px bg-border" />
                             {customElement}
-                            <div className="h-4 w-px bg-border" />
+                            {disabledEdit && (
+                                <div data-testid="header-divider" className="h-4 w-px bg-border" />
+                            )}
                         </>
                     )}
                     {disabledEdit && (

@@ -93,7 +93,7 @@ export const OrderItemContainer = () => {
                     <HeaderWithButtons
                         loading={loading}
                         editRole={ROLE.ORDERS_EDIT}
-                        customElement={<HelpLink topic="orders" />}
+                        customElement={<HelpLink topic="orderDetail" />}
                         onSubmit={formMethods.handleSubmit(onSubmit)}
                         onSubmitAndExit={formMethods.handleSubmit(onSubmitAndExit)}
                         title={uid ? `Order ${orderDetail?.name || uid}` : 'Create New Order'}

@@ -15,4 +15,8 @@ describe('HELP_TOPICS', () => {
             expect(existingHrefs).toContain(href)
         },
     )
+
+    it('sends order detail to the creating/editing workflow', () => {
+        expect(HELP_TOPICS.orderDetail).toBe('/help/orders/workflows/creating-and-editing-orders')
+    })
 })

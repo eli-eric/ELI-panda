@@ -6,6 +6,7 @@
  */
 export const HELP_TOPICS = {
     orders: '/help/orders',
+    orderDetail: '/help/orders/workflows/creating-and-editing-orders',
     catalogue: '/help/catalogue',
     systemsExplorer: '/help/systemHierarchy',
     systemsOverview: '/help/systems',
