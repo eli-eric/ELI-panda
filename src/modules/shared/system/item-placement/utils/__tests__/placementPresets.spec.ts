@@ -1,4 +1,8 @@
-import { ITEM_USAGE_OPTION } from '@/modules/systems/types/constants'
+import {
+    ITEM_CONDITION,
+    ITEM_CONDITION_OPTION,
+    ITEM_USAGE_OPTION,
+} from '@/modules/systems/types/constants'
 
 import {
     destinationPresetTarget,
@@ -84,15 +88,19 @@ describe('preset targets', () => {
 })
 
 describe('findDamagedCondition', () => {
-    it('matches by code first, then by name', () => {
-        expect(findDamagedCondition([GOOD, { uid: 'x', name: 'Broken', code: 'damaged' }])).toEqual(
-            { uid: 'x', name: 'Broken', code: 'damaged' },
-        )
-        expect(findDamagedCondition([GOOD, DAMAGED])).toEqual(DAMAGED)
+    const SMALL = { uid: 'small', name: 'Small damage' }
+    const SEEDED = { uid: ITEM_CONDITION.DAMAGED, name: 'Damaged (seeded)' }
+
+    it('prefers the seeded Damaged uid, never "Small damage"', () => {
+        expect(findDamagedCondition([GOOD, SMALL, DAMAGED, SEEDED])).toEqual(SEEDED)
     })
 
-    it('returns null when there is no such value', () => {
-        expect(findDamagedCondition([GOOD])).toBeNull()
-        expect(findDamagedCondition(undefined)).toBeNull()
+    it('falls back to an exact "Damaged" name match', () => {
+        expect(findDamagedCondition([GOOD, SMALL, DAMAGED])).toEqual(DAMAGED)
+        expect(findDamagedCondition([GOOD, SMALL])).toBeNull()
+    })
+
+    it('uses the seeded value while the codebook is not loaded', () => {
+        expect(findDamagedCondition(undefined)).toEqual(ITEM_CONDITION_OPTION.DAMAGED)
     })
 })

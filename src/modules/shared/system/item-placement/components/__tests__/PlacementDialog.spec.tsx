@@ -51,7 +51,10 @@ const setupApi = () => {
             case 'facilityDefaultSystems':
                 return defaults
             case 'codebook':
-                return { metadata: {}, data: [GOOD, DAMAGED] }
+                return {
+                    metadata: {},
+                    data: [GOOD, { uid: 'cond-small', name: 'Small damage' }, DAMAGED],
+                }
             case 'physicalItems':
                 return { data: [], totalCount: 0 }
             default:

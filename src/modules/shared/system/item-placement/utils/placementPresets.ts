@@ -1,4 +1,9 @@
-import { ITEM_USAGE, ITEM_USAGE_OPTION } from '@/modules/systems/types/constants'
+import {
+    ITEM_CONDITION,
+    ITEM_CONDITION_OPTION,
+    ITEM_USAGE,
+    ITEM_USAGE_OPTION,
+} from '@/modules/systems/types/constants'
 
 import type { CodebookRef, DisplacedTarget } from '../api/placement.types'
 import type { DestinationKind, ItemFieldValues } from '../types'
@@ -42,12 +47,19 @@ export const getItemPresets = (
     }
 }
 
-const DAMAGED_PATTERN = /damag/i
+const DAMAGED_NAME = /^damaged$/i
 
-/** The "Damaged" value of the item condition codebook (uid differs per environment). */
+/**
+ * The "Damaged" condition: the seeded uid, else an exact name match (never "Small damage").
+ * While the codebook is not loaded yet the seeded value is used as is.
+ */
 export const findDamagedCondition = (
-    options: ReadonlyArray<CodebookRef & { code?: string | null }> | undefined,
-): CodebookRef | null =>
-    options?.find(option => option.code && DAMAGED_PATTERN.test(option.code)) ??
-    options?.find(option => DAMAGED_PATTERN.test(option.name)) ??
-    null
+    options: ReadonlyArray<CodebookRef> | undefined,
+): CodebookRef | null => {
+    if (!options) return { ...ITEM_CONDITION_OPTION.DAMAGED }
+    return (
+        options.find(option => option.uid === ITEM_CONDITION.DAMAGED) ??
+        options.find(option => DAMAGED_NAME.test(option.name.trim())) ??
+        null
+    )
+}
