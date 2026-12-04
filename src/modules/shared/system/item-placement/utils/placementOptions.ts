@@ -136,11 +136,8 @@ const isDestinationComplete = (values: PlacementFormValues): boolean => {
         case 'EXISTING':
             return !!values.destinationSystem
         case 'NEW':
-            return (
-                !!values.newSystem.parent &&
-                values.newSystem.name.trim() !== '' &&
-                !!values.newSystem.systemLevel
-            )
+            // the name is optional: the API names it after the catalogue item
+            return !!values.newSystem.parent && !!values.newSystem.systemLevel
         case 'STOCK':
         case 'TRASH':
             return true

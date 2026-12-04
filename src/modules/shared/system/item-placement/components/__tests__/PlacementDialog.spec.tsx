@@ -144,6 +144,48 @@ describe('PlacementDialog — move', () => {
         )
     })
 
+    it('new system: location pre-filled from the parent, empty name left to the API', async () => {
+        mockFetch.mockImplementation(async (endpoint: string, params: { uid?: string }) => {
+            if (endpoint === 'systemsList') {
+                return {
+                    data: [
+                        {
+                            uid: 'parent',
+                            name: 'Vacuum line',
+                            systemLevel: 'KEY_SYSTEMS',
+                            parentPath: [],
+                            location: { uid: 'loc-a', name: 'Hall A' },
+                        },
+                    ],
+                    totalCount: 1,
+                }
+            }
+            if (endpoint === 'systemDetail') return details[params.uid ?? '']
+            if (endpoint === 'facilityDefaultSystems') return defaults
+            return { metadata: {}, data: [GOOD, DAMAGED] }
+        })
+        renderDialog()
+        fireEvent.click(await screen.findByTestId('placement-destination-NEW'))
+        fireEvent.change(screen.getByTestId('placement-new-parent-picker-search'), {
+            target: { value: 'vac' },
+        })
+        fireEvent.click(await screen.findByTestId('placement-new-parent-picker-option-parent'))
+        expect(screen.getByLabelText(/^Name/)).toHaveValue('Turbo pump')
+        expect(screen.getByText('Hall A')).toBeInTheDocument()
+
+        fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: '' } })
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled())
+        clickNext()
+        await screen.findByTestId('placement-review-step')
+        expect(placementCalls()[0][3].destination).toEqual({
+            newSystem: {
+                parentUid: 'parent',
+                systemLevel: 'KEY_SYSTEMS',
+                location: { uid: 'loc-a' },
+            },
+        })
+    })
+
     it('pre-fills condition Damaged for Trash (editable preset)', async () => {
         renderDialog()
         fireEvent.click(await screen.findByTestId('placement-destination-TRASH'))

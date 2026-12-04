@@ -2189,9 +2189,11 @@ export const messages = {
             TRASH: 'Trash',
             pickSystem: 'Destination system',
             newParent: 'Parent system',
-            newName: 'Name',
+            newName: 'Name (empty = catalogue item name)',
             newLevel: 'System level',
-            newLocation: 'Location (empty = inherited from the parent)',
+            newLocation: 'Location',
+            locationInherit: 'Inherits from parent',
+            locationNone: 'No location',
         },
         displaced: {
             label: 'Item currently in {system} goes to',

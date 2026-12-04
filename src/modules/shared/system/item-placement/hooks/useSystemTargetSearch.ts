@@ -18,6 +18,7 @@ const toPickedSystem = (row: SystemsListRow): PickedSystem => ({
     systemCode: row.systemCode ?? null,
     systemLevel: row.systemLevel ?? null,
     parentPath: (row.parentPath ?? []).map(({ uid, name }) => ({ uid, name })),
+    location: row.location ? { uid: row.location.uid, name: row.location.name } : null,
     item: row.physicalItem?.uid
         ? {
               uid: row.physicalItem.uid,

@@ -188,6 +188,40 @@ describe('buildPlacementRequest — move', () => {
     })
 })
 
+describe('buildPlacementRequest — new system defaults', () => {
+    const newSystem = (overrides: Partial<PlacementFormValues['newSystem']>) =>
+        buildPlacementRequest(
+            values({
+                destinationKind: 'NEW',
+                newSystem: {
+                    parent: picked('parent'),
+                    name: '',
+                    systemLevel: 'SUBSYSTEMS_AND_PARTS',
+                    location: undefined,
+                    ...overrides,
+                },
+            }),
+            SYSTEM,
+            TOKENS,
+        ).request.destination
+
+    it('omits an empty name and an untouched location (API defaults apply)', () => {
+        expect(newSystem({ name: '  ' })).toEqual({
+            newSystem: { parentUid: 'parent', systemLevel: 'SUBSYSTEMS_AND_PARTS' },
+        })
+    })
+
+    it('sends null for a location the user cleared', () => {
+        expect(newSystem({ location: null })).toEqual({
+            newSystem: {
+                parentUid: 'parent',
+                systemLevel: 'SUBSYSTEMS_AND_PARTS',
+                location: null,
+            },
+        })
+    })
+})
+
 describe('buildPlacementRequest — replace / add', () => {
     it('replace: incoming item comes in, current item goes to Trash as Damaged', () => {
         const { itemUid, request } = buildPlacementRequest(

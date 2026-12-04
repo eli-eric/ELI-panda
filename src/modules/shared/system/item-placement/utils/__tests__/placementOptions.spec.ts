@@ -207,9 +207,17 @@ describe('isOptionsStepValid', () => {
         ).toBe(true)
     })
 
-    it('move to a new system needs parent, name and level', () => {
+    it('move to a new system needs parent and level; the name is optional', () => {
         const newSystem = { parent: picked('p'), name: ' ', systemLevel: null, location: null }
         expect(isOptionsStepValid(values({ destinationKind: 'NEW', newSystem }))).toBe(false)
+        expect(
+            isOptionsStepValid(
+                values({
+                    destinationKind: 'NEW',
+                    newSystem: { ...newSystem, systemLevel: 'SUBSYSTEMS_AND_PARTS' },
+                }),
+            ),
+        ).toBe(true)
         expect(
             isOptionsStepValid(
                 values({

@@ -54,7 +54,7 @@ export const buildInitialValues = ({
         mode,
         destinationKind: null,
         destinationSystem: null,
-        newSystem: { parent: null, name: '', systemLevel: null, location: null },
+        newSystem: { parent: null, name: '', systemLevel: null, location: undefined },
         incomingItem: incoming,
         item,
         displacedTo,

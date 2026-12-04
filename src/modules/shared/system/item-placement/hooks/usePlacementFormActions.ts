@@ -142,6 +142,8 @@ export const usePlacementFormActions = ({
                 parent,
                 systemLevel: getDefaultChildLevel(parent?.systemLevel ?? null),
                 name: newSystem.name || system.item?.catalogueName || '',
+                // pre-filled from the parent (still editable / clearable); unknown → inherit
+                location: parent?.location ?? undefined,
             })
         },
         [getValues, set, system.item],

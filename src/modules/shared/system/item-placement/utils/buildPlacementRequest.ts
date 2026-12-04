@@ -69,12 +69,16 @@ const buildDestination = (
         case 'NEW': {
             const { parent, name, systemLevel, location } = values.newSystem
             if (!parent || !systemLevel) throw new Error('New system needs a parent and a level')
+            // empty name / untouched location → omitted, the API defaults apply
+            const trimmedName = name.trim()
             return {
                 newSystem: {
                     parentUid: parent.uid,
-                    name: name.trim(),
+                    ...(trimmedName && { name: trimmedName }),
                     systemLevel,
-                    ...(location && { location: { uid: location.uid } }),
+                    ...(location !== undefined && {
+                        location: location ? { uid: location.uid } : null,
+                    }),
                 },
             }
         }

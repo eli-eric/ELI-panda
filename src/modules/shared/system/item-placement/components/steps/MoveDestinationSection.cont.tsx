@@ -53,6 +53,7 @@ const NewSystemFields: FC<{ actions: Actions; containerUids: string[] }> = ({
     const { formatMessage: fm } = useIntl()
     const { watch, register, control } = useFormContext<PlacementFormValues>()
     const parent = watch('newSystem.parent')
+    const location = watch('newSystem.location')
     const levels = useMemo(
         () => (parent?.systemLevel ? getAllowedChildSystemLevels(parent.systemLevel) : []),
         [parent?.systemLevel],
@@ -106,6 +107,9 @@ const NewSystemFields: FC<{ actions: Actions; containerUids: string[] }> = ({
                 locationField={{
                     name: 'newSystem.location',
                     label: fm({ id: labels.newLocation }),
+                    placeholder: fm({
+                        id: location === null ? labels.locationNone : labels.locationInherit,
+                    }),
                     codebook: CODEBOOK.LOCATION,
                     rounded: 'rounded-md',
                 }}

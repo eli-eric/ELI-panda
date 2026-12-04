@@ -20,6 +20,7 @@ export interface PickedSystem {
     systemCode: string | null
     systemLevel: SystemLevel | null
     parentPath: SystemRef[]
+    location?: CodebookRef | null
     /** item currently held by the system (occupied target) */
     item: {
         uid: string
@@ -38,7 +39,8 @@ export interface NewSystemValues {
     parent: PickedSystem | null
     name: string
     systemLevel: SystemLevel | null
-    location: CodebookRef | null
+    /** undefined = inherit the parent's (not sent), null = cleared by the user */
+    location: CodebookRef | null | undefined
 }
 
 export interface PlacementFormValues {
