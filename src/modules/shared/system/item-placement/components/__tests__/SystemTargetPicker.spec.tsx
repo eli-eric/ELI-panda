@@ -30,7 +30,8 @@ beforeEach(() => {
     mockFetch.mockResolvedValue({
         data: [
             row('self'),
-            { ...row('a', ['root']), subSystems: [row('child', ['root', 'self'])] },
+            row('a', ['root']),
+            row('child', ['root', 'self']),
             row('occupied', ['root'], 'EUN-9'),
             row('stock'),
         ],

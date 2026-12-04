@@ -29,25 +29,17 @@ const toPickedSystem = (row: SystemsListRow): PickedSystem => ({
         : null,
 })
 
-/** `/systems` may nest matches under `subSystems` — flatten, first occurrence wins. */
-export const flattenSystemRows = (rows: ReadonlyArray<SystemsListRow>): PickedSystem[] => {
-    const seen = new Set<string>()
-    const result: PickedSystem[] = []
-    const visit = (row: SystemsListRow) => {
-        if (!seen.has(row.uid)) {
-            seen.add(row.uid)
-            result.push(toPickedSystem(row))
-        }
-        row.subSystems?.forEach(visit)
-    }
-    rows.forEach(visit)
-    return result
-}
+/** `/systems?search=` answers a flat list of matches. */
+export const toPickedSystems = (rows: ReadonlyArray<SystemsListRow>): PickedSystem[] =>
+    rows.map(toPickedSystem)
 
 const searchQueryFn: QueryFunction<SystemsResponse, QueryFetcherKey> = ctx =>
     queryFetcher<SystemsResponse>('systemsList')(ctx)
 
-/** Server search over the facility's systems (name / code), for SystemTargetPicker. */
+/**
+ * Server search over the facility's systems for SystemTargetPicker: name / code, plus the
+ * held item's EUN, catalogue number and catalogue name (prefix match).
+ */
 export const useSystemTargetSearch = (search: string) => {
     const term = search.trim()
     const query = useQuery<SystemsResponse, AxiosError, PickedSystem[], QueryFetcherKey>({
@@ -63,7 +55,7 @@ export const useSystemTargetSearch = (search: string) => {
             },
         ],
         queryFn: searchQueryFn,
-        select: data => flattenSystemRows(data?.data ?? []),
+        select: data => toPickedSystems(data?.data ?? []),
         enabled: term.length >= SYSTEM_TARGET_MIN_SEARCH,
         placeholderData: keepPreviousData,
         staleTime: 30 * 1000,

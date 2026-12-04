@@ -22,7 +22,7 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 2. **Each card shows the current system** — name and code — or *Not configured*.
 
-3. **Click *Choose system* / *Change*.** Type at least two characters of the system's name or code and pick it from the list. Only systems without an item are offered, and the other container is not offered (Stock and Trash must differ).
+3. **Click *Choose system* / *Change*.** Type at least two characters of the system's name or code and pick it from the list. Only systems without an item are offered, and the other container is not offered (Stock and Trash must differ). The level must allow the per-item subsystems: **Stock** needs a *Key Systems* or *Subsystems and Parts* system, **Trash** a *Technology Unit*, *Key Systems* or *Subsystems and Parts* system. If saving still fails, the error message from the server says why.
 
 4. **Click *Clear*** to un-configure a container (moving items there is then disabled).
 

@@ -2233,7 +2233,7 @@ export const messages = {
             containerSubsystem: 'Removed automatically',
         },
         picker: {
-            searchPlaceholder: 'Search name, code…',
+            searchPlaceholder: 'Search name, code, EUN, catalogue…',
             typeToSearch: 'Type at least {min} characters to search',
             noResults: 'No systems found',
             occupied: 'Has item {eun}',

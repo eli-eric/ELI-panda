@@ -77,14 +77,15 @@ All three actions open the same two-step dialog: **1 · Options**, **2 · Review
 
 1. **Open *Actions* → *Move item…*.**
 2. **Choose the destination:**
-   - **Existing system** — one search picker (name or code). Only valid targets are listed: not this system, not its subsystems, not a Stock/Trash container. Systems that already hold an item are marked *Has item …*.
-   - **New system under…** — pick a parent, then name (pre-filled from the catalogue item), level (first allowed level under the parent) and location (empty = the parent's). The new system inherits responsible, location and zone from the parent, like *Create subsystem*.
+   - **Existing system** — one search picker (name, code, or — by prefix — the EUN, catalogue number or catalogue name of the item it holds). Only valid targets are listed: not this system, not its subsystems, not a Stock/Trash container. Systems that already hold an item are marked *Has item …*.
+   - **New system under…** — pick a parent, then name (pre-filled from the catalogue item; leave it empty to use the catalogue item name), level (first allowed level under the parent) and location (pre-filled from the parent; clear it for none). The new system inherits responsible, location and zone from the parent, like *Create subsystem*.
    - **Stock** / **Trash** — the facility's container. Disabled with a hint when not configured, or when the item already sits there.
 3. **If the destination already holds an item**, choose where *that* item goes: **Swap (here)** (it comes into this system), **Stock**, **Trash** or **Other system…** (an empty system), and adjust its usage / condition.
 4. **Item fields** — *Usage* and *Condition* are pre-filled by destination and always editable:
    - into a regular system → *In System Part* (only when the item is currently *Stock Item* or *Spare Part*),
    - to Stock → usage *Stock Item*,
    - to Trash → condition *Damaged*.
+   - A value shown as *Unchanged* is not known here and stays as it is.
 5. **This system afterwards** — **Keep empty** (default) or **Delete**. *Delete* is disabled when the system has subsystems or when a swapped item comes back into it.
 6. **Next** → Review → **Move**.
 
@@ -98,7 +99,7 @@ All three actions open the same two-step dialog: **1 · Options**, **2 · Review
    - search by EUN, serial number, catalogue number or name (searched on the server);
    - every row shows **where the item is now**; items in Trash appear only in *All items*, marked *in Trash*;
    - undelivered order items are hidden until you tick **Show undelivered** (they are marked *Undelivered*).
-3. **Current item goes to** — **Stock** (default), **Trash**, **Swap** (into the new item's previous system) or **Other system…**, with its usage / condition.
+3. **Current item goes to** — **Stock** (default), **Trash**, **Swap** (into the new item's previous system) or **Other system…**, with its usage / condition. Without a configured Stock the default is Swap; if Swap is not possible either, you choose. Trash is never pre-selected.
 4. **The new item's previous system afterwards** — **Keep empty** or **Delete**. An emptied Stock/Trash subsystem is removed automatically.
 5. If the new item came from a **spare system**, that system's *spare for* links are released automatically — the Review lists them.
 6. **Next** → Review → **Replace**.
