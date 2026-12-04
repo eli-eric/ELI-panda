@@ -1,0 +1,53 @@
+import { ITEM_USAGE, ITEM_USAGE_OPTION } from '@/modules/systems/types/constants'
+
+import type { CodebookRef, DisplacedTarget } from '../api/placement.types'
+import type { DestinationKind, ItemFieldValues } from '../types'
+
+/** Where an item ends up, as far as its usage/condition presets are concerned. */
+export type PresetTarget = 'SYSTEM' | 'STOCK' | 'TRASH'
+
+const STOCK_OR_SPARE_USAGES: ReadonlySet<string> = new Set([
+    ITEM_USAGE.STOCK_ITEM,
+    ITEM_USAGE.SPARE_PART,
+])
+
+export const isStockOrSpareUsage = (usage: CodebookRef | null | undefined): boolean =>
+    !!usage && STOCK_OR_SPARE_USAGES.has(usage.uid)
+
+export const destinationPresetTarget = (kind: DestinationKind): PresetTarget =>
+    kind === 'STOCK' || kind === 'TRASH' ? kind : 'SYSTEM'
+
+export const displacedPresetTarget = (to: DisplacedTarget): PresetTarget =>
+    to === 'STOCK' || to === 'TRASH' ? to : 'SYSTEM'
+
+/**
+ * Usage/condition pre-filled by destination (always editable afterwards):
+ * regular system → In System Part (only when currently Stock/Spare), Stock → Stock Item,
+ * Trash → condition Damaged.
+ */
+export const getItemPresets = (
+    target: PresetTarget,
+    current: ItemFieldValues,
+    damagedCondition: CodebookRef | null,
+): ItemFieldValues => {
+    switch (target) {
+        case 'STOCK':
+            return { ...current, itemUsage: { ...ITEM_USAGE_OPTION.STOCK_ITEM } }
+        case 'TRASH':
+            return { ...current, conditionStatus: damagedCondition ?? current.conditionStatus }
+        default:
+            return isStockOrSpareUsage(current.itemUsage)
+                ? { ...current, itemUsage: { ...ITEM_USAGE_OPTION.IN_SYSTEM_PART } }
+                : current
+    }
+}
+
+const DAMAGED_PATTERN = /damag/i
+
+/** The "Damaged" value of the item condition codebook (uid differs per environment). */
+export const findDamagedCondition = (
+    options: ReadonlyArray<CodebookRef & { code?: string | null }> | undefined,
+): CodebookRef | null =>
+    options?.find(option => option.code && DAMAGED_PATTERN.test(option.code)) ??
+    options?.find(option => DAMAGED_PATTERN.test(option.name)) ??
+    null
