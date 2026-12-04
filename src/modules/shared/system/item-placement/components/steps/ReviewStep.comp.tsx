@@ -3,6 +3,7 @@ import type { FC, ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 
 import { Button } from '@/components/ui/button'
+import { isFeatureEnabled } from '@/config/featureFlags'
 import { message } from '@/i18n/src/messages'
 
 import type { CodebookRef, PlacementPlan } from '../../api/placement.types'
@@ -57,6 +58,8 @@ export const ReviewStep: FC<ReviewStepProps> = ({
     const empty = fm({ id: labels.empty })
     const valueName = (value: CodebookRef | null) => value?.name ?? empty
     const fieldChanges = plan ? flattenItemChanges(plan) : []
+    // same gate as the confirm (placementConfirm): no soft lock → no warning
+    const showOutsideWarning = isFeatureEnabled('enableTeamResponsibility')
 
     return (
         <div className="space-y-4" data-testid="placement-review-step">
@@ -156,7 +159,7 @@ export const ReviewStep: FC<ReviewStepProps> = ({
                             ))}
                         </ReviewSection>
                     )}
-                    {plan.outsideResponsibility.length > 0 && (
+                    {showOutsideWarning && plan.outsideResponsibility.length > 0 && (
                         <div
                             className="flex gap-2 rounded-md border border-amber-300 bg-amber-500/10 p-2 text-sm text-amber-800 dark:border-amber-800 dark:text-amber-300"
                             data-testid="review-outside"

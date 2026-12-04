@@ -5,6 +5,12 @@ import { renderWithProviders } from '@/testutils/wrappers/renderWithProviders'
 import { plan, sysRef } from '../../__fixtures__/placement'
 import { ReviewStep } from '../steps/ReviewStep.comp'
 
+let mockTeamResponsibility = true
+jest.mock('@/config/featureFlags', () => ({
+    isFeatureEnabled: (flag: string) =>
+        flag === 'enableTeamResponsibility' ? mockTeamResponsibility : true,
+}))
+
 const ITEM = { uid: 'item-in', eun: 'EUN-IN', catalogueName: 'Turbo pump' }
 
 const replacePlan = plan({
@@ -45,6 +51,31 @@ const replacePlan = plan({
 })
 
 describe('ReviewStep', () => {
+    const outsidePlan = { ...replacePlan, outsideResponsibility: [sysRef('sys', 'Pump A')] }
+    const renderOutside = () =>
+        renderWithProviders(
+            <ReviewStep
+                mode="replace"
+                plan={outsidePlan}
+                isSubmitting={false}
+                onBack={jest.fn()}
+                onConfirm={jest.fn()}
+            />,
+        )
+
+    it('warns about systems outside responsibility while team responsibility is on', () => {
+        mockTeamResponsibility = true
+        renderOutside()
+        expect(screen.getByTestId('review-outside')).toHaveTextContent('Pump A')
+    })
+
+    it('hides the soft-lock warning when team responsibility is off (no confirm either)', () => {
+        mockTeamResponsibility = false
+        renderOutside()
+        expect(screen.queryByTestId('review-outside')).not.toBeInTheDocument()
+        mockTeamResponsibility = true
+    })
+
     it('renders the dryRun plan', () => {
         renderWithProviders(
             <ReviewStep
