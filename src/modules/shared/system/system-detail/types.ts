@@ -86,6 +86,8 @@ export interface SystemDetail {
     sp_coverage: number | null
     physicalItem: SystemDetailPhysicalItem | null
     statistics: SystemDetailStatistics
+    // configured Stock / Trash container of the facility; optional: added with item placement
+    isContainer?: 'STOCK' | 'TRASH' | null
 }
 
 // PATCH semantics: absent key = unchanged, explicit null = clear.

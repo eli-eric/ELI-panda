@@ -2152,6 +2152,7 @@ export const messages = {
         save: 'Save',
         pickerTitle: 'Choose the {container} system',
         loadFailed: 'Failed to load item containers',
+        sameSystem: 'Stock and Trash must be different systems',
         toast: {
             saving: 'Saving item containers…',
             saved: 'Item containers saved',

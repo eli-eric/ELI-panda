@@ -16,15 +16,16 @@ jest.mock('../ActionsDropdown.comp', () => ({
 const messages: Record<string, string> = {
     'systemHierarchy.detail.backToLeaves': 'Back to list',
     'systemHierarchy.detail.updating': 'Updating…',
+    'itemPlacement.container.STOCK': 'Stock',
 }
 
 const system = makeSystemDetail({ uid: 'sys-1', name: 'Test System', systemCode: 'S-1' })
 
-const renderHeader = (isRefreshing?: boolean) =>
+const renderHeader = (isRefreshing?: boolean, shown = system) =>
     render(
         <IntlProvider locale="en" messages={messages}>
             <SystemDetailHeader
-                system={system}
+                system={shown}
                 onBack={jest.fn()}
                 onSelectAncestor={jest.fn()}
                 isRefreshing={isRefreshing}
@@ -46,5 +47,15 @@ describe('SystemDetailHeader', () => {
     it('hides the spinner by default (prop omitted)', () => {
         renderHeader()
         expect(screen.queryByTestId('system-hierarchy-detail-refreshing')).not.toBeInTheDocument()
+    })
+
+    it('shows the Stock badge on a container system', () => {
+        renderHeader(false, { ...system, isContainer: 'STOCK' })
+        expect(screen.getByTestId('container-badge-STOCK')).toHaveTextContent('Stock')
+    })
+
+    it('shows no container badge on a regular system', () => {
+        renderHeader(false)
+        expect(screen.queryByTestId('container-badge-STOCK')).not.toBeInTheDocument()
     })
 })
