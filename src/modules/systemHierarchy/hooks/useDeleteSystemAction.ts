@@ -24,6 +24,10 @@ const messages = message.systemHierarchy.delete
 
 const MAX_LISTED_ITEMS = 3
 
+const isContainerConflict = (data: unknown): data is { code: 'CONTAINER'; message: string } =>
+    (data as { code?: string })?.code === 'CONTAINER' &&
+    typeof (data as { message?: unknown }).message === 'string'
+
 // 409 body contract: the backend returns a BARE array of these at
 // `err.response.data` (echo `c.JSON(409, itemsInfo)` where `itemsInfo` is
 // `[]models.SystemPhysicalItemInfo` — eli-panda-api
@@ -104,6 +108,10 @@ export const useDeleteSystemAction = ({ onDeleted }: UseDeleteSystemActionOption
                     },
                     error: (error: AxiosError) => {
                         if (error?.response?.status === 409) {
+                            // a Stock/Trash container (or its ancestor) can't be deleted
+                            if (isContainerConflict(error.response.data)) {
+                                return error.response.data.message
+                            }
                             return buildConflictMessage(name, error.response.data)
                         }
                         return fm({ id: messages.error }, createMessageValues({ name }))
