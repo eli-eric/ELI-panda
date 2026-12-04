@@ -121,6 +121,9 @@ export interface PlacementItemRef {
     uid: string
     eun: string | null
     catalogueName: string | null
+    /** item's own name / serial — labels items without EUN or catalogue item */
+    name?: string | null
+    serialNumber?: string | null
 }
 
 /** uid is null for a system the dryRun would create */

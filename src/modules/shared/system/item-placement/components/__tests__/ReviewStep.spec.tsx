@@ -109,6 +109,31 @@ describe('ReviewStep', () => {
         expect(screen.queryByTestId('review-outside')).not.toBeInTheDocument()
     })
 
+    it('labels an item without EUN / catalogue by its name and serial number', () => {
+        const legacy = {
+            uid: 'i-legacy',
+            eun: null,
+            catalogueName: null,
+            name: 'Low cabinet shelf',
+            serialNumber: 'SN80',
+        }
+        renderWithProviders(
+            <ReviewStep
+                mode="move"
+                plan={plan({
+                    moves: [{ item: legacy, from: null, to: sysRef('sys', 'Pump A'), operation: 'MOVE' }],
+                    createdSystems: [],
+                })}
+                isSubmitting={false}
+                onBack={jest.fn()}
+                onConfirm={jest.fn()}
+            />,
+        )
+        expect(screen.getByTestId('review-item-i-legacy')).toHaveTextContent(
+            'Low cabinet shelf · S/N SN80',
+        )
+    })
+
     it('never shows an item uid — items without EUN read "no EUN"', () => {
         const noEun = { uid: '004dedff-d07f-4dd6-9fa4-2f9a5ff8e81e', eun: null, catalogueName: null }
         renderWithProviders(

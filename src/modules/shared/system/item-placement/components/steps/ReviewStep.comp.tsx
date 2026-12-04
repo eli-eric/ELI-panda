@@ -83,10 +83,12 @@ export const ReviewStep: FC<ReviewStepProps> = ({
     const valueName = (value: CodebookRef | null) => value?.name ?? empty
     const itemGroups = plan ? groupByItem(plan) : []
     const itemTitle = (item: PlacementItemRef) => {
-        const name = item.catalogueName ?? fm({ id: labels.unnamedItem })
-        return item.eun
-            ? fm({ id: labels.itemLabel }, { name, eun: item.eun })
-            : fm({ id: labels.itemLabelNoEun }, { name })
+        const name = item.catalogueName ?? item.name ?? fm({ id: labels.unnamedItem })
+        if (item.eun) return fm({ id: labels.itemLabel }, { name, eun: item.eun })
+        if (item.serialNumber) {
+            return fm({ id: labels.itemLabelSerial }, { name, serial: item.serialNumber })
+        }
+        return fm({ id: labels.itemLabelNoEun }, { name })
     }
     // same gate as the confirm (placementConfirm): no soft lock → no warning
     const showOutsideWarning = isFeatureEnabled('enableTeamResponsibility')

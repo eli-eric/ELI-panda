@@ -144,6 +144,35 @@ describe('SystemHistoryFeed', () => {
         expect(screen.getByText('Item Moves')).toBeInTheDocument()
     })
 
+    it('labels a placement item without EUN / catalogue by serial number and name', () => {
+        renderWithProviders(
+            <SystemHistoryFeed
+                history={[
+                    entry({
+                        changes: [
+                            {
+                                field: 'physicalItem',
+                                type: 'codebook',
+                                oldValue: null,
+                                newValue: {
+                                    uid: 'i-legacy',
+                                    eun: null,
+                                    catalogueName: null,
+                                    name: 'Low cabinet shelf',
+                                    serialNumber: 'SN80',
+                                } as unknown as ChangeValue,
+                                counterpart: { uid: 's-a', name: 'System A', systemCode: null },
+                            },
+                        ],
+                    }),
+                ]}
+            />,
+        )
+        expect(screen.getByTestId('history-placement')).toHaveTextContent(
+            'Item S/N SN80 (Low cabinet shelf) moved in from System A',
+        )
+    })
+
     it('renders a placement as "moved out to"', () => {
         renderWithProviders(
             <SystemHistoryFeed

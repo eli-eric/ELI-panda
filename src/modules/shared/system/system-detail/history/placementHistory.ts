@@ -31,6 +31,8 @@ const toItem = (value: unknown): PlacementItemSnapshot | null => {
         uid: raw.uid,
         eun: typeof raw.eun === 'string' ? raw.eun : null,
         catalogueName: typeof raw.catalogueName === 'string' ? raw.catalogueName : null,
+        ...(typeof raw.name === 'string' && { name: raw.name }),
+        ...(typeof raw.serialNumber === 'string' && { serialNumber: raw.serialNumber }),
     }
 }
 

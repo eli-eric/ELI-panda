@@ -192,8 +192,14 @@ const PlacementDiff: FC<{ change: PlacementHistoryChange; fm: IntlShape['formatM
     const values = {
         // one <b> per placement message, so a static key is unique
         b: (chunks: ReactNode) => <strong key="eun">{chunks}</strong>,
-        eun: item.eun ?? fm({ id: placementLabels.unknownEun }),
-        catalogue: item.catalogueName ?? fm({ id: placementLabels.unknownCatalogue }),
+        // identifier: EUN, else serial number — never the uid
+        eun:
+            item.eun ??
+            (item.serialNumber
+                ? fm({ id: placementLabels.serial }, { serial: item.serialNumber })
+                : fm({ id: placementLabels.unknownEun })),
+        catalogue:
+            item.catalogueName ?? item.name ?? fm({ id: placementLabels.unknownCatalogue }),
     }
     const isIn = direction === 'IN'
     if (!counterpart) {

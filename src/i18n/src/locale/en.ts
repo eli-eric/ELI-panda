@@ -2262,6 +2262,7 @@ export const messages = {
             moves: 'Items',
             move: '{from} → {to}',
             itemLabel: '{name} · EUN {eun}',
+            itemLabelSerial: '{name} · S/N {serial}',
             itemLabelNoEun: '{name} · no EUN',
             unnamedItem: 'Item',
             createdSystems: 'New systems',
@@ -2308,6 +2309,7 @@ export const messages = {
             containerNotConfigured: 'The Stock/Trash container is not configured',
         },
         history: {
+            serial: 'S/N {serial}',
             movedIn: 'Item <b>{eun}</b> ({catalogue}) moved in from',
             movedOut: 'Item <b>{eun}</b> ({catalogue}) moved out to',
             movedInNoSource: 'Item <b>{eun}</b> ({catalogue}) moved in',

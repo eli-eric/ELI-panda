@@ -34,6 +34,8 @@ export type PlacementItemSnapshot = {
     uid: string
     eun: string | null
     catalogueName: string | null
+    name?: string | null
+    serialNumber?: string | null
 }
 
 // the other side of a placement: where the item came from / went to
