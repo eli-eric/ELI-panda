@@ -1,4 +1,5 @@
 import {
+    canHoldContainerSubsystems,
     isContainersDraftChanged,
     isSameSystemForBoth,
     toContainerRef,
@@ -26,6 +27,16 @@ describe('containerDraft', () => {
     it('flags the same system picked for both', () => {
         expect(isSameSystemForBoth({ stock: STOCK, trash: STOCK })).toBe(true)
         expect(isSameSystemForBoth({ stock: null, trash: null })).toBe(false)
+    })
+
+    it('level rules: Stock needs SUBSYSTEMS_AND_PARTS children, Trash needs TRASH children', () => {
+        expect(canHoldContainerSubsystems('STOCK', 'KEY_SYSTEMS')).toBe(true)
+        expect(canHoldContainerSubsystems('STOCK', 'SUBSYSTEMS_AND_PARTS')).toBe(true)
+        expect(canHoldContainerSubsystems('STOCK', 'TECHNOLOGY_UNIT')).toBe(false)
+        expect(canHoldContainerSubsystems('TRASH', 'TECHNOLOGY_UNIT')).toBe(true)
+        expect(canHoldContainerSubsystems('TRASH', 'SYSTEM_DOMAIN')).toBe(false)
+        expect(canHoldContainerSubsystems('TRASH', 'TRASH')).toBe(false)
+        expect(canHoldContainerSubsystems('STOCK', null)).toBe(false)
     })
 
     it('maps a picked system to a container ref', () => {

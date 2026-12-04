@@ -5,6 +5,20 @@ import type {
     DefaultSystemsUpdate,
     PickedSystem,
 } from '@/modules/shared/system/item-placement'
+import { getAllowedChildSystemLevels } from '@/modules/shared/system/system-create/utils/systemLevelRules'
+import { SystemLevel } from '@/types/constants/systemLevel'
+
+// Per-item subsystems are SUBSYSTEMS_AND_PARTS under Stock and TRASH under Trash; the
+// container's level must allow that child level (the API answers 400 otherwise).
+const CONTAINER_CHILD_LEVEL: Record<ContainerKind, SystemLevel> = {
+    STOCK: SystemLevel.SubsystemsAndParts,
+    TRASH: SystemLevel.Trash,
+}
+
+export const canHoldContainerSubsystems = (
+    kind: ContainerKind,
+    level: SystemLevel | null | undefined,
+): boolean => !!level && getAllowedChildSystemLevels(level).includes(CONTAINER_CHILD_LEVEL[kind])
 
 export const EMPTY_CONTAINERS: DefaultSystems = { stock: null, trash: null }
 

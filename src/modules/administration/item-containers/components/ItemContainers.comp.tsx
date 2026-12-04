@@ -1,6 +1,6 @@
 import { Loader2 } from 'lucide-react'
 import type { FC } from 'react'
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useIntl } from 'react-intl'
 
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,8 @@ import type {
     PickedSystem,
 } from '@/modules/shared/system/item-placement'
 import { ContainerBadge, SystemTargetPicker } from '@/modules/shared/system/item-placement'
+
+import { canHoldContainerSubsystems } from '../utils/containerDraft'
 
 const labels = message.itemContainersPage
 
@@ -44,6 +46,10 @@ const ContainerCard: FC<ContainerCardProps> = ({
     const rules = useMemo(
         () => ({ allowOccupied: false, excludeUids: otherUid ? [otherUid] : [] }),
         [otherUid],
+    )
+    const isSelectable = useCallback(
+        (system: PickedSystem) => canHoldContainerSubsystems(kind, system.systemLevel),
+        [kind],
     )
 
     return (
@@ -83,6 +89,7 @@ const ContainerCard: FC<ContainerCardProps> = ({
                             value={null}
                             onChange={system => system && onPick(system)}
                             rules={rules}
+                            isSelectable={isSelectable}
                             testId={`item-container-${kind}-picker`}
                         />
                         <Button type="button" variant="ghost" size="sm" onClick={onCancelPicking}>

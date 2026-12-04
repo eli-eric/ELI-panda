@@ -25,6 +25,11 @@ import {
 
 const labels = message.itemContainersPage
 
+const readApiMessage = (error: unknown): string =>
+    (
+        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ?? ''
+    ).trim() || getErrorMessageText(error)
+
 const ItemContainersEditor: FC<{ saved: DefaultSystems }> = ({ saved }) => {
     const { formatMessage: fm } = useIntl()
     const [draft, setDraft] = useState<DefaultSystems>(saved)
@@ -46,8 +51,8 @@ const ItemContainersEditor: FC<{ saved: DefaultSystems }> = ({ saved }) => {
         toast.promise(promise, {
             loading: fm({ id: labels.toast.saving }),
             success: fm({ id: labels.toast.saved }),
-            error: (error: unknown) =>
-                getErrorMessageText(error) || fm({ id: labels.toast.failed }),
+            // 400 (wrong facility / level / holds an item / stock == trash): the API's own text
+            error: (error: unknown) => readApiMessage(error) || fm({ id: labels.toast.failed }),
         })
         // feedback lives in the toast
         promise.catch(() => undefined)
