@@ -12,6 +12,7 @@ export type OptionDisabledReason =
     | 'notConfigured'
     | 'alreadyThere'
     | 'swapIntoContainer'
+    | 'noPreviousSystem'
     | 'hasChildren'
     | 'loading'
     | 'receivesSwappedItem'
@@ -57,8 +58,9 @@ const displacedReason = (
 ): OptionDisabledReason | null => {
     if (target === 'STOCK' || target === 'TRASH') return containerReason(target, defaults)
     // Replace + swap: the old item would land in a per-item Stock/Trash subsystem
-    if (target === 'SWAP' && mode === 'replace' && incoming?.inContainer) {
-        return 'swapIntoContainer'
+    if (target === 'SWAP' && mode === 'replace' && incoming) {
+        if (!incoming.holder) return 'noPreviousSystem'
+        if (incoming.inContainer) return 'swapIntoContainer'
     }
     return null
 }
@@ -78,13 +80,18 @@ export const getDisplacedOptions = ({
         disabledReason: displacedReason(value, mode, defaults, incoming),
     }))
 
-/** Stock by default (grill #5), otherwise the first available target. */
+const DISPLACED_DEFAULT_ORDER: DisplacedTarget[] = ['STOCK', 'SWAP']
+
+/**
+ * Stock by default (grill #5), else Swap; never Trash or another system — without either
+ * the user has to choose (null).
+ */
 export const getDefaultDisplacedTo = (
     options: PlacementOption<DisplacedTarget>[],
-): DisplacedTarget | null => {
-    const enabled = options.filter(option => option.disabledReason === null)
-    return (enabled.find(option => option.value === 'STOCK') ?? enabled[0])?.value ?? null
-}
+): DisplacedTarget | null =>
+    DISPLACED_DEFAULT_ORDER.find(target =>
+        options.some(option => option.value === target && option.disabledReason === null),
+    ) ?? null
 
 const deleteReason = ({
     childrenCount,

@@ -2221,6 +2221,7 @@ export const messages = {
             notConfigured:
                 'Not configured — ask an administrator to set it in Administration → Item containers',
             alreadyThere: 'The item is already there',
+            noPreviousSystem: 'The new item is in no system',
             swapIntoContainer:
                 'The new item comes from Stock/Trash — choose Stock or Trash instead',
             hasChildren: 'The system has subsystems',

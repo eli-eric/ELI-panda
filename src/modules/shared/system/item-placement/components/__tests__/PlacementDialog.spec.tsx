@@ -274,6 +274,33 @@ describe('PlacementDialog — replace', () => {
         ])
     })
 
+    it('without Stock the current item defaults to Swap, never Trash', async () => {
+        defaults = { ...DEFAULTS, stock: null }
+        const spare = itemRow({
+            inContainer: null,
+            holder: { uid: 'holder', name: 'Holder', systemCode: null, parentPath: [] },
+        })
+        renderDialog({ mode: 'replace', preselectedItem: spare })
+        expect(await screen.findByTestId('placement-displaced-SWAP')).toHaveAttribute(
+            'data-state',
+            'checked',
+        )
+        expect(screen.getByTestId('placement-displaced-TRASH')).toHaveAttribute(
+            'data-state',
+            'unchecked',
+        )
+    })
+
+    it('without Stock and Swap the user has to choose', async () => {
+        defaults = { ...DEFAULTS, stock: null }
+        renderDialog({ mode: 'replace', preselectedItem: itemRow({ inContainer: 'TRASH' }) })
+        expect(await screen.findByTestId('placement-displaced-TRASH')).toHaveAttribute(
+            'data-state',
+            'unchecked',
+        )
+        expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+    })
+
     it('an empty system opens as Add', async () => {
         details.sys = makeSystemDetail({ uid: 'sys', name: 'Empty', lastUpdateTime: 't-sys' })
         renderDialog({ mode: 'replace' })

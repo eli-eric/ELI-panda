@@ -105,6 +105,38 @@ describe('getDisplacedOptions', () => {
             ),
         ).toBe('SWAP')
     })
+
+    it('never defaults to Trash: without Stock it is Swap, or nothing', () => {
+        const noStock = { ...DEFAULTS, stock: null }
+        expect(
+            getDefaultDisplacedTo(
+                getDisplacedOptions({ mode: 'replace', defaults: noStock, incoming: itemRow() }),
+            ),
+        ).toBe('SWAP')
+        expect(
+            getDefaultDisplacedTo(
+                getDisplacedOptions({
+                    mode: 'replace',
+                    defaults: noStock,
+                    incoming: itemRow({ inContainer: 'TRASH' }),
+                }),
+            ),
+        ).toBeNull()
+        expect(
+            getDefaultDisplacedTo(
+                getDisplacedOptions({ mode: 'move', defaults: noStock, incoming: null }),
+            ),
+        ).toBe('SWAP')
+    })
+
+    it('replace: swap disabled when the new item has no previous system', () => {
+        const options = getDisplacedOptions({
+            mode: 'replace',
+            defaults: DEFAULTS,
+            incoming: itemRow({ holder: null }),
+        })
+        expect(reasonOf(options, 'SWAP')).toBe('noPreviousSystem')
+    })
 })
 
 describe('getSourceAfterOptions', () => {
