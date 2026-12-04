@@ -64,10 +64,10 @@ export const usePlacementSubmit = ({ mode, system, onSuccess }: UsePlacementSubm
         [fm],
     )
 
-    const prepare = useCallback(
-        async (values: PlacementFormValues, fresh = false): Promise<PreparedPlacement> => {
+    const prepareOnce = useCallback(
+        async (values: PlacementFormValues): Promise<PreparedPlacement> => {
             const tokenUids = getTokenSystemUids(values, system)
-            const tokens = await loadSystemTokens(queryClient, tokenUids, fresh)
+            const tokens = await loadSystemTokens(queryClient, tokenUids)
             const { itemUid, request } = buildPlacementRequest(values, system, tokens)
             const plan = await postPlacement(itemUid, request, true)
             const next = { values, itemUid, request, plan, tokenUids }
@@ -75,6 +75,20 @@ export const usePlacementSubmit = ({ mode, system, onSuccess }: UsePlacementSubm
             return next
         },
         [queryClient, system],
+    )
+
+    /** dryRun; a 409 (something changed meanwhile) refreshes and retries once. */
+    const prepare = useCallback(
+        async (values: PlacementFormValues): Promise<PreparedPlacement> => {
+            try {
+                return await prepareOnce(values)
+            } catch (error) {
+                if (!isPlacementConflict(error)) throw error
+                await invalidateStaleSystems(queryClient, getTokenSystemUids(values, system))
+                return prepareOnce(values)
+            }
+        },
+        [prepareOnce, queryClient, system],
     )
 
     /** onStepComplete of Options: a thrown Error keeps the wizard on Options with its message. */
@@ -94,7 +108,7 @@ export const usePlacementSubmit = ({ mode, system, onSuccess }: UsePlacementSubm
         async (current: PreparedPlacement) => {
             await invalidateStaleSystems(queryClient, current.tokenUids)
             try {
-                await prepare(current.values, true)
+                await prepare(current.values)
             } catch (error) {
                 setPrepared(null)
                 toast.error(describeError(error, labels.errors.preview))

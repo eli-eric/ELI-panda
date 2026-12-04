@@ -17,6 +17,7 @@ import { matchesSpareAffectedQuery } from '@/utils/query/spareInvalidationPredic
 
 import type { PlacementPlan } from '../api/placement.types'
 import { PHYSICAL_ITEMS_QUERY_KEY } from '../api/placementApi'
+import { SYSTEM_TARGET_SEARCH_QUERY_KEY } from '../hooks/useSystemTargetSearch'
 
 // Placement changes the item of several systems and possibly the structure (new / deleted
 // systems), spare coverage and the item search — everything below may render stale data.
@@ -29,6 +30,7 @@ const STRUCTURE_KEYS = [
     SYSTEM_SPARE_PARTS_QUERY_KEY,
     SYSTEM_SUBSYSTEMS_QUERY_KEY,
     PHYSICAL_ITEMS_QUERY_KEY,
+    SYSTEM_TARGET_SEARCH_QUERY_KEY,
     PHYSICAL_ITEM_PROPERTIES_QUERY_KEY,
     PHYSICAL_ITEM_ORDERS_QUERY_KEY,
 ] as const
@@ -71,11 +73,15 @@ export const invalidateAfterPlacement = async (
     ])
 }
 
-/** 409: the cached tokens / details are stale — drop them so the next preview refetches. */
+/**
+ * 409: details and search results shown around the dialog are outdated — invalidate them so
+ * the open views refetch. (Tokens themselves are always re-read from the server.)
+ */
 export const invalidateStaleSystems = (queryClient: QueryClient, uids: ReadonlyArray<string>) =>
     Promise.all([
         ...uids.map(uid =>
             queryClient.invalidateQueries({ queryKey: getSystemDetailQueryKey(uid) }),
         ),
         queryClient.invalidateQueries({ queryKey: [PHYSICAL_ITEMS_QUERY_KEY] }),
+        queryClient.invalidateQueries({ queryKey: [SYSTEM_TARGET_SEARCH_QUERY_KEY] }),
     ])

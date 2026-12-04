@@ -187,7 +187,26 @@ describe('PlacementDialog — 409 and soft lock', () => {
         expect(onSuccess).not.toHaveBeenCalled()
     })
 
-    it('a 409 on the preview keeps the user on Options with the message', async () => {
+    it('a 409 on the preview is retried once with freshly fetched tokens', async () => {
+        const { onSuccess } = renderDialog()
+        fireEvent.click(await screen.findByTestId('placement-destination-STOCK'))
+        const detailCalls = () => mockFetch.mock.calls.filter(([e]) => e === 'systemDetail').length
+        const before = detailCalls()
+        mockMutate.mockRejectedValueOnce(
+            httpError(409, { code: 'STALE', message: 'Pump A changed meanwhile' }),
+        )
+        clickNext()
+        expect(await screen.findByTestId('placement-review-step')).toBeInTheDocument()
+        expect(placementCalls()).toHaveLength(2)
+        // tokens are never taken from a possibly stale cache: one fetch per attempt
+        expect(detailCalls()).toBeGreaterThanOrEqual(before + 2)
+        expect(onSuccess).not.toHaveBeenCalled()
+    })
+
+    it('a repeated 409 on the preview keeps the user on Options with the message', async () => {
+        mockMutate.mockRejectedValueOnce(
+            httpError(409, { code: 'ITEM_MOVED', message: 'The item was moved meanwhile' }),
+        )
         mockMutate.mockRejectedValueOnce(
             httpError(409, { code: 'ITEM_MOVED', message: 'The item was moved meanwhile' }),
         )

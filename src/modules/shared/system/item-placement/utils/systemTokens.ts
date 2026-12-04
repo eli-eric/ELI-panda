@@ -11,27 +11,20 @@ import type { SystemTokens } from './buildPlacementRequest'
 const detailQueryFn: QueryFunction<SystemDetail, QueryFetcherKey> = ctx =>
     queryFetcher<SystemDetail>('systemDetail')(ctx)
 
-const loadDetail = (queryClient: QueryClient, uid: string, fresh: boolean) => {
-    const options = { queryKey: getSystemDetailQueryKey(uid), queryFn: detailQueryFn }
-    return fresh
-        ? queryClient.fetchQuery<SystemDetail, AxiosError, SystemDetail, QueryFetcherKey>({
-              ...options,
-              staleTime: 0,
-          })
-        : queryClient.ensureQueryData<SystemDetail, AxiosError, SystemDetail, QueryFetcherKey>(
-              options,
-          )
-}
+// always from the server (staleTime 0): a cached detail may carry an outdated token, which
+// would turn the preview into a 409. The fetch also refreshes the detail cache.
+const loadDetail = (queryClient: QueryClient, uid: string) =>
+    queryClient.fetchQuery<SystemDetail, AxiosError, SystemDetail, QueryFetcherKey>({
+        queryKey: getSystemDetailQueryKey(uid),
+        queryFn: detailQueryFn,
+        staleTime: 0,
+    })
 
-/**
- * Concurrency tokens of the touched systems, read from the system-detail cache (the
- * detail the user looks at). `fresh` refetches them — after a 409 the cache is stale.
- */
+/** Current concurrency tokens (`lastUpdateTime`) of the touched systems. */
 export const loadSystemTokens = async (
     queryClient: QueryClient,
     uids: ReadonlyArray<string>,
-    fresh = false,
 ): Promise<SystemTokens> => {
-    const details = await Promise.all(uids.map(uid => loadDetail(queryClient, uid, fresh)))
+    const details = await Promise.all(uids.map(uid => loadDetail(queryClient, uid)))
     return Object.fromEntries(details.map((detail, i) => [uids[i], detail?.lastUpdateTime ?? null]))
 }
