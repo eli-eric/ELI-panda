@@ -1,7 +1,7 @@
 import type { QueryClient, QueryFunction } from '@tanstack/react-query'
 
-import type { SystemDetail } from '@/modules/shared/system/system-detail'
 import { getSystemDetailQueryKey } from '@/modules/shared/system/system-detail/hooks/queries/useSystemDetail'
+import type { SystemDetail } from '@/modules/shared/system/system-detail/types'
 import type { AxiosError } from '@/types/http'
 import type { QueryFetcherKey } from '@/utils/fetcher'
 import { queryFetcher } from '@/utils/fetcher'

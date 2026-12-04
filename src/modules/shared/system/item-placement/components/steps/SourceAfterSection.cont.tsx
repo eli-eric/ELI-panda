@@ -4,7 +4,7 @@ import { useFormContext } from 'react-hook-form'
 import { useIntl } from 'react-intl'
 
 import { message } from '@/i18n/src/messages'
-import { useSystemDetail } from '@/modules/shared/system/system-detail'
+import { useSystemDetail } from '@/modules/shared/system/system-detail/hooks/queries/useSystemDetail'
 
 import type { DefaultSystems, SourceAfterMove } from '../../api/placement.types'
 import type { usePlacementFormActions } from '../../hooks/usePlacementFormActions'

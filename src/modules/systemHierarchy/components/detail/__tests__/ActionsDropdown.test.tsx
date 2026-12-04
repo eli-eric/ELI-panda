@@ -21,6 +21,15 @@ jest.mock('../set-minimal-spares.modal', () => ({
     openSetMinimalSparesModal: jest.fn(),
 }))
 
+let mockPlacementV2 = false
+jest.mock('@/modules/shared/system/item-placement/utils/featureFlag', () => ({
+    isItemPlacementEnabled: () => mockPlacementV2,
+}))
+const mockOpenPlacement = jest.fn()
+jest.mock('@/modules/shared/system/item-placement/hooks/useOpenPlacementDialog', () => ({
+    useOpenPlacementDialog: () => mockOpenPlacement,
+}))
+
 const mockCreateSubsystem = jest.fn()
 jest.mock('../../../hooks/useCreateSubsystemAction', () => ({
     useCreateSubsystemAction: () => ({ handleCreateSubsystem: mockCreateSubsystem }),
@@ -66,6 +75,9 @@ const messages: Record<string, string> = {
     'systemHierarchy.detail.setMinimalSpares': 'Set Minimal Spares',
     'systemHierarchy.detail.assignItem': 'Assign Item',
     'systemHierarchy.detail.createSubsystem': 'Create subsystem',
+    'itemPlacement.actions.move': 'Move item…',
+    'itemPlacement.actions.replace': 'Replace item…',
+    'itemPlacement.actions.add': 'Add item…',
 }
 
 const baseSystem = makeSystemDetail({ uid: 'sys-1', name: 'Test System', systemCode: 'SYS-001' })
@@ -93,10 +105,10 @@ const systemWithPhysicalItem = makeSystemDetail({
     },
 })
 
-const renderDropdown = (system: SystemDetail) =>
+const renderDropdown = (system: SystemDetail, onSystemDeleted?: () => void) =>
     render(
         <IntlProvider locale="en" messages={messages}>
-            <ActionsDropdown system={system} />
+            <ActionsDropdown system={system} onSystemDeleted={onSystemDeleted} />
         </IntlProvider>,
     )
 
@@ -104,6 +116,60 @@ describe('ActionsDropdown', () => {
     beforeEach(() => {
         jest.clearAllMocks()
         mockHasEditRole.mockReturnValue(true)
+        mockPlacementV2 = false
+    })
+
+    describe('item placement (enableItemPlacementV2)', () => {
+        beforeEach(() => {
+            mockPlacementV2 = true
+        })
+
+        it('offers Move / Replace instead of the legacy Move Item when the system has an item', () => {
+            renderDropdown(systemWithPhysicalItem)
+            expect(screen.getByText('Move item…')).toBeInTheDocument()
+            expect(screen.getByText('Replace item…')).toBeInTheDocument()
+            expect(screen.queryByText('Move Item')).not.toBeInTheDocument()
+            expect(screen.queryByText('Add item…')).not.toBeInTheDocument()
+        })
+
+        it('offers Add instead of the legacy Assign Item on an empty system', () => {
+            renderDropdown(baseSystem)
+            expect(screen.getByText('Add item…')).toBeInTheDocument()
+            expect(screen.queryByText('Assign Item')).not.toBeInTheDocument()
+            expect(screen.queryByText('Move item…')).not.toBeInTheDocument()
+        })
+
+        it('never offers Add on a Stock / Trash container', () => {
+            renderDropdown(makeSystemDetail({ ...baseSystem, isContainer: 'STOCK' }))
+            expect(screen.queryByText('Add item…')).not.toBeInTheDocument()
+        })
+
+        it('opens the placement dialog for this system', () => {
+            renderDropdown(systemWithPhysicalItem)
+            fireEvent.click(screen.getByText('Replace item…'))
+            expect(mockOpenPlacement).toHaveBeenCalledWith(
+                expect.objectContaining({ mode: 'replace', systemUid: 'sys-1' }),
+            )
+            expect(openItemMoveModal).not.toHaveBeenCalled()
+        })
+
+        it('leaves the detail when the move deleted this system', () => {
+            const onSystemDeleted = jest.fn()
+            renderDropdown(systemWithPhysicalItem, onSystemDeleted)
+            fireEvent.click(screen.getByText('Move item…'))
+            const { onSuccess } = mockOpenPlacement.mock.calls[0][0]
+            onSuccess({ deletedSystems: [{ uid: 'other', name: 'Other' }] })
+            expect(onSystemDeleted).not.toHaveBeenCalled()
+            onSuccess({ deletedSystems: [{ uid: 'sys-1', name: 'Test System' }] })
+            expect(onSystemDeleted).toHaveBeenCalledTimes(1)
+        })
+
+        it('is disabled without the SYSTEM_EDIT role', () => {
+            mockHasEditRole.mockReturnValue(false)
+            renderDropdown(systemWithPhysicalItem)
+            expect(screen.getByText('Move item…').closest('button')).toBeDisabled()
+            expect(screen.getByText('Replace item…').closest('button')).toBeDisabled()
+        })
     })
 
     it('renders Move Item when system has physicalItem', () => {

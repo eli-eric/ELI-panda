@@ -57,7 +57,7 @@ export const SystemDetailHeader: FC<SystemDetailHeaderProps> = ({
                     data-testid="system-hierarchy-detail-refreshing"
                 />
             )}
-            <ActionsDropdown system={system} />
+            <ActionsDropdown system={system} onSystemDeleted={onBack} />
         </div>
     )
 }

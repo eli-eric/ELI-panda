@@ -6,8 +6,8 @@ import { useIntl } from 'react-intl'
 import { useCodebook } from '@/hooks/fetch/useCodebook'
 import { message } from '@/i18n/src/messages'
 import { FormWizard, WizardStep } from '@/modules/shared/form/wizardV3'
-import type { SystemDetail } from '@/modules/shared/system/system-detail'
-import { useSystemDetail } from '@/modules/shared/system/system-detail'
+import { useSystemDetail } from '@/modules/shared/system/system-detail/hooks/queries/useSystemDetail'
+import type { SystemDetail } from '@/modules/shared/system/system-detail/types'
 import { CODEBOOK } from '@/types/constants/codebook'
 
 import type {
