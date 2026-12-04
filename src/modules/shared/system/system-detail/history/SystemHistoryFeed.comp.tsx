@@ -13,6 +13,8 @@ import { formatDate } from '@/utils/formatters'
 
 import { getHistoryTypeVisual } from './historyFeed.visuals'
 import { getFieldLabelKey } from './historyFieldLabels'
+import type { PlacementHistoryChange } from './placementHistory'
+import { getEffectiveHistoryType, parsePlacementChange } from './placementHistory'
 import type { ChangeValue, FieldChangeEntry, HistoryResponse, RelationshipSnapshot } from './types'
 import { HISTORY_TYPE } from './types'
 
@@ -52,7 +54,8 @@ interface HistoryFeedRowProps {
 
 const HistoryFeedRow: FC<HistoryFeedRowProps> = ({ historyItem }) => {
     const { formatMessage: fm } = useIntl()
-    const visual = getHistoryTypeVisual(historyItem.historyType)
+    const historyType = getEffectiveHistoryType(historyItem)
+    const visual = getHistoryTypeVisual(historyType)
     const Icon = visual.icon
 
     return (
@@ -73,7 +76,7 @@ const HistoryFeedRow: FC<HistoryFeedRowProps> = ({ historyItem }) => {
                             visual.badgeClassName,
                         )}
                     >
-                        {getHistoryTypeLabel(historyItem.historyType, fm)}
+                        {getHistoryTypeLabel(historyType, fm)}
                     </Badge>
                     {historyItem.outsideResponsibility && (
                         <Badge
@@ -176,7 +179,48 @@ const hasChangeValue = (value: FieldChangeEntry['oldValue'] | undefined) =>
 // INSERT / CREATE audits describe the initial state, never a change from something
 const isCreateAction = (action: string) => action === 'INSERT' || action === 'CREATE'
 
+const placementLabels = message.itemPlacement.history
+
+// "Item EUN … (catalogue) moved in from <A>" / "moved out to <B>", linked to the counterpart
+const PlacementDiff: FC<{ change: PlacementHistoryChange; fm: IntlShape['formatMessage'] }> = ({
+    change,
+    fm,
+}) => {
+    const { direction, item, counterpart } = change
+    const values = {
+        // one <b> per placement message, so a static key is unique
+        b: (chunks: ReactNode) => <strong key="eun">{chunks}</strong>,
+        eun: item.eun ?? fm({ id: placementLabels.unknownEun }),
+        catalogue: item.catalogueName ?? fm({ id: placementLabels.unknownCatalogue }),
+    }
+    const isIn = direction === 'IN'
+    if (!counterpart) {
+        return (
+            <span data-testid="history-placement">
+                {fm(
+                    {
+                        id: isIn
+                            ? placementLabels.movedInNoSource
+                            : placementLabels.movedOutNoTarget,
+                    },
+                    values,
+                )}
+            </span>
+        )
+    }
+    return (
+        <span data-testid="history-placement">
+            {fm({ id: isIn ? placementLabels.movedIn : placementLabels.movedOut }, values)}{' '}
+            <SystemLink
+                detail={{ systemUid: counterpart.uid, systemName: counterpart.name, direction }}
+            />
+        </span>
+    )
+}
+
 const FieldDiff: FC<FieldDiffProps & { isCreate?: boolean }> = ({ entry, fm, isCreate }) => {
+    const placement = parsePlacementChange(entry)
+    if (placement) return <PlacementDiff change={placement} fm={fm} />
     if (entry.type === 'relationship') return <RelationshipDiff entry={entry} fm={fm} />
     const field = resolveFieldLabel(entry, fm)
     const hasOld = !isCreate && hasChangeValue(entry.oldValue)

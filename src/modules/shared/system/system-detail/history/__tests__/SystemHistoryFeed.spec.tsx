@@ -3,7 +3,7 @@ import { screen } from '@testing-library/react'
 import { renderWithProviders } from '@/testutils/wrappers/renderWithProviders'
 
 import { SystemHistoryFeed } from '../SystemHistoryFeed.comp'
-import type { HistoryResponse } from '../types'
+import type { ChangeValue, HistoryResponse } from '../types'
 import { HISTORY_TYPE } from '../types'
 
 const entry = (overrides: Partial<HistoryResponse>): HistoryResponse => ({
@@ -101,5 +101,64 @@ describe('SystemHistoryFeed', () => {
     it('renders a create audit without field changes (legacy INSERT)', () => {
         renderWithProviders(<SystemHistoryFeed history={[entry({ action: 'INSERT' })]} />)
         expect(screen.getByTestId('history-created')).toBeInTheDocument()
+    })
+
+    it('renders a placement as "moved in from" with a link to the counterpart system', () => {
+        renderWithProviders(
+            <SystemHistoryFeed
+                history={[
+                    entry({
+                        changes: [
+                            {
+                                field: 'physicalItem',
+                                type: 'codebook',
+                                oldValue: null,
+                                newValue: {
+                                    uid: 'i-1',
+                                    eun: 'EUN-1',
+                                    catalogueName: 'Turbo pump',
+                                } as unknown as ChangeValue,
+                                counterpart: { uid: 's-a', name: 'System A', systemCode: 'A' },
+                            },
+                        ],
+                    }),
+                ]}
+            />,
+        )
+        const line = screen.getByTestId('history-placement')
+        expect(line).toHaveTextContent('Item EUN-1 (Turbo pump) moved in from System A')
+        expect(screen.getByRole('link', { name: 'System A' })).toHaveAttribute(
+            'href',
+            expect.stringContaining('s-a'),
+        )
+        // shown as an item move, whatever type the API gave the entry
+        expect(screen.getByText('Item Moves')).toBeInTheDocument()
+    })
+
+    it('renders a placement as "moved out to"', () => {
+        renderWithProviders(
+            <SystemHistoryFeed
+                history={[
+                    entry({
+                        changes: [
+                            {
+                                field: 'physicalItem',
+                                type: 'codebook',
+                                oldValue: {
+                                    uid: 'i-1',
+                                    eun: 'EUN-1',
+                                    catalogueName: 'Turbo pump',
+                                } as unknown as ChangeValue,
+                                newValue: null,
+                                counterpart: { uid: 'stock', name: 'Stock', systemCode: null },
+                            },
+                        ],
+                    }),
+                ]}
+            />,
+        )
+        expect(screen.getByTestId('history-placement')).toHaveTextContent(
+            'Item EUN-1 (Turbo pump) moved out to Stock',
+        )
     })
 })
