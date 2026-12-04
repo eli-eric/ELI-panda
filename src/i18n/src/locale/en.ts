@@ -2209,6 +2209,7 @@ export const messages = {
             incoming: 'New item',
             itemUsage: 'Usage',
             conditionStatus: 'Condition',
+            unchanged: 'Unchanged',
         },
         sourceAfter: {
             labelMove: 'This system afterwards',
