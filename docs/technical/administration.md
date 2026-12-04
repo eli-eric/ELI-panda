@@ -161,6 +161,10 @@ flowchart LR
 
 `src/pages/administration/index.tsx` is a tile grid with one tile today (`Users → /administration/users`, requires `ROLE.ADMIN`). The page is set up to host more admin surfaces if any are added.
 
+### `/administration/item-containers`
+
+`src/pages/administration/item-containers/index.tsx` → `modules/administration/item-containers/ItemContainers.cont.tsx`. Reads / writes the facility's Stock and Trash systems via `useDefaultSystems` / `useSaveDefaultSystems` (`GET` / `PUT /facility/default-systems`, admin only) from `shared/system/item-placement`. Draft state is local; the editor re-mounts on every fresh server state (`key={dataUpdatedAt}`). Systems are picked with the shared `SystemTargetPicker` (empty systems only, never the other container). `utils/containerDraft.ts` builds the PUT body (uids only, `null` clears) and blocks Stock == Trash. Saving invalidates the hierarchy and system details so the Stock / Trash badges follow. Not feature-flagged (unset containers just disable the Stock / Trash placement options). See [System Hierarchy → Item placement](./systems-family/system-hierarchy.md#item-placement-move--replace--add-item).
+
 ### `/administration/users` (list)
 
 Container (`Users.cont.tsx`) — minimal `PandaTable` wrapper with:
