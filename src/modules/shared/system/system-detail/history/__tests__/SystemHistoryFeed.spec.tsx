@@ -135,8 +135,8 @@ describe('SystemHistoryFeed', () => {
             />,
         )
         const line = screen.getByTestId('history-placement')
-        expect(line).toHaveTextContent('Item EUN-1 (Turbo pump) moved in from System A')
-        expect(screen.getByRole('link', { name: 'System A' })).toHaveAttribute(
+        expect(line).toHaveTextContent('Item EUN-1 (Turbo pump) moved in from System A (A)')
+        expect(screen.getByRole('link', { name: 'System A (A)' })).toHaveAttribute(
             'href',
             expect.stringContaining('s-a'),
         )

@@ -6,11 +6,17 @@ import { Button } from '@/components/ui/button'
 import { isFeatureEnabled } from '@/config/featureFlags'
 import { message } from '@/i18n/src/messages'
 
-import type { CodebookRef, PlacementPlan } from '../../api/placement.types'
+import type {
+    CodebookRef,
+    PlacementChangeEntry,
+    PlacementItemRef,
+    PlacementMove,
+    PlacementPlan,
+} from '../../api/placement.types'
 import type { PlacementMode } from '../../types'
+import { systemLabel } from '../../utils/placementLabels'
 
 const labels = message.itemPlacement.review
-const bold = { b: (chunks: ReactNode) => <strong key="b">{chunks}</strong> }
 
 interface ReviewSectionProps {
     title: string
@@ -40,8 +46,26 @@ interface ReviewStepProps {
     onConfirm: () => void
 }
 
-const flattenItemChanges = (plan: PlacementPlan) =>
-    plan.itemChanges.flatMap(({ item, changes }) => changes.map(change => ({ item, change })))
+interface ItemReviewGroup {
+    item: PlacementItemRef
+    moves: PlacementMove[]
+    changes: PlacementChangeEntry[]
+}
+
+/** One entry per item: where it goes and what changes on it (items in move order first). */
+const groupByItem = (plan: PlacementPlan): ItemReviewGroup[] => {
+    const groups = new Map<string, ItemReviewGroup>()
+    const groupFor = (item: PlacementItemRef) => {
+        const existing = groups.get(item.uid)
+        if (existing) return existing
+        const created: ItemReviewGroup = { item, moves: [], changes: [] }
+        groups.set(item.uid, created)
+        return created
+    }
+    plan.moves.forEach(move => groupFor(move.item).moves.push(move))
+    plan.itemChanges.forEach(({ item, changes }) => groupFor(item).changes.push(...changes))
+    return [...groups.values()]
+}
 
 const hasAnyChange = (plan: PlacementPlan) =>
     plan.moves.length + plan.createdSystems.length + plan.deletedSystems.length > 0
@@ -57,7 +81,13 @@ export const ReviewStep: FC<ReviewStepProps> = ({
     const { formatMessage: fm } = useIntl()
     const empty = fm({ id: labels.empty })
     const valueName = (value: CodebookRef | null) => value?.name ?? empty
-    const fieldChanges = plan ? flattenItemChanges(plan) : []
+    const itemGroups = plan ? groupByItem(plan) : []
+    const itemTitle = (item: PlacementItemRef) => {
+        const name = item.catalogueName ?? fm({ id: labels.unnamedItem })
+        return item.eun
+            ? fm({ id: labels.itemLabel }, { name, eun: item.eun })
+            : fm({ id: labels.itemLabelNoEun }, { name })
+    }
     // same gate as the confirm (placementConfirm): no soft lock → no warning
     const showOutsideWarning = isFeatureEnabled('enableTeamResponsibility')
 
@@ -66,19 +96,43 @@ export const ReviewStep: FC<ReviewStepProps> = ({
             {plan && (
                 <div className="space-y-4 rounded-md border bg-muted/20 p-3">
                     {!hasAnyChange(plan) && <p className="text-sm">{fm({ id: labels.nothing })}</p>}
-                    {plan.moves.length > 0 && (
+                    {itemGroups.length > 0 && (
                         <ReviewSection title={fm({ id: labels.moves })} testId="review-moves">
-                            {plan.moves.map(move => (
-                                <li key={`${move.item.uid}-${move.operation}`}>
-                                    {fm(
-                                        { id: labels.move },
-                                        {
-                                            ...bold,
-                                            eun: move.item.eun ?? move.item.uid,
-                                            from: move.from?.name ?? empty,
-                                            to: move.to.name,
-                                        },
-                                    )}
+                            {itemGroups.map(({ item, moves, changes }) => (
+                                <li
+                                    key={item.uid}
+                                    className="space-y-0.5 py-1"
+                                    data-testid={`review-item-${item.uid}`}
+                                >
+                                    <p className="font-semibold">{itemTitle(item)}</p>
+                                    {moves.map(move => (
+                                        <p key={move.operation} className="pl-3">
+                                            {fm(
+                                                { id: labels.move },
+                                                {
+                                                    from: move.from ? systemLabel(move.from) : empty,
+                                                    to: systemLabel(move.to),
+                                                },
+                                            )}
+                                        </p>
+                                    ))}
+                                    {changes.map(change => (
+                                        <p
+                                            key={change.field}
+                                            className="pl-3 text-muted-foreground"
+                                        >
+                                            {fm(
+                                                { id: labels.fieldChange },
+                                                {
+                                                    field: FIELD_LABELS[change.field]
+                                                        ? fm({ id: FIELD_LABELS[change.field] })
+                                                        : change.field,
+                                                    from: valueName(change.oldValue),
+                                                    to: valueName(change.newValue),
+                                                },
+                                            )}
+                                        </p>
+                                    ))}
                                 </li>
                             ))}
                         </ReviewSection>
@@ -93,8 +147,8 @@ export const ReviewStep: FC<ReviewStepProps> = ({
                                     {fm(
                                         { id: labels.createdUnder },
                                         {
-                                            name: created.system.name,
-                                            parent: created.parent.name,
+                                            name: systemLabel(created.system),
+                                            parent: systemLabel(created.parent),
                                         },
                                     )}
                                 </li>
@@ -111,9 +165,9 @@ export const ReviewStep: FC<ReviewStepProps> = ({
                                     {deleted.reason === 'CONTAINER_EMPTIED'
                                         ? fm(
                                               { id: labels.deletedAutomatically },
-                                              { name: deleted.system.name },
+                                              { name: systemLabel(deleted.system) },
                                           )
-                                        : deleted.system.name}
+                                        : systemLabel(deleted.system)}
                                 </li>
                             ))}
                         </ReviewSection>
@@ -128,31 +182,8 @@ export const ReviewStep: FC<ReviewStepProps> = ({
                                     {fm(
                                         { id: labels.releasedLink },
                                         {
-                                            spare: link.spareSystem.name,
-                                            system: link.coveredSystem.name,
-                                        },
-                                    )}
-                                </li>
-                            ))}
-                        </ReviewSection>
-                    )}
-                    {fieldChanges.length > 0 && (
-                        <ReviewSection
-                            title={fm({ id: labels.fieldChanges })}
-                            testId="review-fields"
-                        >
-                            {fieldChanges.map(({ item, change }) => (
-                                <li key={`${item.uid}-${change.field}`}>
-                                    {fm(
-                                        { id: labels.fieldChange },
-                                        {
-                                            ...bold,
-                                            eun: item.eun ?? item.uid,
-                                            field: FIELD_LABELS[change.field]
-                                                ? fm({ id: FIELD_LABELS[change.field] })
-                                                : change.field,
-                                            from: valueName(change.oldValue),
-                                            to: valueName(change.newValue),
+                                            spare: systemLabel(link.spareSystem),
+                                            system: systemLabel(link.coveredSystem),
                                         },
                                     )}
                                 </li>

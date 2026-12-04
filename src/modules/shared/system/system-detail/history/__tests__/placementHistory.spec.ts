@@ -62,6 +62,16 @@ describe('parsePlacementChange', () => {
         })
     })
 
+    it('never falls back to the counterpart uid as its name', () => {
+        const parsed = parsePlacementChange(
+            change({
+                newValue: ITEM,
+                counterpart: { uid: 's-x', systemCode: 'X-1' } as unknown as typeof OTHER,
+            }),
+        )
+        expect(parsed?.counterpart?.name).toBe('')
+    })
+
     it('ignores other fields and incomplete entries', () => {
         expect(parsePlacementChange(change({ field: 'name', newValue: 'x' }))).toBeNull()
         expect(parsePlacementChange(change({}))).toBeNull()

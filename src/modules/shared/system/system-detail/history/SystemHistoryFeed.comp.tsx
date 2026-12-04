@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { message } from '@/i18n/src/messages'
 import { cn } from '@/lib/utils'
 import { useDefaultSystems } from '@/modules/shared/system/item-placement/hooks/useDefaultSystems'
+import { systemLabel } from '@/modules/shared/system/item-placement/utils/placementLabels'
 import { getRelationshipDirectionLabel } from '@/modules/systemHierarchy/types/graph'
 import { getSystemHierarchyDetailPath } from '@/modules/systemHierarchy/utils/hierarchyLinks'
 import { formatDate } from '@/utils/formatters'
@@ -216,7 +217,11 @@ const PlacementDiff: FC<{ change: PlacementHistoryChange; fm: IntlShape['formatM
                 <ContainerLink kind={counterpart.container} />
             ) : (
                 <SystemLink
-                    detail={{ systemUid: counterpart.uid, systemName: counterpart.name, direction }}
+                    detail={{
+                        systemUid: counterpart.uid,
+                        systemName: systemLabel(counterpart),
+                        direction,
+                    }}
                 />
             )}
         </span>

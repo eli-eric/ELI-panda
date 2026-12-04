@@ -39,7 +39,8 @@ const toCounterpart = (value: unknown): PlacementCounterpartSnapshot | null => {
     if (!raw || typeof raw.uid !== 'string') return null
     return {
         uid: raw.uid,
-        name: typeof raw.name === 'string' ? raw.name : raw.uid,
+        // never show a uid to the user — the code (if any) is appended by the renderer
+        name: typeof raw.name === 'string' ? raw.name : '',
         systemCode: typeof raw.systemCode === 'string' ? raw.systemCode : null,
         ...(isContainerKind(raw.container) && { container: raw.container }),
     }

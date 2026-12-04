@@ -17,23 +17,26 @@ const replacePlan = plan({
     moves: [
         {
             item: ITEM,
-            from: sysRef('spare', 'Spare pump'),
-            to: sysRef('sys', 'Pump A'),
+            from: sysRef('spare', 'Spare pump', { systemCode: 'SP-01' }),
+            to: sysRef('sys', 'Pump A', { systemCode: 'PA-01' }),
             operation: 'MOVE',
         },
         {
             item: { uid: 'item-a', eun: 'EUN-A', catalogueName: 'Turbo pump' },
-            from: sysRef('sys', 'Pump A'),
+            from: sysRef('sys', 'Pump A', { systemCode: 'PA-01' }),
             to: sysRef(null, 'Turbo pump EUN-A'),
             operation: 'DISPLACED',
         },
     ],
     deletedSystems: [
         { system: sysRef('old-sub', 'Turbo pump EUN-IN'), reason: 'CONTAINER_EMPTIED' },
-        { system: sysRef('spare', 'Spare pump'), reason: 'AFTER_MOVE' },
+        { system: sysRef('spare', 'Spare pump', { systemCode: 'SP-01' }), reason: 'AFTER_MOVE' },
     ],
     releasedSpareLinks: [
-        { spareSystem: sysRef('spare', 'Spare pump'), coveredSystem: sysRef('sys', 'Pump A') },
+        {
+            spareSystem: sysRef('spare', 'Spare pump', { systemCode: 'SP-01' }),
+            coveredSystem: sysRef('sys', 'Pump A', { systemCode: 'PA-01' }),
+        },
     ],
     itemChanges: [
         {
@@ -76,7 +79,7 @@ describe('ReviewStep', () => {
         mockTeamResponsibility = true
     })
 
-    it('renders the dryRun plan', () => {
+    it('renders the dryRun plan grouped per item, with readable item and system labels', () => {
         renderWithProviders(
             <ReviewStep
                 mode="replace"
@@ -86,22 +89,57 @@ describe('ReviewStep', () => {
                 onConfirm={jest.fn()}
             />,
         )
-        expect(screen.getByTestId('review-moves')).toHaveTextContent('EUN-IN: Spare pump → Pump A')
-        expect(screen.getByTestId('review-moves')).toHaveTextContent(
-            'EUN-A: Pump A → Turbo pump EUN-A',
-        )
+        const incoming = screen.getByTestId('review-item-item-in')
+        expect(incoming).toHaveTextContent('Turbo pump · EUN EUN-IN')
+        expect(incoming).toHaveTextContent('Spare pump (SP-01) → Pump A (PA-01)')
+        expect(incoming).toHaveTextContent('Usage: Spare Part → In System Part')
+
+        const displaced = screen.getByTestId('review-item-item-a')
+        expect(displaced).toHaveTextContent('Turbo pump · EUN EUN-A')
+        expect(displaced).toHaveTextContent('Pump A (PA-01) → Turbo pump EUN-A')
+
         expect(screen.getByTestId('review-created')).toHaveTextContent(
             'Turbo pump EUN-A (under Stock)',
         )
         expect(screen.getByTestId('review-deleted')).toHaveTextContent('removed automatically')
-        expect(screen.getByTestId('review-deleted')).toHaveTextContent('Spare pump')
+        expect(screen.getByTestId('review-deleted')).toHaveTextContent('Spare pump (SP-01)')
         expect(screen.getByTestId('review-released')).toHaveTextContent(
-            'Spare pump is no longer a spare for Pump A',
-        )
-        expect(screen.getByTestId('review-fields')).toHaveTextContent(
-            'EUN-IN: Usage Spare Part → In System Part',
+            'Spare pump (SP-01) is no longer a spare for Pump A (PA-01)',
         )
         expect(screen.queryByTestId('review-outside')).not.toBeInTheDocument()
+    })
+
+    it('never shows an item uid — items without EUN read "no EUN"', () => {
+        const noEun = { uid: '004dedff-d07f-4dd6-9fa4-2f9a5ff8e81e', eun: null, catalogueName: null }
+        renderWithProviders(
+            <ReviewStep
+                mode="replace"
+                plan={plan({
+                    moves: [{ item: noEun, from: null, to: sysRef('sys', 'Pump A'), operation: 'MOVE' }],
+                    createdSystems: [],
+                    itemChanges: [
+                        {
+                            item: noEun,
+                            changes: [
+                                {
+                                    field: 'conditionStatus',
+                                    type: 'codebook',
+                                    oldValue: null,
+                                    newValue: { uid: 'c-good', name: 'Used and good' },
+                                },
+                            ],
+                        },
+                    ],
+                })}
+                isSubmitting={false}
+                onBack={jest.fn()}
+                onConfirm={jest.fn()}
+            />,
+        )
+        const row = screen.getByTestId(`review-item-${noEun.uid}`)
+        expect(row).toHaveTextContent('Item · no EUN')
+        expect(row).toHaveTextContent('Condition: (empty) → Used and good')
+        expect(screen.getByTestId('placement-review-step')).not.toHaveTextContent(noEun.uid)
     })
 
     it('Confirm uses the mode label and is disabled without a plan', () => {
