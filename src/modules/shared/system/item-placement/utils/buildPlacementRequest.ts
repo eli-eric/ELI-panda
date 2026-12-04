@@ -127,16 +127,19 @@ export const buildPlacementRequest = (
 ): { itemUid: string; request: PlacementRequest } => {
     const placed = getPlacedItem(values, system)
     const sourceUid = getSourceSystemUid(values, system)
-    if (!placed || !sourceUid) throw new Error('No item to place')
+    if (!placed) throw new Error('No item to place')
 
     const item = diffItemFields(placed ?? EMPTY_FIELDS, values.item)
     const displaced = buildDisplaced(values, system, tokens)
     const request: PlacementRequest = {
-        source: {
-            systemUid: sourceUid,
-            lastUpdateTime: tokens[sourceUid] ?? null,
-            afterMove: resolveAfterMove(values),
-        },
+        // null only for an item without a holder (legacy data)
+        source: sourceUid
+            ? {
+                  systemUid: sourceUid,
+                  lastUpdateTime: tokens[sourceUid] ?? null,
+                  afterMove: resolveAfterMove(values),
+              }
+            : null,
         destination: buildDestination(values, system, tokens),
         ...(item && { item }),
         ...(displaced && { displaced }),

@@ -40,7 +40,7 @@ interface ActionsDropdownProps {
 }
 
 const deletesSystem = (plan: PlacementPlan, uid: string) =>
-    plan.deletedSystems.some(deleted => deleted.uid === uid)
+    plan.deletedSystems.some(deleted => deleted.system.uid === uid)
 
 export const ActionsDropdown: FC<ActionsDropdownProps> = ({ system, onSystemDeleted }) => {
     const { formatMessage: fm } = useIntl()

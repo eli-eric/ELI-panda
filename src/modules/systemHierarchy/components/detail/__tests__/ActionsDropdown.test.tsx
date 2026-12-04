@@ -158,9 +158,9 @@ describe('ActionsDropdown', () => {
             renderDropdown(systemWithPhysicalItem, onSystemDeleted)
             fireEvent.click(screen.getByText('Move item…'))
             const { onSuccess } = mockOpenPlacement.mock.calls[0][0]
-            onSuccess({ deletedSystems: [{ uid: 'other', name: 'Other' }] })
+            onSuccess({ deletedSystems: [{ system: { uid: 'other' }, reason: 'AFTER_MOVE' }] })
             expect(onSystemDeleted).not.toHaveBeenCalled()
-            onSuccess({ deletedSystems: [{ uid: 'sys-1', name: 'Test System' }] })
+            onSuccess({ deletedSystems: [{ system: { uid: 'sys-1' }, reason: 'AFTER_MOVE' }] })
             expect(onSystemDeleted).toHaveBeenCalledTimes(1)
         })
 

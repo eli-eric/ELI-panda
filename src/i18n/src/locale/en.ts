@@ -2260,6 +2260,7 @@ export const messages = {
             createdSystems: 'New systems',
             createdUnder: '{name} (under {parent})',
             deletedSystems: 'Deleted systems',
+            deletedAutomatically: '{name} (empty Stock/Trash subsystem, removed automatically)',
             releasedSpareLinks: 'Released spare links',
             releasedLink: '{spare} is no longer a spare for {system}',
             fieldChanges: 'Item field changes',

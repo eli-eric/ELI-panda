@@ -2,7 +2,7 @@ import { fireEvent, screen } from '@testing-library/react'
 
 import { renderWithProviders } from '@/testutils/wrappers/renderWithProviders'
 
-import { makeQueryClient } from '../../__tests__/fixtures'
+import { makeQueryClient } from '../../__fixtures__/placement'
 import type { TargetRules } from '../../utils/placementPredicates'
 import { SystemTargetPicker } from '../SystemTargetPicker.cont'
 

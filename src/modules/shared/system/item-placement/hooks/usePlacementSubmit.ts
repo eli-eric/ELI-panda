@@ -35,10 +35,10 @@ interface UsePlacementSubmitOptions {
 }
 
 /** The source system the user explicitly chose to delete (container subsystems go silently). */
-const getExplicitlyDeleted = ({ request, plan }: PreparedPlacement): SystemRef[] =>
-    request.source.afterMove === 'DELETE'
-        ? plan.deletedSystems.filter(system => system.uid === request.source.systemUid)
-        : []
+const getExplicitlyDeleted = ({ plan }: PreparedPlacement): SystemRef[] =>
+    plan.deletedSystems
+        .filter(deleted => deleted.reason === 'AFTER_MOVE')
+        .map(deleted => ({ uid: deleted.system.uid ?? '', name: deleted.system.name }))
 
 /**
  * Options → dryRun preview → Confirm. Tokens come from the system-detail cache; a 409 shows

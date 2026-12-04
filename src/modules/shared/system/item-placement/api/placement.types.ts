@@ -23,15 +23,16 @@ export interface DefaultSystems {
     trash: ContainerSystemRef | null
 }
 
-/** PUT /facility/default-systems (admin) */
+/** PUT /facility/default-systems (admin): absent key = unchanged, null = clear */
 export interface DefaultSystemsUpdate {
-    stock: { uid: string } | null
-    trash: { uid: string } | null
+    stock?: { uid: string } | null
+    trash?: { uid: string } | null
 }
 
 export interface CodebookRef {
     uid: string
     name: string
+    code?: string | null
 }
 
 export interface PhysicalItemHolder {
@@ -44,6 +45,7 @@ export interface PhysicalItemHolder {
 /** One row of GET /physical-items */
 export interface PhysicalItemRow {
     uid: string
+    name?: string | null
     eun: string | null
     serialNumber: string | null
     catalogueItem: { uid: string; name: string; catalogueNumber: string | null } | null
@@ -51,6 +53,7 @@ export interface PhysicalItemRow {
     conditionStatus: CodebookRef | null
     isDelivered: boolean
     holder: PhysicalItemHolder | null
+    /** set when the holder's parent is a configured container */
     inContainer: ContainerKind | null
 }
 
@@ -72,24 +75,26 @@ export type SourceAfterMove = 'KEEP' | 'DELETE'
 export type DisplacedTarget = 'SWAP' | 'STOCK' | 'TRASH' | 'SYSTEM'
 
 export interface PlacementItemFields {
-    itemUsage?: { uid: string }
-    conditionStatus?: { uid: string }
+    itemUsage?: { uid: string } | null
+    conditionStatus?: { uid: string } | null
 }
 
+// lastUpdateTime: absent = no check, null = "never written"
 export interface PlacementSource {
     systemUid: string
-    lastUpdateTime: string | null
-    afterMove: SourceAfterMove
+    lastUpdateTime?: string | null
+    afterMove?: SourceAfterMove
 }
 
 export type PlacementDestination =
-    | { systemUid: string; lastUpdateTime: string | null }
+    | { systemUid: string; lastUpdateTime?: string | null }
     | {
           newSystem: {
               parentUid: string
-              name: string
-              systemLevel: string
-              location?: { uid: string }
+              /** defaults: catalogue name / first allowed level / parent's location */
+              name?: string
+              systemLevel?: string
+              location?: { uid: string } | null
           }
       }
     | { container: ContainerKind }
@@ -97,55 +102,91 @@ export type PlacementDestination =
 export interface PlacementDisplaced {
     expectedItemUid: string
     to: DisplacedTarget
+    /** systemUid / lastUpdateTime only with to: 'SYSTEM' */
     systemUid?: string
     lastUpdateTime?: string | null
     item?: PlacementItemFields
 }
 
-/** POST /physical-item/{itemUid}/placement[?dryRun=true] body */
+/** POST /physical-item/{itemUid}/placement[?dryRun=true] body (unknown keys → 400) */
 export interface PlacementRequest {
-    source: PlacementSource
+    /** null only when the item has no holder */
+    source: PlacementSource | null
     destination: PlacementDestination
     item?: PlacementItemFields
     displaced?: PlacementDisplaced
 }
 
-export interface PlacementMove {
-    itemUid: string
+export interface PlacementItemRef {
+    uid: string
     eun: string | null
-    from: SystemRef | null
-    to: SystemRef
+    catalogueName: string | null
+}
+
+/** uid is null for a system the dryRun would create */
+export interface PlacementSystemRef {
+    uid: string | null
+    name: string
+    systemCode: string | null
+    container: ContainerKind | null
+    isNew: boolean
+}
+
+export interface PlacementMove {
+    item: PlacementItemRef
+    from: PlacementSystemRef | null
+    to: PlacementSystemRef
+    operation: 'MOVE' | 'DISPLACED'
 }
 
 export interface PlacementCreatedSystem {
-    uid?: string | null
-    name: string
-    parent?: SystemRef | null
+    system: PlacementSystemRef
+    parent: PlacementSystemRef
+    systemLevel: string | null
+    responsible: CodebookRef | null
+    location: CodebookRef | null
+    zone: CodebookRef | null
+    forItemUid: string
+}
+
+export interface PlacementDeletedSystem {
+    system: PlacementSystemRef
+    reason: 'AFTER_MOVE' | 'CONTAINER_EMPTIED'
 }
 
 export interface PlacementReleasedSpareLink {
-    spareSystem: SystemRef
-    forSystem: SystemRef
+    spareSystem: PlacementSystemRef
+    coveredSystem: PlacementSystemRef
 }
 
-export interface PlacementFieldChange {
-    itemUid: string
-    eun: string | null
-    field: 'itemUsage' | 'conditionStatus' | string
+/** audit ChangeEntry (itemUsage / conditionStatus) */
+export interface PlacementChangeEntry {
+    field: string
+    type: string
     oldValue: CodebookRef | null
     newValue: CodebookRef | null
+}
+
+export interface PlacementItemChanges {
+    item: PlacementItemRef
+    changes: PlacementChangeEntry[]
+}
+
+export interface PlacementTouchedSystem extends PlacementSystemRef {
+    outsideResponsibility: boolean
 }
 
 /** POST /physical-item/{itemUid}/placement response (same for dryRun and the real write) */
 export interface PlacementPlan {
     dryRun: boolean
+    operationId: string | null
     moves: PlacementMove[]
     createdSystems: PlacementCreatedSystem[]
-    deletedSystems: SystemRef[]
+    deletedSystems: PlacementDeletedSystem[]
     releasedSpareLinks: PlacementReleasedSpareLink[]
-    fieldChanges: PlacementFieldChange[]
-    outsideResponsibility: SystemRef[]
-    affectedSystemUids: string[]
+    itemChanges: PlacementItemChanges[]
+    touchedSystems: PlacementTouchedSystem[]
+    outsideResponsibility: PlacementSystemRef[]
 }
 
 export const PLACEMENT_CONFLICT_CODE = {
@@ -156,18 +197,13 @@ export const PLACEMENT_CONFLICT_CODE = {
     CONTAINER: 'CONTAINER',
 } as const
 
+/** 422 code: the facility has no Stock/Trash container configured */
+export const CONTAINER_NOT_CONFIGURED_CODE = 'CONTAINER_NOT_CONFIGURED'
+
 export type PlacementConflictCode =
     (typeof PLACEMENT_CONFLICT_CODE)[keyof typeof PLACEMENT_CONFLICT_CODE]
 
-/** History ChangeEntry for a placement (`field: 'physicalItem'`) on the audited system. */
-export interface PlacementItemSnapshot {
-    uid: string
-    eun: string | null
-    catalogueName: string | null
-}
-
-export interface PlacementCounterpart {
-    uid: string
-    name: string
-    systemCode: string | null
-}
+// History: placement rows are `historyType: 'GENERAL'` with changes
+// { field: 'physicalItem', type: 'physicalItem', oldValue: V|null (OUT), newValue: V|null (IN) },
+// V = PlacementItemSnapshot & { direction, operation, counterpart } — parsed by
+// system-detail/history/placementHistory.ts

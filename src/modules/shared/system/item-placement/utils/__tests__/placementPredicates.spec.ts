@@ -58,6 +58,7 @@ describe('placement predicates', () => {
             expect(isValidTarget(candidate('c', ['self']), rules)).toBe(false)
             expect(isValidTarget(candidate('stock'), rules)).toBe(false)
             expect(isValidTarget(candidate('src'), rules)).toBe(false)
+            expect(isValidTarget(candidate('stock-sub', ['stock']), rules)).toBe(false)
             expect(isValidTarget(candidate('ok', ['root']), rules)).toBe(true)
         })
 

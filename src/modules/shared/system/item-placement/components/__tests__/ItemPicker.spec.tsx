@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 
 import { renderWithProviders } from '@/testutils/wrappers/renderWithProviders'
 
-import { itemRow, makeQueryClient } from '../../__tests__/fixtures'
+import { itemRow, makeQueryClient } from '../../__fixtures__/placement'
 import type { PhysicalItemRow } from '../../api/placement.types'
 import { ItemPicker } from '../ItemPicker.cont'
 

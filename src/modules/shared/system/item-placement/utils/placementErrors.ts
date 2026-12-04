@@ -1,7 +1,7 @@
 import { getErrorMessageText, getErrorStatus } from '@/types/http'
 
 import type { PlacementConflictCode } from '../api/placement.types'
-import { PLACEMENT_CONFLICT_CODE } from '../api/placement.types'
+import { CONTAINER_NOT_CONFIGURED_CODE, PLACEMENT_CONFLICT_CODE } from '../api/placement.types'
 
 const HTTP_CONFLICT = 409
 const HTTP_UNPROCESSABLE = 422
@@ -28,7 +28,8 @@ export const isPlacementConflict = (error: unknown): boolean =>
 
 /** 422: Stock/Trash container is not configured for the facility. */
 export const isContainerNotConfigured = (error: unknown): boolean =>
-    getErrorStatus(error) === HTTP_UNPROCESSABLE
+    getErrorStatus(error) === HTTP_UNPROCESSABLE ||
+    readErrorCode(error) === CONTAINER_NOT_CONFIGURED_CODE
 
 /** The backend's own message (shown as-is), or '' when there is none worth showing. */
 export const getPlacementErrorMessage = (error: unknown): string =>

@@ -162,7 +162,7 @@ describe('buildPlacementRequest — move', () => {
             SYSTEM,
             TOKENS,
         )
-        expect(request.source.afterMove).toBe('KEEP')
+        expect(request.source?.afterMove).toBe('KEEP')
         expect(request.displaced).toEqual({ expectedItemUid: 'item-d', to: 'SWAP' })
     })
 
@@ -231,14 +231,13 @@ describe('buildPlacementRequest — replace / add', () => {
         })
     })
 
-    it('throws when the incoming item has no holder', () => {
-        expect(() =>
-            buildPlacementRequest(
-                values({ mode: 'add', incomingItem: { ...incoming, holder: null } }),
-                EMPTY_SYSTEM,
-                TOKENS,
-            ),
-        ).toThrow()
+    it('an incoming item without a holder has no source', () => {
+        const { request } = buildPlacementRequest(
+            values({ mode: 'add', incomingItem: { ...incoming, holder: null } }),
+            EMPTY_SYSTEM,
+            TOKENS,
+        )
+        expect(request.source).toBeNull()
     })
 })
 

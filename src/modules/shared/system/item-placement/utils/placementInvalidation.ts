@@ -40,9 +40,14 @@ export const getAffectedSystemUids = (
     Array.from(
         new Set(
             [
-                ...plan.affectedSystemUids,
+                ...plan.touchedSystems.map(system => system.uid),
                 ...plan.moves.flatMap(move => [move.from?.uid, move.to.uid]),
-                ...plan.deletedSystems.map(system => system.uid),
+                ...plan.createdSystems.flatMap(created => [created.system.uid, created.parent.uid]),
+                ...plan.deletedSystems.map(deleted => deleted.system.uid),
+                ...plan.releasedSpareLinks.flatMap(link => [
+                    link.spareSystem.uid,
+                    link.coveredSystem.uid,
+                ]),
                 ...knownUids,
             ].filter((uid): uid is string => !!uid),
         ),

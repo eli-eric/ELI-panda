@@ -39,6 +39,9 @@ interface ReviewStepProps {
     onConfirm: () => void
 }
 
+const flattenItemChanges = (plan: PlacementPlan) =>
+    plan.itemChanges.flatMap(({ item, changes }) => changes.map(change => ({ item, change })))
+
 const hasAnyChange = (plan: PlacementPlan) =>
     plan.moves.length + plan.createdSystems.length + plan.deletedSystems.length > 0
 
@@ -53,6 +56,7 @@ export const ReviewStep: FC<ReviewStepProps> = ({
     const { formatMessage: fm } = useIntl()
     const empty = fm({ id: labels.empty })
     const valueName = (value: CodebookRef | null) => value?.name ?? empty
+    const fieldChanges = plan ? flattenItemChanges(plan) : []
 
     return (
         <div className="space-y-4" data-testid="placement-review-step">
@@ -62,12 +66,12 @@ export const ReviewStep: FC<ReviewStepProps> = ({
                     {plan.moves.length > 0 && (
                         <ReviewSection title={fm({ id: labels.moves })} testId="review-moves">
                             {plan.moves.map(move => (
-                                <li key={`${move.itemUid}-${move.to.uid}`}>
+                                <li key={`${move.item.uid}-${move.operation}`}>
                                     {fm(
                                         { id: labels.move },
                                         {
                                             ...bold,
-                                            eun: move.eun ?? move.itemUid,
+                                            eun: move.item.eun ?? move.item.uid,
                                             from: move.from?.name ?? empty,
                                             to: move.to.name,
                                         },
@@ -82,13 +86,14 @@ export const ReviewStep: FC<ReviewStepProps> = ({
                             testId="review-created"
                         >
                             {plan.createdSystems.map(created => (
-                                <li key={created.uid ?? created.name}>
-                                    {created.parent
-                                        ? fm(
-                                              { id: labels.createdUnder },
-                                              { name: created.name, parent: created.parent.name },
-                                          )
-                                        : created.name}
+                                <li key={created.forItemUid}>
+                                    {fm(
+                                        { id: labels.createdUnder },
+                                        {
+                                            name: created.system.name,
+                                            parent: created.parent.name,
+                                        },
+                                    )}
                                 </li>
                             ))}
                         </ReviewSection>
@@ -99,7 +104,14 @@ export const ReviewStep: FC<ReviewStepProps> = ({
                             testId="review-deleted"
                         >
                             {plan.deletedSystems.map(deleted => (
-                                <li key={deleted.uid}>{deleted.name}</li>
+                                <li key={deleted.system.uid ?? deleted.system.name}>
+                                    {deleted.reason === 'CONTAINER_EMPTIED'
+                                        ? fm(
+                                              { id: labels.deletedAutomatically },
+                                              { name: deleted.system.name },
+                                          )
+                                        : deleted.system.name}
+                                </li>
                             ))}
                         </ReviewSection>
                     )}
@@ -109,30 +121,30 @@ export const ReviewStep: FC<ReviewStepProps> = ({
                             testId="review-released"
                         >
                             {plan.releasedSpareLinks.map(link => (
-                                <li key={`${link.spareSystem.uid}-${link.forSystem.uid}`}>
+                                <li key={`${link.spareSystem.uid}-${link.coveredSystem.uid}`}>
                                     {fm(
                                         { id: labels.releasedLink },
                                         {
                                             spare: link.spareSystem.name,
-                                            system: link.forSystem.name,
+                                            system: link.coveredSystem.name,
                                         },
                                     )}
                                 </li>
                             ))}
                         </ReviewSection>
                     )}
-                    {plan.fieldChanges.length > 0 && (
+                    {fieldChanges.length > 0 && (
                         <ReviewSection
                             title={fm({ id: labels.fieldChanges })}
                             testId="review-fields"
                         >
-                            {plan.fieldChanges.map(change => (
-                                <li key={`${change.itemUid}-${change.field}`}>
+                            {fieldChanges.map(({ item, change }) => (
+                                <li key={`${item.uid}-${change.field}`}>
                                     {fm(
                                         { id: labels.fieldChange },
                                         {
                                             ...bold,
-                                            eun: change.eun ?? change.itemUid,
+                                            eun: item.eun ?? item.uid,
                                             field: FIELD_LABELS[change.field]
                                                 ? fm({ id: FIELD_LABELS[change.field] })
                                                 : change.field,

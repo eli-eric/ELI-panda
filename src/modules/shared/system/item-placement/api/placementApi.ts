@@ -68,11 +68,12 @@ export const normalizePlan = (
     dryRun: boolean,
 ): PlacementPlan => ({
     dryRun: raw?.dryRun ?? dryRun,
+    operationId: raw?.operationId ?? null,
     moves: asArray(raw?.moves),
     createdSystems: asArray(raw?.createdSystems),
     deletedSystems: asArray(raw?.deletedSystems),
     releasedSpareLinks: asArray(raw?.releasedSpareLinks),
-    fieldChanges: asArray(raw?.fieldChanges),
+    itemChanges: asArray(raw?.itemChanges),
+    touchedSystems: asArray(raw?.touchedSystems),
     outsideResponsibility: asArray(raw?.outsideResponsibility),
-    affectedSystemUids: asArray(raw?.affectedSystemUids),
 })

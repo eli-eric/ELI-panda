@@ -57,9 +57,16 @@ export const getEnclosingContainer = (
 const isExcluded = (uid: string, rules: TargetRules) =>
     !!rules.excludeUids?.includes(uid) || !!rules.containerUids?.includes(uid)
 
-/** Selectable in SystemTargetPicker: not self/descendant, not a container, empty unless allowed. */
+// per-item Stock/Trash subsystems are reached through the Stock/Trash options only
+const isInsideContainer = (candidate: TargetCandidate, rules: TargetRules) =>
+    !!candidate.parentPath?.some(ancestor => rules.containerUids?.includes(ancestor.uid))
+
+/**
+ * Selectable in SystemTargetPicker: not self/descendant, not a container nor inside one,
+ * empty unless allowed.
+ */
 export const isValidTarget = (candidate: TargetCandidate, rules: TargetRules): boolean => {
     if (rules.selfUid && isSelfOrDescendant(candidate, rules.selfUid)) return false
-    if (isExcluded(candidate.uid, rules)) return false
+    if (isExcluded(candidate.uid, rules) || isInsideContainer(candidate, rules)) return false
     return rules.allowOccupied || !isOccupied(candidate)
 }

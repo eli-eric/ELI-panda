@@ -2,7 +2,12 @@ import { QueryClient } from '@tanstack/react-query'
 
 import { makeSystemDetail } from '@/testutils/factories/systemDetail'
 
-import type { DefaultSystems, PhysicalItemRow, PlacementPlan } from '../api/placement.types'
+import type {
+    DefaultSystems,
+    PhysicalItemRow,
+    PlacementPlan,
+    PlacementSystemRef,
+} from '../api/placement.types'
 
 export const DEFAULTS: DefaultSystems = {
     stock: { uid: 'stock', name: 'Stock', systemCode: 'STK' },
@@ -65,22 +70,49 @@ export const itemRow = (overrides: Partial<PhysicalItemRow> = {}): PhysicalItemR
     ...overrides,
 })
 
+export const sysRef = (
+    uid: string | null,
+    name: string,
+    overrides: Partial<PlacementSystemRef> = {},
+): PlacementSystemRef => ({
+    uid,
+    name,
+    systemCode: null,
+    container: null,
+    isNew: uid === null,
+    ...overrides,
+})
+
 export const plan = (overrides: Partial<PlacementPlan> = {}): PlacementPlan => ({
     dryRun: true,
+    operationId: null,
     moves: [
         {
-            itemUid: 'item-a',
-            eun: 'EUN-A',
-            from: { uid: 'sys', name: 'Pump A' },
-            to: { uid: 'new-stock-sub', name: 'Turbo pump EUN-A' },
+            item: { uid: 'item-a', eun: 'EUN-A', catalogueName: 'Turbo pump' },
+            from: sysRef('sys', 'Pump A'),
+            to: sysRef(null, 'Turbo pump EUN-A'),
+            operation: 'MOVE',
         },
     ],
-    createdSystems: [{ name: 'Turbo pump EUN-A', parent: { uid: 'stock', name: 'Stock' } }],
+    createdSystems: [
+        {
+            system: sysRef(null, 'Turbo pump EUN-A'),
+            parent: sysRef('stock', 'Stock', { container: 'STOCK' }),
+            systemLevel: 'SUBSYSTEMS_AND_PARTS',
+            responsible: null,
+            location: null,
+            zone: null,
+            forItemUid: 'item-a',
+        },
+    ],
     deletedSystems: [],
     releasedSpareLinks: [],
-    fieldChanges: [],
+    itemChanges: [],
+    touchedSystems: [
+        { ...sysRef('sys', 'Pump A'), outsideResponsibility: false },
+        { ...sysRef('stock', 'Stock', { container: 'STOCK' }), outsideResponsibility: false },
+    ],
     outsideResponsibility: [],
-    affectedSystemUids: ['sys', 'stock'],
     ...overrides,
 })
 

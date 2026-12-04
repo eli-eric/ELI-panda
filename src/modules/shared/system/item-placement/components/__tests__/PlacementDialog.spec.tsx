@@ -16,8 +16,9 @@ import {
     makeQueryClient,
     plan,
     STOCK_USAGE,
+    sysRef,
     systemWithItem,
-} from '../../__tests__/fixtures'
+} from '../../__fixtures__/placement'
 import type { PlacementDialogProps } from '../PlacementDialog.cont'
 import { PlacementDialogContainer } from '../PlacementDialog.cont'
 
@@ -197,10 +198,7 @@ describe('PlacementDialog — 409 and soft lock', () => {
     it('asks ONE confirm listing every system outside responsibility', async () => {
         mockMutate.mockResolvedValue(
             plan({
-                outsideResponsibility: [
-                    { uid: 'sys', name: 'Pump A' },
-                    { uid: 'stock', name: 'Stock' },
-                ],
+                outsideResponsibility: [sysRef('sys', 'Pump A'), sysRef('stock', 'Stock')],
             }),
         )
         mockConfirmModal.mockResolvedValueOnce(false)

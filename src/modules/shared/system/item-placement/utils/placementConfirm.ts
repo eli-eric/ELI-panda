@@ -18,7 +18,11 @@ const messages = message.itemPlacement.confirm
 export const getUnconfirmedOutsideSystems = (plan: PlacementPlan): SystemRef[] => {
     if (!isFeatureEnabled('enableTeamResponsibility')) return []
     const { isConfirmed } = useSystemEditConfirmationStore.getState()
-    return plan.outsideResponsibility.filter(system => !isConfirmed(system.uid))
+    // new systems (uid null in a dryRun) inherit from their parent and need no confirm
+    return plan.outsideResponsibility
+        .filter((system): system is typeof system & { uid: string } => !!system.uid)
+        .filter(system => !isConfirmed(system.uid))
+        .map(({ uid, name }) => ({ uid, name }))
 }
 
 const joinNames = (systems: ReadonlyArray<SystemRef>) => systems.map(s => s.name).join(', ')
