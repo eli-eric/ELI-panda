@@ -3,6 +3,15 @@ import { screen } from '@testing-library/react'
 import { renderWithProviders } from '@/testutils/wrappers/renderWithProviders'
 
 import { SystemHistoryFeed } from '../SystemHistoryFeed.comp'
+
+const mockFetch = jest.fn()
+jest.mock('@/utils/fetcher', () => ({
+    queryFetcher:
+        () =>
+        (...args: unknown[]) =>
+            mockFetch(...args),
+    queryMutate: jest.fn(),
+}))
 import type { ChangeValue, HistoryResponse } from '../types'
 import { HISTORY_TYPE } from '../types'
 
@@ -160,5 +169,42 @@ describe('SystemHistoryFeed', () => {
         expect(screen.getByTestId('history-placement')).toHaveTextContent(
             'Item EUN-1 (Turbo pump) moved out to Stock',
         )
+    })
+
+    it('a per-item Stock subsystem counterpart reads "Stock" and links the configured container', async () => {
+        mockFetch.mockResolvedValue({
+            stock: { uid: 'stock-root', name: 'Main stock', systemCode: 'STK' },
+            trash: null,
+        })
+        renderWithProviders(
+            <SystemHistoryFeed
+                history={[
+                    entry({
+                        changes: [
+                            {
+                                field: 'physicalItem',
+                                type: 'physicalItem',
+                                oldValue: {
+                                    uid: 'i-1',
+                                    eun: 'EUN-1',
+                                    catalogueName: 'Turbo pump',
+                                    counterpart: {
+                                        uid: 'stock-sub',
+                                        name: 'Turbo pump EUN-1',
+                                        systemCode: null,
+                                        container: 'STOCK',
+                                    },
+                                } as unknown as ChangeValue,
+                                newValue: null,
+                            },
+                        ],
+                    }),
+                ]}
+            />,
+        )
+        const link = await screen.findByRole('link', { name: 'Stock' })
+        expect(link).toHaveAttribute('href', expect.stringContaining('stock-root'))
+        expect(screen.getByTestId('history-placement')).toHaveTextContent('moved out to Stock')
+        expect(screen.queryByText('Turbo pump EUN-1')).not.toBeInTheDocument()
     })
 })

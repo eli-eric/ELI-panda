@@ -41,8 +41,12 @@ const toCounterpart = (value: unknown): PlacementCounterpartSnapshot | null => {
         uid: raw.uid,
         name: typeof raw.name === 'string' ? raw.name : raw.uid,
         systemCode: typeof raw.systemCode === 'string' ? raw.systemCode : null,
+        ...(isContainerKind(raw.container) && { container: raw.container }),
     }
 }
+
+const isContainerKind = (value: unknown): value is 'STOCK' | 'TRASH' =>
+    value === 'STOCK' || value === 'TRASH'
 
 const resolveDirection = (entry: FieldChangeEntry, raw: Loose): 'IN' | 'OUT' | null => {
     if (raw.direction === 'IN' || raw.direction === 'OUT') return raw.direction

@@ -41,6 +41,8 @@ export type PlacementCounterpartSnapshot = {
     uid: string
     name: string
     systemCode: string | null
+    /** set when the counterpart is a per-item Stock / Trash subsystem (soft-deleted later) */
+    container?: 'STOCK' | 'TRASH'
 }
 
 export type ChangeValue =

@@ -7,6 +7,7 @@ import { useIntl } from 'react-intl'
 import { Badge } from '@/components/ui/badge'
 import { message } from '@/i18n/src/messages'
 import { cn } from '@/lib/utils'
+import { useDefaultSystems } from '@/modules/shared/system/item-placement/hooks/useDefaultSystems'
 import { getRelationshipDirectionLabel } from '@/modules/systemHierarchy/types/graph'
 import { getSystemHierarchyDetailPath } from '@/modules/systemHierarchy/utils/hierarchyLinks'
 import { formatDate } from '@/utils/formatters'
@@ -211,11 +212,26 @@ const PlacementDiff: FC<{ change: PlacementHistoryChange; fm: IntlShape['formatM
     return (
         <span data-testid="history-placement">
             {fm({ id: isIn ? placementLabels.movedIn : placementLabels.movedOut }, values)}{' '}
-            <SystemLink
-                detail={{ systemUid: counterpart.uid, systemName: counterpart.name, direction }}
-            />
+            {counterpart.container ? (
+                <ContainerLink kind={counterpart.container} />
+            ) : (
+                <SystemLink
+                    detail={{ systemUid: counterpart.uid, systemName: counterpart.name, direction }}
+                />
+            )}
         </span>
     )
+}
+
+// Per-item Stock/Trash subsystems are soft-deleted once emptied: show "Stock" / "Trash" and
+// link the facility's configured container instead.
+const ContainerLink: FC<{ kind: 'STOCK' | 'TRASH' }> = ({ kind }) => {
+    const { formatMessage: fm } = useIntl()
+    const { data: defaults } = useDefaultSystems()
+    const label = fm({ id: message.itemPlacement.container[kind] })
+    const container = kind === 'STOCK' ? defaults?.stock : defaults?.trash
+    if (!container) return <span className="font-medium">{label}</span>
+    return <SystemLink detail={{ systemUid: container.uid, systemName: label, direction: 'IN' }} />
 }
 
 const FieldDiff: FC<FieldDiffProps & { isCreate?: boolean }> = ({ entry, fm, isCreate }) => {

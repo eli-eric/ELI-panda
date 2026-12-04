@@ -58,7 +58,7 @@ describe('parsePlacementChange', () => {
         expect(parsePlacementChange(change({ type: 'physicalItem', oldValue: value }))).toEqual({
             direction: 'OUT',
             item: ITEM,
-            counterpart: OTHER,
+            counterpart: { ...OTHER, container: 'STOCK' },
         })
     })
 
