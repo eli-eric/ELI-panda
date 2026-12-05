@@ -4,6 +4,7 @@ import { useIntl } from 'react-intl'
 
 import { Button } from '@/components/ui/button'
 import { message } from '@/i18n/src/messages'
+import { ContainerBadge } from '@/modules/shared/system/item-placement/components/ContainerBadge.comp'
 import type { SelectAncestorHandler, SystemDetail } from '@/modules/shared/system/system-detail'
 import { SystemBreadcrumbs } from '@/modules/shared/system/system-detail'
 
@@ -47,6 +48,7 @@ export const SystemDetailHeader: FC<SystemDetailHeaderProps> = ({
                     onSelectAncestor={onSelectAncestor}
                 />
             </div>
+            <ContainerBadge kind={system.isContainer} />
             {isRefreshing && (
                 <Loader2
                     className="size-4 shrink-0 animate-spin text-muted-foreground"
@@ -55,7 +57,7 @@ export const SystemDetailHeader: FC<SystemDetailHeaderProps> = ({
                     data-testid="system-hierarchy-detail-refreshing"
                 />
             )}
-            <ActionsDropdown system={system} />
+            <ActionsDropdown system={system} onSystemDeleted={onBack} />
         </div>
     )
 }

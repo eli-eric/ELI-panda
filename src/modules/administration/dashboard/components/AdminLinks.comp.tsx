@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { ChevronRight, UserCog, Users } from 'lucide-react'
+import { Archive, ChevronRight, UserCog, Users } from 'lucide-react'
 import Link from 'next/link'
 import { useIntl } from 'react-intl'
 
@@ -23,6 +23,12 @@ const ADMIN_LINKS: AdminLink[] = [
     ...(isFeatureEnabled('enableTeamResponsibility')
         ? [{ key: 'teams', href: PATH.ADMIN_TEAMS, icon: Users, ...labels.teams }]
         : []),
+    {
+        key: 'item-containers',
+        href: PATH.ADMIN_ITEM_CONTAINERS,
+        icon: Archive,
+        ...labels.itemContainers,
+    },
 ]
 
 export const AdminLinks = () => {

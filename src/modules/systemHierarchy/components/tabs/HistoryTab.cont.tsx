@@ -17,6 +17,7 @@ import {
 import { message } from '@/i18n/src/messages'
 import type { SystemDetail } from '@/modules/shared/system/system-detail'
 import {
+    getEffectiveHistoryType,
     HISTORY_TYPE,
     SystemHistoryFeed,
     useSystemHistory,
@@ -54,9 +55,9 @@ export const HistoryTabContainer: FC<HistoryTabProps> = ({ system }) => {
 
         let filtered = data
 
-        // Filter by history type
+        // Filter by history type ("Item moves" also covers placement audits)
         if (historyTypeFilter !== 'ALL') {
-            filtered = filtered.filter(h => h.historyType === historyTypeFilter)
+            filtered = filtered.filter(h => getEffectiveHistoryType(h) === historyTypeFilter)
         }
 
         // Filter by user

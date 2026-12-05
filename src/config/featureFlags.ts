@@ -38,6 +38,13 @@ interface FeatureFlags {
      * The informational banner on the system stays visible regardless.
      */
     enableTeamResponsibility: boolean
+
+    /**
+     * New physical item placement flow (Move / Replace / Add item dialog, item picker,
+     * Stock/Trash destinations). While off, the legacy Move / Assign / Use spare wizards stay.
+     * Also enables spare "Use" (→ Replace) regardless of enableSparePartsAssignment.
+     */
+    enableItemPlacementV2: boolean
 }
 
 export const featureFlags: FeatureFlags = {
@@ -46,6 +53,7 @@ export const featureFlags: FeatureFlags = {
     enableSparePartsAssignment: !isProductionEnvironment(),
     enableGraphqlLogging: !isLocalEnvironment(),
     enableTeamResponsibility: !isProductionEnvironment(),
+    enableItemPlacementV2: !isProductionEnvironment(),
 }
 
 /**

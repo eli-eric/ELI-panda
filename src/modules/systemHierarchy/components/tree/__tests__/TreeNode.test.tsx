@@ -33,6 +33,8 @@ const messages = {
     'systemHierarchy.treeNode.convertToLeaf': 'Convert to leaf',
     'systemHierarchy.treeNode.convertToLeafDisabled': 'Only an empty folder',
     'systemHierarchy.tree.hasDirectLeaves': 'Has end systems directly under it',
+    'itemPlacement.container.STOCK': 'Stock',
+    'itemPlacement.container.TRASH': 'Trash',
 }
 
 const renderTreeNode = (props: Partial<React.ComponentProps<typeof TreeNode>> = {}) =>
@@ -66,6 +68,19 @@ describe('TreeNode', () => {
 
         expect(mockUseSystemLeavesCount).toHaveBeenCalledWith('node-1')
         expect(screen.getByText('…')).toBeInTheDocument()
+    })
+
+    it('marks Stock / Trash container systems with a badge', () => {
+        mockUseSystemLeavesCount.mockReturnValue({ count: 0, isLoading: false, error: null })
+        renderTreeNode({ node: { ...baseNode, isContainer: 'TRASH' } })
+        expect(screen.getByTestId('container-badge-TRASH')).toHaveTextContent('Trash')
+    })
+
+    it('shows no container badge on a regular system', () => {
+        mockUseSystemLeavesCount.mockReturnValue({ count: 0, isLoading: false, error: null })
+        renderTreeNode()
+        expect(screen.queryByTestId('container-badge-STOCK')).not.toBeInTheDocument()
+        expect(screen.queryByTestId('container-badge-TRASH')).not.toBeInTheDocument()
     })
 
     it('renders resolved leaves count', () => {

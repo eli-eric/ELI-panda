@@ -89,6 +89,10 @@ export const getEndpoints = ({
         systemsReload: '/systems/reload',
         physicalItemMove: `/physical-item/move`,
         physicalItemReplace: `/physical-item/replace`,
+        // item placement (Stock/Trash containers + single placement command)
+        facilityDefaultSystems: '/facility/default-systems',
+        physicalItems: `/physical-items${query}`,
+        physicalItemPlacement: uid ? `/physical-item/${uid}/placement${query}` : null,
         systemFilesCopy: `/api/system/images/copy`,
         systemsMove: `/systems/move`,
         systemsCopy: '/systems/copy',

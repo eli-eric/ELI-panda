@@ -161,6 +161,7 @@ export const OTHERS_NAV_ITEMS: NavigationItem[] = [
             ...(isFeatureEnabled('enableTeamResponsibility')
                 ? [{ title: 'Teams', url: PATH.ADMIN_TEAMS, role: ROLE.ADMIN }]
                 : []),
+            { title: 'Item containers', url: PATH.ADMIN_ITEM_CONTAINERS, role: ROLE.ADMIN },
         ],
     },
     {
@@ -189,6 +190,7 @@ export const PROTECTED_PATHS = [
     PATH.ADMIN_USERS,
     PATH.ADMIN_USER,
     PATH.ADMIN_TEAMS,
+    PATH.ADMIN_ITEM_CONTAINERS,
     PATH.ADMIN,
     PATH.PROFILE_GENERAL,
     PATH.PROFILE_SECURITY,
@@ -232,6 +234,7 @@ export const PATH_ROLES_CONFIG: Record<PATH, ROLE[]> = {
     [PATH.ADMIN_USERS]: [ROLE.ADMIN],
     [PATH.ADMIN_USER]: [ROLE.ADMIN],
     [PATH.ADMIN_TEAMS]: [ROLE.ADMIN],
+    [PATH.ADMIN_ITEM_CONTAINERS]: [ROLE.ADMIN],
     [PATH.ADMIN]: [ROLE.ADMIN],
     [PATH.PROFILE_GENERAL]: [ROLE.BASICS],
     [PATH.PROFILE_SECURITY]: [ROLE.BASICS],

@@ -443,6 +443,47 @@ The checkbox is never disabled. Gating it on the cached `hasLeafChildren` would 
 
 Backend contract and the rejected alternatives: [ADR 0001](../../adr/0001-direct-only-param-on-leaves-endpoint.md).
 
+## Item placement (Move / Replace / Add item)
+
+Behind `enableItemPlacementV2` (`src/config/featureFlags.ts`, on outside production). Spec: `docs/implementation-plans/item-placement/` (analysis, UX flow + grill decisions, plan). API: eli-panda-api `feat/item-placement` (#464).
+
+```
+src/modules/shared/system/item-placement/
+├── api/placement.types.ts     — the ONE typed REST contract (default-systems, physical-items, placement plan)
+├── api/placementApi.ts        — query fns + postPlacement(itemUid, body, dryRun) + normalizePlan
+├── components/
+│   ├── PlacementDialog.cont.tsx   — Form Wizard V3: Options → Review (modes move | replace | add)
+│   ├── steps/                     — OptionsStep, MoveDestinationSection, DisplacedSection,
+│   │                                SourceAfterSection, ItemFieldsSection, ReviewStep
+│   ├── ItemPicker.{cont,comp}     — tabs Spares / Stock / All, server search, undelivered toggle
+│   ├── SystemTargetPicker.{cont,comp} — shared system search picker (valid targets only)
+│   └── ContainerBadge.comp.tsx    — Stock / Trash badge (tree, detail header, admin)
+├── hooks/                     — useDefaultSystems / useSaveDefaultSystems, usePhysicalItems,
+│                                useSystemTargetSearch, usePlacementFormActions, usePlacementSubmit,
+│                                useOpenPlacementDialog
+└── utils/                     — buildPlacementRequest, placementPresets, placementOptions,
+                                 placementPredicates, placementErrors, placementConfirm,
+                                 placementInvalidation, systemTokens, initialValues
+```
+
+| Endpoint | Used by |
+|---|---|
+| `GET/PUT /facility/default-systems` | `useDefaultSystems` (dialog options), Administration → Item containers (`modules/administration/item-containers`) |
+| `GET /physical-items?search&spareFor&container&includeUndelivered&page&pageSize` | `ItemPicker` |
+| `GET /systems?search=…` | `SystemTargetPicker` — flat list; matches name / code and, by prefix, the held item's EUN, catalogue number and catalogue name |
+| `POST /physical-item/{uid}/placement[?dryRun=true]` | `usePlacementSubmit` — dryRun on *Next*, real write on *Confirm* |
+
+- **Flow.** Options step `onStepComplete` → `loadSystemTokens` (always `fetchQuery`, `staleTime: 0` — a cached token could be outdated) → `buildPlacementRequest` → dryRun; a 409 on the dryRun is retried once. A thrown error keeps the wizard on Options with the server message. Review renders the plan; *Confirm* → `confirmPlacement` (ONE warning modal for unconfirmed `outsideResponsibility` systems + an explicitly deleted source, reusing the `edit-permission` session store) → write under `toast.promise`.
+- **409** (`STALE` / `ITEM_MOVED` / `DESTINATION_OCCUPIED` / `HAS_CHILDREN` / `CONTAINER`) on confirm: toast shows the API message, `invalidateStaleSystems` (details, item + system search) + new dryRun with fresh tokens; the user stays on Review. The Review soft-lock warning and the confirm are both gated by `enableTeamResponsibility`. 422 `CONTAINER_NOT_CONFIGURED` → message.
+- **Invalidation** (`invalidateAfterPlacement`): hierarchy, leaves, leaves count, relationship graph, systems tables, spare parts, subsystems, physical-items search, item properties/orders, and the detail + history of every system in `touchedSystems` / moves / created / deleted / released links (plus `matchesSpareAffectedQuery` for legacy keys). No redirect; Explorer leaves the detail only when the open system was deleted (`ActionsDropdown` → `onSystemDeleted` = back to list).
+- **Presets** (FE-only, `getItemPresets`): regular system → *In System Part* when Stock/Spare; Stock → *Stock Item*; Trash → condition *Damaged* (seeded uid `ITEM_CONDITION.DAMAGED` in `modules/systems/types/constants.ts`, else exact name `Damaged`). Always from the item's current values; changed fields only are sent (`diffItemFields`); unknown values read *Unchanged*.
+- **Displaced default:** Stock, else Swap, else none (user must choose) — never Trash. Swap is disabled in Replace when the new item has no holder or sits in Stock/Trash.
+- **New system:** empty name / untouched location are omitted (API defaults: catalogue name, parent's location); location is pre-filled from the parent and `null` when cleared.
+- **Targets** (`isValidTarget`): never self / descendants / containers / systems inside a container; occupied allowed only for the Move destination (marked).
+- **Entry points:** `ActionsDropdown` (Move / Replace when the system has an item, Add when empty and not a container), `SparePartActions` *Use* → Replace (Add on an empty system) with `spareToItemRow(spare)` pre-selected. Flag off → legacy `itemMoving` / `itemAssign` / `use-spare` wizards unchanged.
+- **History:** placement rows are `GENERAL` with a `physicalItem` change (`oldValue` = OUT, `newValue` = IN, value carries `counterpart`). `history/placementHistory.ts` parses them (tolerant), `SystemHistoryFeed` renders "Item EUN … (catalogue) moved in from / out to <link>" (a per-item Stock/Trash subsystem counterpart — `counterpart.container` — reads *Stock* / *Trash* and links the configured container), `getEffectiveHistoryType` files them under *Item Moves*.
+- **Containers:** `isContainer: 'STOCK' | 'TRASH' | null` on `SystemDetail` and `HierarchyNode` → `ContainerBadge`. `DELETE /system` on a container → 409 `CONTAINER`, `useDeleteSystemAction` shows the API message.
+
 ## Tests
 
 - `shared/system/system-detail/hooks/mutations/__tests__/useSystemPatch.spec.tsx` — token in the body, per-system serialization (second write carries the first response's token), no token when the detail was never loaded, declined soft lock writes nothing, `409 STALE` → detail invalidation + stale toast, `409 DUPLICATE_SYSTEM_CODE`, release wording.

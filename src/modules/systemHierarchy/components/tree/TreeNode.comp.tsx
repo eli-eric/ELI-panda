@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/context-menu'
 import { message } from '@/i18n/src/messages'
 import { cn } from '@/lib/utils'
+import { ContainerBadge } from '@/modules/shared/system/item-placement/components/ContainerBadge.comp'
 import { canCreateUnder } from '@/modules/shared/system/system-create/utils/systemLevelRules'
 import type { SystemLevel } from '@/types/constants/systemLevel'
 import { highlightText } from '@/utils'
@@ -111,6 +112,7 @@ export const TreeNode: FC<TreeNodeProps> = ({
             <span className="truncate flex-1">
                 {search ? highlightText(node.name, search) : node.name}
             </span>
+            <ContainerBadge kind={node.isContainer} />
             {/* End systems never appear in the tree, so without this marker there is no
                 way to tell which node hides some directly beneath it. Purely an
                 indicator — the row already handles clicks. */}
