@@ -141,7 +141,7 @@ The tabbed detail surface lives under `components/tabs/`:
 | Spare Parts | `SparePartsTab.cont.tsx` | `SpareRelationsSection mode="spareParts"` — rows with coverage + EUN badges, **Use** (`useSpareDialog`) + **Remove** (`SpareRelationshipDeleteButton`) in `SparePartActions`; header shows `available` / `required` coverage. Use tooltip chain: no role → feature flag off → no physical item → enabled. |
 | Spare For | `SpareForTab.cont.tsx` | `SpareRelationsSection mode="spareFor"` — outbound spares with remove. Both tabs read `GET /system/{uid}/spare-parts`; visibility comes from `statistics.sparePartsCount` / `sparesForCount`. |
 | Relationships | `RelationshipsTab.cont.tsx` | List of all 9 relationship types, edit/delete |
-| Attachments | `AttachmentsTab.cont.tsx` | File manager (MinIO-backed) |
+| Attachments | `AttachmentsTab.cont.tsx` | File manager ([file storage](../file-storage.md)) |
 | History | `HistoryTab.cont.tsx` | `SystemHistoryFeed` (shared) + type / user filters; renders `codebookList` and `relationship` changes and the *outside responsibility* badge |
 | Graph | `GraphTab.cont.tsx` | React Flow detail graph for this system |
 

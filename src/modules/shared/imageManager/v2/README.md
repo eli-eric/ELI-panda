@@ -101,7 +101,7 @@ Optimistic update (show preview immediately)
   ↓
 POST /api/{itemType}/{itemId}/image
   ↓
-Server saves to MinIO
+Server saves to file storage (MinIO or Azure Blob, see docs/technical/file-storage.md)
   ↓
 Server returns image data
   ↓

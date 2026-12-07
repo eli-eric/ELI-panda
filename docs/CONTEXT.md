@@ -28,6 +28,7 @@ When you sharpen a term during a design conversation, update both this file and 
 - **Per-system edit responsibility** — beyond the `systems-edit` role, is-the-user-responsible-for-*this*-system (direct responsible / `responsibleTeam` / ancestor). Backend `GET /system/{uid}/can-edit`. Implemented as a **soft lock**. See [`permissions-model.md`](./technical/permissions-model.md#per-system-edit-responsibility).
 - **Soft lock** — editing a system you are not responsible for is allowed after a one-time confirmation per system and session (`confirmSystemEdit`); the API flags such changes `outsideResponsibility` in history. See [ADR 0002](./adr/0002-system-edit-soft-lock-and-rest-patch.md).
 - **Codebook** — generic admin-managed reference list (`CODEBOOK` enum). See [`codebooks.md`](./technical/codebooks.md).
+- **File storage** — object storage for attachments and images behind the `FileStorage` interface (`src/server/storage`); MinIO or Azure Blob per environment via `STORAGE_PROVIDER`. See [`file-storage.md`](./technical/file-storage.md) and [ADR 0003](./adr/0003-file-storage-behind-an-interface.md).
 
 ### Systems family
 

@@ -120,7 +120,7 @@ Cross-module ownership: the *graph* visualisation lives here, but the *editing* 
 
 ## File attachments
 
-`SystemItem.cont.tsx` renders a `FileManager` with `FILE_TYPE = 'SYSTEM'` — the file metadata lives on a separate REST surface and is stored in MinIO. See [Deployment & runbook → MinIO](../deployment-runbook.md#environment-variables) for the bucket/keys story.
+`SystemItem.cont.tsx` renders a `FileManager` with `FILE_TYPE = 'SYSTEM'` — the files go through the Next.js files API into [file storage](../file-storage.md) (MinIO or Azure Blob, per environment).
 
 ## Tests
 
