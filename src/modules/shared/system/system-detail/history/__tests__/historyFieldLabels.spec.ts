@@ -12,6 +12,10 @@ describe('getFieldLabelKey', () => {
         }
     })
 
+    it('labels the folder (tree node) flag', () => {
+        expect(getFieldLabelKey('isTreeNode')).toBe('systemHierarchy.fields.isTreeNode')
+    })
+
     it('returns undefined for unknown field', () => {
         expect(getFieldLabelKey('unknown')).toBeUndefined()
     })

@@ -9,11 +9,13 @@ import ErrorPage from '@/components/error/ErrorPage'
 import LoaderComponent from '@/components/loader.comp'
 import useOrderDetail from '@/modules/orderItem/hooks/useOrderDetail'
 import { OrderItemContainer } from '@/modules/orderItem/OrderItem.cont'
+import { useRecordOrderVisit } from '@/modules/shared/recentVisits'
 
 const messages = message.orderItem
 
 const OrderContainer = (): JSX.Element => {
     const { orderDetail, error } = useOrderDetail()
+    useRecordOrderVisit(orderDetail)
 
     if (error) return <ErrorPage />
     return <Fragment>{orderDetail ? <OrderItemContainer /> : <LoaderComponent />}</Fragment>

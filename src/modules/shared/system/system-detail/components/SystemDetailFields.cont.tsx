@@ -4,21 +4,26 @@ import type { FC } from 'react'
 import { useMemo } from 'react'
 import { useIntl } from 'react-intl'
 
+import { Tooltip } from '@/components/Tooltip'
 import {
     InlineFieldCombobox,
     InlineFieldInput,
     InlineFieldModalSelect,
+    InlineFieldRow,
     InlineFieldSelect,
     InlineFieldTextArea,
 } from '@/components/ui/inline-field'
+import { Switch } from '@/components/ui/switch'
 import { message } from '@/i18n/src/messages'
 import { useLocationSelectionModal } from '@/modules/shared/form/location/hooks/useLocationSelectionModal'
 import { useSystemTypeSelectionModal } from '@/modules/shared/form/systemType/hooks/useSystemTypeSelectionModal'
+import { getAllowedEditLevels } from '@/modules/shared/system/system-create/utils/systemLevelRules'
 import { CODEBOOK } from '@/types/constants/codebook'
-import { isSystemLevel, SYSTEM_LEVELS, SystemLevel } from '@/types/constants/systemLevel'
+import { isSystemLevel, SystemLevel } from '@/types/constants/systemLevel'
 
 import { toNullableText, toUidRef, useSystemFieldSave } from '../hooks/useSystemFieldSave'
 import type { SystemDetail } from '../types'
+import { getTreeNodeLockReason, type TreeNodeLockReason } from '../utils/treeNodePredicates'
 import { SystemCodeActions } from './SystemCodeActions.cont'
 
 interface SystemFieldProps {
@@ -29,6 +34,12 @@ interface SystemFieldProps {
 const fields = message.systemHierarchy.fields
 
 const rejectEmptyName = () => Promise.reject(new Error('System name cannot be empty'))
+
+// parentPath ends with the direct parent; its level drives the allowed levels
+const getParentLevel = (system: SystemDetail): SystemLevel | null => {
+    const parent = system.parentPath.at(-1)
+    return parent && parent.uid === system.parentUid ? (parent.systemLevel ?? null) : null
+}
 
 export const SystemNameField: FC<SystemFieldProps> = ({ system, className }) => {
     const { formatMessage: fm } = useIntl()
@@ -65,20 +76,70 @@ export const SystemDescriptionField: FC<SystemFieldProps> = ({ system, className
     )
 }
 
-/** System code (with generate / release), level, type, location, zone. */
+const LOCK_TOOLTIPS: Record<TreeNodeLockReason, string> = {
+    root: fields.isTreeNodeRootTooltip,
+    hasSubsystems: fields.isTreeNodeLockedTooltip,
+}
+
+// Rejection = declined soft lock or a failed save, both already surfaced to the user.
+const ignoreRejection = () => undefined
+
+/** Folder flag: folders always show in the explorer tree and never in leaves lists. */
+export const SystemTreeNodeField: FC<SystemFieldProps> = ({ system, className }) => {
+    const { formatMessage: fm } = useIntl()
+    const { saveSystem, readOnly, isPending } = useSystemFieldSave(system.uid)
+    const lockReason = getTreeNodeLockReason(system)
+    const label = fm({ id: fields.isTreeNode })
+
+    const toggle = (
+        <Switch
+            aria-label={label}
+            checked={system.isTreeNode}
+            onCheckedChange={checked =>
+                void saveSystem({ isTreeNode: checked }).catch(ignoreRejection)
+            }
+            disabled={readOnly || isPending || !!lockReason}
+            data-testid="system-tree-node-switch"
+        />
+    )
+
+    return (
+        <InlineFieldRow label={label} disabled={readOnly} className={className}>
+            <div className="flex h-8 items-center">
+                {lockReason ? (
+                    <Tooltip content={fm({ id: LOCK_TOOLTIPS[lockReason] })} sideOffset={4}>
+                        {/* a disabled button fires no pointer events — the span hosts the tooltip */}
+                        <span
+                            tabIndex={0}
+                            data-testid="system-tree-node-locked"
+                            data-lock-reason={lockReason}
+                        >
+                            {toggle}
+                        </span>
+                    </Tooltip>
+                ) : (
+                    toggle
+                )}
+            </div>
+        </InlineFieldRow>
+    )
+}
+
+/** System code (with generate / release), level, type, location, zone, folder flag. */
 export const SystemClassificationFields: FC<SystemFieldProps> = ({ system }) => {
     const { formatMessage: fm } = useIntl()
     const { saveSystem, readOnly, isPending } = useSystemFieldSave(system.uid)
     const { openLocationModal } = useLocationSelectionModal()
     const { openSystemTypeModal } = useSystemTypeSelectionModal()
 
+    const parentLevel = getParentLevel(system)
     const levelOptions = useMemo(
         () =>
-            SYSTEM_LEVELS.map(level => ({
+            getAllowedEditLevels(parentLevel, system.systemLevel).map(level => ({
                 value: level,
                 label: fm({ id: message.systemHierarchy.systemLevels[level] }),
             })),
-        [fm],
+        [fm, parentLevel, system.systemLevel],
     )
 
     return (
@@ -99,6 +160,7 @@ export const SystemClassificationFields: FC<SystemFieldProps> = ({ system }) => 
                 isPending={isPending}
                 disabled={readOnly}
             />
+            <SystemTreeNodeField system={system} />
             <InlineFieldModalSelect
                 label={fm({ id: fields.systemType })}
                 value={system.systemType?.uid ?? null}

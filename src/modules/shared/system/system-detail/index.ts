@@ -1,8 +1,10 @@
 // REST read model + write hooks + inline field sections for a single system.
 // Consumed by the Systems Explorer (systemHierarchy) and the Edit System sheet.
+export { CatalogueItemFields } from './components/CatalogueItemFields.comp'
 export { CataloguePropertiesList } from './components/CataloguePropertiesList.comp'
 export { CataloguePropertiesSection } from './components/CataloguePropertiesSection.cont'
 export { PhysicalItemFields } from './components/PhysicalItemFields.cont'
+export { PhysicalItemFilesSection } from './components/PhysicalItemFilesSection.cont'
 export { PhysicalItemOrdersSection } from './components/PhysicalItemOrdersSection.cont'
 export type { SpareRelationsMode } from './components/SpareRelationsSection.cont'
 export { SpareRelationsSection } from './components/SpareRelationsSection.cont'
@@ -18,6 +20,7 @@ export {
     SystemClassificationFields,
     SystemDescriptionField,
     SystemNameField,
+    SystemTreeNodeField,
 } from './components/SystemDetailFields.cont'
 export { SystemImagePanel } from './components/SystemImagePanel.comp'
 export { hasEmployeeAssignments, SystemPeopleFields } from './components/SystemPeopleFields.cont'
@@ -53,3 +56,5 @@ export {
     isNotFoundError,
     isStaleConflict,
 } from './utils/systemErrors'
+export type { TreeNodeLockReason } from './utils/treeNodePredicates'
+export { getTreeNodeLockReason, isTreeNodeLocked } from './utils/treeNodePredicates'

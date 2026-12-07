@@ -31,10 +31,8 @@ const renderNode = (props: Partial<Parameters<typeof CategoryTreeNode>[0]> = {})
                 search={props.search}
                 canEditCategory={props.canEditCategory ?? false}
                 canEditItem={props.canEditItem ?? false}
-                onCreateSubCategory={props.onCreateSubCategory}
                 onCreateItem={props.onCreateItem}
                 onEditCategory={props.onEditCategory}
-                onCopyCategory={props.onCopyCategory}
                 onDeleteCategory={props.onDeleteCategory}
             />
         </IntlProvider>,
@@ -43,7 +41,6 @@ const renderNode = (props: Partial<Parameters<typeof CategoryTreeNode>[0]> = {})
 describe('CategoryTreeNode context menu permission gating', () => {
     it('renders plain node without context menu when no handlers provided', () => {
         renderNode()
-        expect(screen.queryByTestId('context-create-subcategory')).toBeNull()
         expect(screen.queryByTestId('context-create-item')).toBeNull()
     })
 
@@ -54,22 +51,14 @@ describe('CategoryTreeNode context menu permission gating', () => {
         expect(onSelect).toHaveBeenCalledWith('n1')
     })
 
-    it('invokes onCreateSubCategory with parent uid when context item clicked', async () => {
-        const onCreateSubCategory = jest.fn()
-        renderNode({
-            canEditCategory: true,
-            onCreateSubCategory,
-            onEditCategory: jest.fn(),
-            onCopyCategory: jest.fn(),
-            onDeleteCategory: jest.fn(),
-        })
+    it('invokes onCreateItem with category uid when context item clicked', async () => {
+        const onCreateItem = jest.fn()
+        renderNode({ canEditItem: true, onCreateItem })
 
-        const trigger = screen.getByText('Node 1')
-        fireEvent.contextMenu(trigger)
+        fireEvent.contextMenu(screen.getByText('Node 1'))
 
-        const menuItem = await screen.findByTestId('context-create-subcategory')
-        fireEvent.click(menuItem)
-        expect(onCreateSubCategory).toHaveBeenCalledWith('n1')
+        fireEvent.click(await screen.findByTestId('context-create-item'))
+        expect(onCreateItem).toHaveBeenCalledWith('n1')
     })
 
     it('hides category-edit menu items when canEditCategory is false', async () => {
@@ -77,9 +66,7 @@ describe('CategoryTreeNode context menu permission gating', () => {
             canEditCategory: false,
             canEditItem: true,
             onCreateItem: jest.fn(),
-            onCreateSubCategory: jest.fn(),
             onEditCategory: jest.fn(),
-            onCopyCategory: jest.fn(),
             onDeleteCategory: jest.fn(),
         })
 
@@ -87,23 +74,23 @@ describe('CategoryTreeNode context menu permission gating', () => {
         fireEvent.contextMenu(trigger)
 
         await screen.findByTestId('context-create-item')
-        expect(screen.queryByTestId('context-create-subcategory')).toBeNull()
         expect(screen.queryByTestId('context-edit-category')).toBeNull()
         expect(screen.queryByTestId('context-delete-category')).toBeNull()
     })
 
-    it('shows copy and delete items when canEditCategory is true', async () => {
+    it('shows edit and delete but never create-subcategory or copy items', async () => {
         renderNode({
             canEditCategory: true,
-            onCopyCategory: jest.fn(),
+            onEditCategory: jest.fn(),
             onDeleteCategory: jest.fn(),
-            onCreateSubCategory: jest.fn(),
         })
 
         const trigger = screen.getByText('Node 1')
         fireEvent.contextMenu(trigger)
 
-        expect(await screen.findByTestId('context-copy-category')).toBeInTheDocument()
+        expect(await screen.findByTestId('context-edit-category')).toBeInTheDocument()
         expect(screen.getByTestId('context-delete-category')).toBeInTheDocument()
+        expect(screen.queryByTestId('context-create-subcategory')).toBeNull()
+        expect(screen.queryByTestId('context-copy-category')).toBeNull()
     })
 })

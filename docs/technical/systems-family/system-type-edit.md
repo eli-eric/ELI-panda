@@ -77,7 +77,7 @@ No `__tests__` folder under the module. Coverage relies on the schema being stab
 
 - `AddGroupButton.tsx` and `AddSystemTypeButton.tsx` still use HeadlessUI primitives (`@headlessui/react`) — see family-level [Open questions](./README.md). Targeted for shadcn migration.
 - `types.ts` (singular) sits at the module root rather than the conventional `types/` folder.
-- No `@authorization` on `SystemType` / `SystemTypeGroup` — written by `systems-edit`/`admin` only by route convention, not schema enforcement.
+- No `@authorization` on `SystemType` / `SystemTypeGroup` in the GraphQL schema. The UI writes go through the Go REST API, which requires `system-types-edit` (reads: `systems-view`; `admin` alone is rejected). Route guard and sidebar entry both accept `system-types-edit` / `system-types-view`.
 
 ## Maintenance recommendations
 

@@ -16,6 +16,8 @@ interface RelationshipGraphHeaderProps {
     onSystemTypeChange: (value: string | null) => void
     onToggleRelationshipType: (type: string) => void
     onResetFilters: () => void
+    onRefresh?: () => void
+    isRefreshing?: boolean
 }
 
 export const RelationshipGraphHeader: FC<RelationshipGraphHeaderProps> = ({
@@ -29,6 +31,8 @@ export const RelationshipGraphHeader: FC<RelationshipGraphHeaderProps> = ({
     onSystemTypeChange,
     onToggleRelationshipType,
     onResetFilters,
+    onRefresh,
+    isRefreshing,
 }) => (
     <GraphToolbar
         filters={filters}
@@ -39,6 +43,8 @@ export const RelationshipGraphHeader: FC<RelationshipGraphHeaderProps> = ({
         onResetFilters={onResetFilters}
         systemTypes={systemTypes}
         systemLevels={systemLevels}
+        onRefresh={onRefresh}
+        isRefreshing={isRefreshing}
     >
         <LayoutSwitcher activeLayout={layoutMode} onLayoutChange={onLayoutChange} />
     </GraphToolbar>

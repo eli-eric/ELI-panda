@@ -2,6 +2,12 @@ import { type Driver } from 'neo4j-driver'
 import type { TransactionPromise } from 'neo4j-driver-core'
 import type { JWT } from 'next-auth/jwt'
 
+import { ROLE } from '@/types/constants/roles'
+
+/** Same rule as the `System` @authorization directive: writes need `systems-edit`. */
+const canMoveSystems = (jwt: JWT | undefined): boolean =>
+    Boolean(jwt?.roles?.includes(ROLE.SYSTEM_EDIT))
+
 const moveSystemResolver = async (
     _source: unknown,
     {
@@ -16,12 +22,15 @@ const moveSystemResolver = async (
     // eslint-disable-next-line
     _info: unknown,
 ): Promise<string> => {
-    const session = context.executor.executionContext.session()
-    let transaction: TransactionPromise | undefined
-
     if (!context.authorization.isAuthenticated) {
         throw new Error('Unauthorized: You do not have permission to perform this action.')
     }
+    if (!canMoveSystems(context.authorization.jwt)) {
+        throw new Error('Forbidden: moving systems requires the systems-edit role.')
+    }
+
+    const session = context.executor.executionContext.session()
+    let transaction: TransactionPromise | undefined
 
     try {
         transaction = session.beginTransaction()

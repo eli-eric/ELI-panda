@@ -27,10 +27,8 @@ export interface CategoryTreeNodeProps {
     search?: string
     canEditCategory: boolean
     canEditItem: boolean
-    onCreateSubCategory?: (parentUid: string) => void
     onCreateItem?: (categoryUid: string) => void
     onEditCategory?: (uid: string) => void
-    onCopyCategory?: (uid: string) => void
     onDeleteCategory?: (uid: string) => void
 }
 
@@ -45,10 +43,8 @@ export const CategoryTreeNode: FC<CategoryTreeNodeProps> = ({
     search,
     canEditCategory,
     canEditItem,
-    onCreateSubCategory,
     onCreateItem,
     onEditCategory,
-    onCopyCategory,
     onDeleteCategory,
 }) => {
     const { formatMessage: fm } = useIntl()
@@ -68,14 +64,11 @@ export const CategoryTreeNode: FC<CategoryTreeNodeProps> = ({
         onSelect(node.uid)
     }, [node.uid, onSelect])
 
-    const showCreateSubCategory = canEditCategory && !!onCreateSubCategory
     const showCreateItem = canEditItem && !!onCreateItem
     const showEdit = canEditCategory && !!onEditCategory
-    const showCopy = canEditCategory && !!onCopyCategory
     const showDelete = canEditCategory && !!onDeleteCategory
 
-    const hasContextMenu =
-        showCreateSubCategory || showCreateItem || showEdit || showCopy || showDelete
+    const hasContextMenu = showCreateItem || showEdit || showDelete
 
     const nodeContent = (
         <div
@@ -116,14 +109,6 @@ export const CategoryTreeNode: FC<CategoryTreeNodeProps> = ({
                 <ContextMenu>
                     <ContextMenuTrigger asChild>{nodeContent}</ContextMenuTrigger>
                     <ContextMenuContent>
-                        {showCreateSubCategory && (
-                            <ContextMenuItem
-                                onSelect={() => onCreateSubCategory!(node.uid)}
-                                data-testid="context-create-subcategory"
-                            >
-                                {fm({ id: message.catalogue.tree.createSubCategory })}
-                            </ContextMenuItem>
-                        )}
                         {showCreateItem && (
                             <ContextMenuItem
                                 onSelect={() => onCreateItem!(node.uid)}
@@ -132,22 +117,13 @@ export const CategoryTreeNode: FC<CategoryTreeNodeProps> = ({
                                 {fm({ id: message.catalogue.tree.createItem })}
                             </ContextMenuItem>
                         )}
-                        {(showCreateSubCategory || showCreateItem) &&
-                            (showEdit || showCopy || showDelete) && <ContextMenuSeparator />}
+                        {showCreateItem && (showEdit || showDelete) && <ContextMenuSeparator />}
                         {showEdit && (
                             <ContextMenuItem
                                 onSelect={() => onEditCategory!(node.uid)}
                                 data-testid="context-edit-category"
                             >
                                 {fm({ id: message.catalogue.tree.editCategory })}
-                            </ContextMenuItem>
-                        )}
-                        {showCopy && (
-                            <ContextMenuItem
-                                onSelect={() => onCopyCategory!(node.uid)}
-                                data-testid="context-copy-category"
-                            >
-                                {fm({ id: message.catalogue.tree.copyCategory })}
                             </ContextMenuItem>
                         )}
                         {showDelete && (

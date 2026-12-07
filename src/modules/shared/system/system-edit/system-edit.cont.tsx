@@ -4,6 +4,7 @@ import { useIntl } from 'react-intl'
 
 import { Button } from '@/components/ui/button'
 import { message } from '@/i18n/src/messages'
+import { useRecordSystemVisit } from '@/modules/shared/recentVisits'
 import { useSystemDetail } from '@/modules/shared/system/system-detail'
 
 import { SystemEditSkeleton } from './components/system-edit.skeleton'
@@ -22,6 +23,7 @@ export const SystemEditContainer: FC<SystemEditContainerProps> = ({ uid, onClose
     const { formatMessage: fm } = useIntl()
     const [currentUid, setCurrentUid] = useState(uid)
     const { system, isLoading, isSeeded, isNotFound, error, refetch } = useSystemDetail(currentUid)
+    useRecordSystemVisit(system, !isSeeded)
 
     // a navigation seed only carries the breadcrumb — editing it would save against a
     // placeholder, so wait for the real detail

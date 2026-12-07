@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useState } from 'react'
 import { useIntl } from 'react-intl'
 
 import { Button } from '@/components/Buttons'
+import { HelpLink } from '@/components/help/HelpLink.comp'
 import { TableLayoutContainer } from '@/components/layout/TableLayoutContainer'
 import {
     Select,
@@ -238,7 +239,12 @@ export const SystemRelationsContainer = () => {
                     tableId={tableId1}
                     useQuery={false}
                     left={<FilterMemoized tableId={tableId1} enableQueryURL={false} />}
-                    right={<ColumnVisibilityDropdown table={table} />}
+                    right={
+                        <>
+                            <ColumnVisibilityDropdown table={table} />
+                            <HelpLink topic="systemsRelations" />
+                        </>
+                    }
                     secondRow={<FilterBadges enableQueryURL={false} tableId={tableId1} />}
                     onChange={() => table.resetExpanded()}
                 />

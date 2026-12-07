@@ -63,6 +63,7 @@ const SystemsMovingContainer = () => {
                         hideButtons={false}
                         enableDragAndDrop={true}
                         className="border-r-4 border-gray-400"
+                        helpTopic="systemsMoving"
                         dropsettings={{ onDropHandler, accept: 'system' }}
                         enableQueryURL={false}
                         LeftSearchBarElement={() => (

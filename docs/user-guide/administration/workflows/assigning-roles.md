@@ -61,7 +61,7 @@ The full role enum is in `src/types/constants/roles.ts`. The most-used roles, gr
 
 | Person | Suggested role set |
 |---|---|
-| **Read-only viewer** | `basics`, `catalogue-view`, `systems-view`, `room-cards-view`, `orders-view`, `publications-view` (the default-on-create set covers most of this) |
+| **Read-only viewer** | `basics`, `catalogue-view`, `systems-view`, `room-cards-view`, `orders-view`, `publications-view` (the default-on-create set) |
 | **Procurement officer** | View baseline + `orders-edit`, `orders-delivery-edit`, `supplier-edit`, `catalogue-edit` |
 | **Cleanroom operator** | View baseline + `room-cards-edit`, `zones-view` |
 | **Engineering editor** | View baseline + `systems-edit`, `catalogue-edit`, `system-types-view`, `control-systems-view` |
@@ -91,7 +91,7 @@ The full role enum is in `src/types/constants/roles.ts`. The most-used roles, gr
 ## Tips & gotchas
 
 - **Grant the minimum that does the job.** Adding `admin` "just in case" is the most common over-grant; restrict `admin` to the people who genuinely need to manage other users.
-- **The default-on-create roles are the floor, not the ceiling.** A new user with only `BASICS`, `CATALOGUE_VIEW`, `SYSTEMS_VIEW`, `ROOM_CARD_VIEW` is read-only across the app. Add editor roles per their responsibility.
+- **The default-on-create roles are the floor, not the ceiling.** A new user with only `BASICS`, `CATALOGUE_VIEW`, `SYSTEMS_VIEW`, `ROOM_CARD_VIEW`, `ORDERS_VIEW`, `PUBLICATIONS_VIEW` is read-only across the app. Add editor roles per their responsibility.
 - ***-view* is a prerequisite for many *-edit*** roles to be useful — editing requires being able to see. Most modules behave correctly without the explicit view-role pairing, but check each module's *Access & Responsibilities* table.
 - **The delivery role is separate from the order-edit role.** `orders-delivery-edit` gates the *Mark Delivered* action specifically — this is the procurement / goods-in split. Grant carefully.
 - **Document the rationale outside PANDA when granting broad roles.** Especially `admin` — pair it with a runbook entry so the next admin knows why.

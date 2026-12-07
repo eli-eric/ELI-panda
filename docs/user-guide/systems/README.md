@@ -1,71 +1,62 @@
 # Systems Overview
 
-The Systems Overview is the flat, table-only view of every system at the facility — the same entities that live in the [System Hierarchy](../systemHierarchy/README.md) tree, surfaced as a sortable, filterable, exportable list. Use the overview when you need to *answer questions across the whole population* (e.g. "all critical systems in zone B without a responsible person", "every catalogue item used in more than five systems"), or when you want a CSV snapshot for a meeting.
+The Systems Overview (**Systems → Overview**) is the flat table of every system at the facility — the same systems as in the [Systems Explorer](../systemHierarchy/README.md) tree, as a sortable, filterable, exportable list. Use it to answer questions across all systems ("critical systems in zone B without a responsible person", "everything built from this catalogue item"), to fix a value quickly in the *Edit System* sheet, or to take a CSV snapshot to a meeting.
 
-![Systems Overview landing page](./images/systems-overview.png)
+![Systems Overview with the toolbar and the systems table](./images/systems-overview.png)
 
 ## Access & Responsibilities
 
 **Today's reality:**
-- `systems-view` — read-only access to the overview table, all filters, and CSV export.
-- `systems-edit` — everything in Viewer + the *Add* button to create a new system.
-- `admin` — same as Editor today.
+- `systems-view` — the table, filters, CSV export, and every system's details read-only.
+- `systems-edit` — also create systems, edit them in the *Edit System* sheet, and delete them.
 
 **Personas (today):**
 
 | Persona | Role(s) | Can do |
 |---|---|---|
-| 👁️ **Viewer** | `systems-view` | Open the overview, sort, filter, change column visibility, export the filtered table to CSV, click a row to open a system in detail view |
-| ✏️ **Editor / Admin** | `systems-edit` or `admin` | Everything in Viewer + create a new system from the *Add* button |
+| 👁️ **Viewer** | `systems-view` | Search, filter, sort, choose columns, export to CSV, open a system read-only in the *Edit System* sheet or the Systems Explorer, view spare lists and the graph |
+| ✏️ **Editor** | `systems-edit` | Everything a Viewer can do, plus create top-level systems and subsystems, edit fields in the *Edit System* sheet, delete systems |
 
-> 🔮 **Coming soon — Phase 1: split between Editor and Admin** — the *Add* button and any future bulk actions will be gated by system level. See the System Hierarchy [Access & Responsibilities](../systemHierarchy/README.md#access--responsibilities) for the planned level split.
-
-> 🔮 **Coming soon — Phase 2: team-based scoping** — bulk actions launched from the overview will be restricted to systems in the user's responsible team.
+Editing a system you are not responsible for shows a notice and is marked in history — see *Understanding edit permissions* in the [Systems Explorer](../systemHierarchy/workflows/edit-permissions.md).
 
 ## Key concepts
 
-- **System** — the unit of inventory at the facility. The same entity as in the [System Hierarchy](../systemHierarchy/README.md); the overview just presents it as a flat row instead of a tree node.
-- **System level** — classification (`SYSTEM_DOMAIN`, `TECHNOLOGY_UNIT`, `KEY_SYSTEMS`, `SUBSYSTEMS_AND_PARTS`, `TRASH`).
-- **System type** — codebook classification of *what kind* of system this is.
-- **System code** — short identifier generated from the system's type, level, and ancestry.
-- **Filter chip** — visible badge above the table for every active filter; click × on a chip to clear that one filter.
-- **Column visibility** — per-user, per-session toggle for which columns appear in the table. Sort, filter, and pagination state are URL-backed; column visibility is local.
-- **Spare-parts coverage (SP Coverage)** — color-coded indicator of how many of a system's required spares are currently available. See *Managing spare parts* in the [System Hierarchy](../systemHierarchy/README.md) module.
-- **Sub Systems Count** — number of direct children a system has. Rows in the overview can be expanded inline to show those children without leaving the page.
+- **System** — the same entity as in the [Systems Explorer](../systemHierarchy/README.md); here each system is a table row.
+- **System level** — *System domain*, *Technology unit*, *Key systems*, *Subsystems and parts*, *Trash*.
+- **System type** — what kind of system it is (see [System Type Edit](../systemTypeEdit/README.md)).
+- **System code** — the system's short identifier.
+- **Filter chip** — a badge above the table for each active filter.
+- **SP Coverage** — available spares compared with the required number. Rows below 100% are shown in red.
+- **Sub Systems Count** — how many subsystems a system has. Rows with subsystems expand in place.
 
 ## Layout
 
-A single-pane table layout with a fixed action bar.
+- **Toolbar.** **Refresh**, **Add New** (+), **Filters**, **Export CSV**, the *Global search...* field (opens the app-wide search palette, it does not filter the table) and the column-visibility menu. Active filters show as chips below.
+- **Table.** Wide and horizontally scrollable; the image, level icon and *Name* columns stay in place. Rows with a physical item are bold; under-covered rows are red.
+- **Row buttons.** Next to each name: a pencil (**Edit System**, or **View System** without edit rights), a **+** (**Create Subsystem**), and a **⋮** menu with **View Detail**, **Show Graph**, **Show Spare Parts (N)** / **Show Spare Parts For (N)** when there are any, and **Delete System**.
+- **Paging.** 50 rows per page by default.
 
-- **Top bar.** Left side: *Add*, *Refresh*, *Filters*, *Export CSV* buttons. Right side: *Column visibility* dropdown. Second row: chips for the active filters with individual clear buttons and a global *Clear all* affordance.
-- **Table.** Wide horizontally scrollable table. The leading columns (image avatar, system-level icon, *Name*) are sticky on horizontal scroll; everything else scrolls beneath them. Each row can be expanded with a chevron to inline-render its direct subsystems.
-- **Pagination.** Standard page-size selector (default 50) and page navigation at the bottom of the table. Page number and page size are encoded in the URL.
-
-The columns shown by default are: **Name**, **System Code**, **System Type**, **CS Zone**, **Location**, **Responsible**, **Description**, **Importance**, **Sub Systems Count**, **SP Requirement**, **SP Coverage**, **Price**, **EUN**, **Serial Number**, **Catalogue Name**, **Part Number**, **Catalogue Description**, **Catalogue Category**, **Supplier**, **Order Number**. Hide columns you do not need with the *Column visibility* dropdown.
+Default columns: **Name**, **System Code**, **System Type**, **CS Zone**, **Location**, **Responsible**, **Description**, **Importance**, **Sub Systems Count**, **SP Requirement**, **SP Coverage**, **Price**, **Eun**, **Serial Number**, **Catalogue Name**, **Part Number**, **Catalogue Description**, **Catalogue Category**, **Supplier**, **Order Number**.
 
 ## Common workflows
 
-- [Searching and filtering the overview](./workflows/searching-and-filtering.md) — text search, the multi-field filter sheet, filter chips, sort order, column visibility, URL-backed state.
-- [Exporting systems to CSV](./workflows/exporting-csv.md) — export the currently filtered table to a CSV file.
-- [Opening a system from the overview](./workflows/opening-a-system.md) — row click navigation, expanding subsystems inline, jumping back to the [System Hierarchy](../systemHierarchy/README.md) tree for context.
+- [Searching and filtering the overview](./workflows/searching-and-filtering.md) — the filter sheet, chips, sorting, columns, and global search.
+- [Exporting systems to CSV](./workflows/exporting-csv.md) — download the filtered list.
+- [Opening a system from the overview](./workflows/opening-a-system.md) — the *Edit System* sheet, the Systems Explorer, expanding rows, creating and deleting.
 
-For working *inside* a system (editing details, managing physical items, relationships, history) — see the [System Hierarchy](../systemHierarchy/README.md) module; both the overview and the tree open the same detail view inside the hierarchy explorer.
+Most work on a single system (people, physical item, spares, relationships, history) is described in the [Systems Explorer](../systemHierarchy/README.md) guide.
 
 ## Coming soon
 
-- 🔮 **Multi-select bulk actions** — assign responsible person / team, change zone, set importance across many systems in one shot.
-- 🔮 **Saved filter presets** — name and recall a frequently used filter combination.
-- 🔮 **Advanced filter expressions** — combine fields with AND / OR / NOT instead of the current implicit AND.
-- 🔮 **Excel export** — alongside CSV.
-- 🔮 **Permission Phase 1 / Phase 2** — see the System Hierarchy [Access & Responsibilities](../systemHierarchy/README.md#access--responsibilities).
+Nothing announced for this module.
 
-`[VIDEO PLACEHOLDER: 60s end-to-end walkthrough — open Systems → set two filters → check a property-coverage column → sort by Importance → hide three columns → export the filtered set to CSV → click a row to open the system]`
+`[VIDEO PLACEHOLDER: 60s end-to-end — open Systems → Overview → add two filters → sort by Importance → hide three columns → Export CSV → open a row in the Edit System sheet]`
 
 ## Data model reference
 
 > 🔧 *This section is for engineers reading the docs in the repo. The wiki generator strips it.*
 >
-> The overview reads from the same `System` entity as the System Hierarchy. The flat list is served by the `/systems` endpoint and the CSV stream by `/systems/export-to-csv`. Filter inputs map to fields on `SystemFilter`. See `src/server/apollo/schema.graphql` for the full field shapes.
+> The list is served by `/systems`, the CSV by `/systems/export-to-csv` with the same query. The Edit System sheet uses the REST system detail endpoints shared with the Systems Explorer.
 
 ## Language
 

@@ -2,7 +2,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { useIntl } from 'react-intl'
-import { toast } from 'sonner'
 
 import { Form } from '@/components/form/Form'
 import { SheetFormButtons } from '@/components/sheet-form-buttons'
@@ -16,9 +15,8 @@ import {
 import { useDynamicModalStore } from '@/store/useDynamicModalStore'
 import { ROLE } from '@/types/constants/roles'
 import type { SystemDetail } from '@/types/responses/systems'
-import { whereC, whereN } from '@/utils/graphql/mutations'
 
-import { useSystemMutation } from '../hooks/useSystemMutate'
+import { buildSystemFieldsUpdate, useSystemMutation } from '../hooks/useSystemMutate'
 import { useSystemMovingStore } from '../store/useSystemMovingStore'
 import type { SystemMovingFormType } from '../SystemsMoving.cont'
 import { SystemMovingForm } from './SystemMoving.form'
@@ -53,7 +51,7 @@ export const SystemMovingEditForm = ({
     const childParentUid =
         childSystem?.parentPath && childSystem?.parentPath[childSystem?.parentPath?.length - 1].uid
 
-    const { update, moveSystem, loading } = useSystemMutation()
+    const { moveAndSave, loading } = useSystemMutation()
 
     const mutateSubsystem = useCallback(
         (system, method, formData) => {
@@ -64,26 +62,27 @@ export const SystemMovingEditForm = ({
                 })
             }
             const newParentPath = [{ uid: parentSystem?.uid, name: parentSystem?.name }]
-            parentSystem &&
-                system.mutate(
-                    prev =>
-                        prev &&
-                        parentSystem.subSystems &&
-                        addSubsystem(
-                            parentSystem.uid,
-                            { ...childSystem, ...formData, parentPath: newParentPath },
-                            prev,
-                        ),
-                    {
-                        revalidate: false,
-                    },
-                )
+            if (!parentSystem) return
+            system.mutate(
+                prev =>
+                    prev &&
+                    parentSystem.subSystems &&
+                    addSubsystem(
+                        parentSystem.uid,
+                        { ...childSystem, ...formData, parentPath: newParentPath },
+                        prev,
+                    ),
+                {
+                    revalidate: false,
+                },
+            )
         },
         [childSystem, parentSystem],
     )
 
     const onSuccess = useCallback(
-        (formData: SystemMovingFormType) => {
+        // formData is undefined when only the move succeeded (fields not saved)
+        (formData?: SystemMovingFormType) => {
             const systemActions = {
                 [tableIdLeft]: {
                     systems: systemsLeft,
@@ -105,7 +104,7 @@ export const SystemMovingEditForm = ({
                 prev => {
                     if (prev) {
                         const newSubsystems = [...prev]
-                        newSubsystems.push(childSystem)
+                        newSubsystems.push({ ...childSystem, ...formData })
                         return newSubsystems
                     }
                     return prev
@@ -126,7 +125,6 @@ export const SystemMovingEditForm = ({
 
             mutateSubsystem(currentAction.systems, filterSubsystem, formData)
 
-            toast.success(`System ${childSystem.name} was moved under ${parentSystem?.name}`)
             clear()
             closeModal('system-moving-dialog')
         },
@@ -157,55 +155,23 @@ export const SystemMovingEditForm = ({
     }, [childSystem, setValue, reset])
 
     const updateSystem = useCallback(
-        (data: SystemMovingFormType) => {
-            // Step 1: Update system fields (name, location, zone, responsible)
-            update(
-                {
-                    where: { uid: childSystem?.uid },
-                    update: {
-                        name: data.name,
-                        location: {
-                            connect: data.location?.uid ? whereC(data.location?.uid) : undefined,
-                            disconnect: childSystem?.location?.uid
-                                ? whereC(childSystem?.location?.uid)
-                                : undefined,
-                        },
-                        responsible: {
-                            connect: data.responsible?.uid
-                                ? whereN(data.responsible?.uid)
-                                : undefined,
-                            disconnect: childSystem?.responsible?.uid
-                                ? whereN(childSystem?.responsible?.uid)
-                                : undefined,
-                        },
-                        zone: {
-                            connect: data.zone?.uid ? whereN(data.zone?.uid) : undefined,
-                            disconnect: childSystem?.zone?.uid
-                                ? whereN(childSystem?.zone?.uid)
-                                : undefined,
-                        },
-                    },
+        async (data: SystemMovingFormType) => {
+            if (!childSystem?.uid || !parentSystem?.uid) return
+            const { moved, fieldsSaved } = await moveAndSave({
+                systemName: childSystem.name,
+                targetName: parentSystem.name,
+                move: {
+                    systemUid: childSystem.uid,
+                    newParentUid: parentSystem.uid,
+                    oldParentUid: childParentUid,
                 },
-                {
-                    onSuccess: () => {
-                        // Step 2: Move system in hierarchy using custom resolver
-                        moveSystem(
-                            {
-                                systemUid: childSystem?.uid,
-                                newParentUid: parentSystem?.uid,
-                                oldParentUid: childParentUid,
-                            },
-                            {
-                                onSuccess: () => {
-                                    onSuccess(data)
-                                },
-                            },
-                        )
-                    },
-                },
-            )
+                update: buildSystemFieldsUpdate(childSystem, data),
+            })
+            // move failed → nothing changed; keep the dialog open (toast explains)
+            if (!moved) return
+            onSuccess(fieldsSaved ? data : undefined)
         },
-        [childSystem, childParentUid, parentSystem, update, moveSystem, onSuccess],
+        [childSystem, childParentUid, parentSystem, moveAndSave, onSuccess],
     )
 
     const handleExit = useCallback(() => {

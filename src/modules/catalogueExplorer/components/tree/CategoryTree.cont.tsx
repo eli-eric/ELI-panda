@@ -3,6 +3,7 @@ import type { FC } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 
+import { HelpLink } from '@/components/help/HelpLink.comp'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SidebarTrigger } from '@/components/ui/sidebar'
@@ -26,10 +27,8 @@ export const CategoryTreeContainer: FC = () => {
     const {
         canEditCategory,
         canEditItem,
-        handleCreateSubCategory,
         handleCreateItem,
         handleEditCategory,
-        handleCopyCategory,
         handleDeleteCategory,
     } = useCategoryContextActions()
 
@@ -91,6 +90,7 @@ export const CategoryTreeContainer: FC = () => {
                         <h2 className="text-sm font-semibold">
                             {fm({ id: message.catalogue.tree.title })}
                         </h2>
+                        <HelpLink topic="catalogue" className="size-7" />
                     </div>
                     <Button
                         variant="ghost"
@@ -135,12 +135,10 @@ export const CategoryTreeContainer: FC = () => {
                         search={search}
                         canEditCategory={canEditCategory}
                         canEditItem={canEditItem}
-                        onCreateSubCategory={canEditCategory ? handleCreateSubCategory : undefined}
                         onCreateItem={
                             canEditItem ? (uid: string) => handleCreateItem(uid) : undefined
                         }
                         onEditCategory={canEditCategory ? handleEditCategory : undefined}
-                        onCopyCategory={canEditCategory ? handleCopyCategory : undefined}
                         onDeleteCategory={canEditCategory ? handleDeleteCategory : undefined}
                     />
                 )}

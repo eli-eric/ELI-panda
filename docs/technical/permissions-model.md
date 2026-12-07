@@ -328,7 +328,8 @@ GET /system/{uid}/can-edit → { result: boolean, responsibles: User[] }
 | FE write hooks | `confirmSystemEdit(queryClient, uid, fm)` runs before a write. Not responsible → a warning-modal confirmation naming the responsibles; the answer is remembered **per exact system uid for the session** (`useSystemEditConfirmationStore`, not persisted). Declining rejects with `SystemEditCancelledError` (inline fields revert). Unverifiable responsibility never blocks. |
 | Destructive actions | Delete merges the responsibility note into its existing confirm (`getOutsideResponsibilityNote`) — one dialog, not two. |
 | Relationships | Creating relationships never prompts; creating a subsystem prompts against the **parent** (the new `HAS_SUBSYSTEM` edge). |
-| UI | Fields are never disabled for responsibility — only for the missing role. `SystemEditRestrictionBanner` is informational; the History feed badges outside-responsibility entries. |
+| UI | Fields are never disabled for responsibility — only for the missing role. `SystemEditRestrictionBanner` is informational (amber `warning` alert); the History feed badges outside-responsibility entries. |
+| Feature flag | `enableTeamResponsibility` (`src/config/featureFlags.ts`, off in production) gates the confirm prompt (`confirmSystemEdit` / `getOutsideResponsibilityNote` short-circuit) and the Teams administration (nav item, admin dashboard link, `/administration/teams` → 404). With the flag off, the banner still shows and the API still records `outsideResponsibility`. |
 
 The building blocks live in **`src/modules/shared/system/edit-permission/`** (`useSystemCanEdit` / `useSystemEditPermission` / `confirmSystemEdit` / `getOutsideResponsibilityNote` / `SystemEditRestrictionBanner`; i18n under `message.systemPermission.*`). They are consumed by the shared write hooks in `shared/system/system-detail`, so the Systems Explorer and the Edit System sheet behave identically — engineering detail: [System Hierarchy → Per-system edit permission](./systems-family/system-hierarchy.md#per-system-edit-permission).
 
@@ -390,7 +391,7 @@ A `systems-view` user attempting the same write fails at step 2 (button disabled
 ## Deprecated / legacy
 
 - `ROLE.SYSTEM_TYPE_VIEW` / `ROLE.SYSTEM_TYPE_EDIT` (`src/types/constants/roles.ts:7-8`) gate `PATH.SYSTEM_TYPE_EDIT` in middleware but are not referenced in `schema.graphql` `@authorization` blocks. Either complete the schema enforcement or document the intentional UI-only gate.
-- `ROLE.DASHBOARD_FILES_ADMIN`, `ROLE.CODEBOOKS_ADMIN`, `ROLE.SUPPLIER_EDIT` exist in the enum but are not referenced by `PATH_ROLES_CONFIG`. They may be checked by `usePermission` consumers — verify before deleting.
+- `ROLE.DASHBOARD_FILES_ADMIN`, `ROLE.CODEBOOKS_ADMIN`, `ROLE.SUPPLIER_EDIT` exist in the enum but are not referenced by `PATH_ROLES_CONFIG`. `DASHBOARD_FILES_ADMIN` gates editing of the dashboard general files. `CODEBOOKS_ADMIN` lost its last consumer when the hardcoded dashboard tiles were replaced by config-generated quick navigation (Codebooks now follows the sidebar's `basics` role) — candidate for deletion.
 - `console.warn('[Security] Protected path not found in roles config', …)` in `src/middleware.ts:78` should never fire in production; the path list and the role map are maintained side-by-side in `src/lib/navigation/config.ts`. Consider deleting after the next codebase sweep.
 - Two `@authorization` directives in 33 entity types is a lopsided distribution. Everything else relies on `@authentication` and the assumption that the route gate plus UI gate together prevent unwanted writes. This is fragile — see [*Maintenance*](#maintenance-recommendations).
 

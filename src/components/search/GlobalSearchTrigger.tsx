@@ -3,7 +3,6 @@
 import { Search } from 'lucide-react'
 import { useIntl } from 'react-intl'
 
-import { Badge } from '@/components/ui/badge'
 import { message } from '@/i18n/src/messages'
 import { cn } from '@/lib/utils'
 import { useGlobalSearchShortcut, useOpenGlobalSearch } from '@/modules/shared/globalSearch'
@@ -36,6 +35,8 @@ export function GlobalSearchTrigger({
         enabled: false,
     })
 
+    const shortcutHint = fm({ id: message.common.globalSearch.shortcutHint }, { shortcut: shortcutDisplay })
+
     const defaultPlaceholder = fm({
         id: message.common.globalSearch.searchPlaceholder,
     })
@@ -51,14 +52,20 @@ export function GlobalSearchTrigger({
                 className,
             )}
             type="button"
+            title={shortcutHint}
+            aria-keyshortcuts="Control+K Meta+K"
+            data-testid="global-search-trigger"
         >
             <Search className="size-4 shrink-0 text-muted-foreground" />
             <span className="flex-1 truncate text-muted-foreground">
                 {placeholder || defaultPlaceholder}
             </span>
-            <Badge variant="outline" className="shrink-0 font-mono text-xs">
+            <kbd
+                data-testid="global-search-shortcut"
+                className="pointer-events-none shrink-0 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground"
+            >
                 {shortcutDisplay}
-            </Badge>
+            </kbd>
         </button>
     )
 }

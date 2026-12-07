@@ -11,7 +11,7 @@ import { HIERARCHY_QUERY_KEY } from '../../types/constants'
 export const useSystemHierarchy = () => {
     const queryKey: QueryFetcherKey = [HIERARCHY_QUERY_KEY]
 
-    const { data, isLoading, isError, error } = useQuery<
+    const { data, isLoading, isFetching, isError, error } = useQuery<
         HierarchyNode[],
         Error,
         HierarchyNode[],
@@ -33,6 +33,7 @@ export const useSystemHierarchy = () => {
     return {
         nodes: data ?? [],
         isLoading,
+        isFetching,
         error,
         queryKey,
     }

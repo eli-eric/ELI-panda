@@ -132,9 +132,15 @@ export const CancelButton = ({ size = 'sm', variant = 'outline', ...restProps }:
     </Button>
 )
 
-export const RefreshButton = ({ size = 'sm', variant = 'outline', ...restProps }: ButtonProps) => (
-    <Button {...restProps} size={size} variant={variant}>
-        <RotateCcw className="h-4 w-4" />
+export const RefreshButton = ({
+    size = 'sm',
+    variant = 'outline',
+    loading,
+    disabled,
+    ...restProps
+}: ButtonProps) => (
+    <Button {...restProps} size={size} variant={variant} disabled={loading || disabled}>
+        <RotateCcw className={cn('h-4 w-4', loading && 'animate-spin')} />
     </Button>
 )
 

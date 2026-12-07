@@ -10,8 +10,21 @@ jest.mock('@/components/Buttons', () => ({
             +
         </button>
     ),
-    RefreshButton: ({ onClick }: { onClick?: () => void }) => (
-        <button data-testid="refresh" onClick={onClick}>
+    RefreshButton: ({
+        onClick,
+        disabled,
+        loading,
+    }: {
+        onClick?: () => void
+        disabled?: boolean
+        loading?: boolean
+    }) => (
+        <button
+            data-testid="refresh"
+            onClick={onClick}
+            disabled={disabled}
+            data-loading={String(Boolean(loading))}
+        >
             ⟳
         </button>
     ),
@@ -109,5 +122,18 @@ describe('SearchBarButtonsComponent', () => {
             </SearchBarButtonsComponent>,
         )
         expect(screen.getByTestId('child')).toBeInTheDocument()
+    })
+
+    it('isRefreshing puts Refresh into its loading state', () => {
+        mockUsePermission.mockReturnValue(false)
+        render(
+            <SearchBarButtonsComponent
+                editRole={'X' as any}
+                handleAdd={jest.fn()}
+                handleRefresh={jest.fn()}
+                isRefreshing
+            />,
+        )
+        expect(screen.getByTestId('refresh').dataset.loading).toBe('true')
     })
 })

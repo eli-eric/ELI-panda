@@ -1,3 +1,4 @@
+import type { MutationOptions, QueryClient } from '@tanstack/react-query'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { useIntl } from 'react-intl'
@@ -24,7 +25,7 @@ export interface SystemWriteMessages {
     systemCode?: string | null
 }
 
-interface SystemWriteVariables<TBody> {
+export interface SystemWriteVariables<TBody> {
     body: TBody
     changedFields: readonly string[]
 }
@@ -32,6 +33,66 @@ interface SystemWriteVariables<TBody> {
 // Every write to one system shares this scope, so TanStack runs them one after
 // another — each picks up the concurrency token the previous one wrote to the cache.
 export const getSystemMutationScope = (uid: string) => ({ id: `system-${uid}` })
+
+/**
+ * Mutation options of one scoped system write: per-system queue, the cached
+ * `lastUpdateTime` token read at execution time, cache write-back, stale reload.
+ */
+const buildSystemWriteOptions = <TBody extends object>(
+    queryClient: QueryClient,
+    uid: string,
+    endpoint: EndpointKey,
+    method: 'patch' | 'post',
+): MutationOptions<SystemDetail, AxiosError, SystemWriteVariables<TBody>> => ({
+    mutationKey: ['systemWrite', { uid, endpoint }],
+    scope: getSystemMutationScope(uid),
+    mutationFn: async ({ body }) => {
+        // Read at execution time (not at call time): a queued write must carry the
+        // token produced by the write that ran before it.
+        // A navigation seed (dataUpdatedAt 0) has no real token — send none rather
+        // than a placeholder null that would trip a spurious 409.
+        const cached = getCachedSystemDetail(queryClient, uid)
+        const isSeed = !queryClient.getQueryState(getSystemDetailQueryKey(uid))?.dataUpdatedAt
+        const payload: WithConcurrencyToken<TBody> =
+            cached && !isSeed ? { ...body, lastUpdateTime: cached.lastUpdateTime } : body
+        const response = await queryMutate<SystemDetail, WithConcurrencyToken<TBody>>(
+            endpoint,
+            method,
+            { uid },
+        )(payload)
+        return response.data
+    },
+    onSuccess: (detail, { changedFields }) =>
+        refreshAfterSystemWrite(queryClient, detail, changedFields),
+    onError: error => {
+        // Someone else won the race — reload so the user sees what they'd overwrite.
+        if (isStaleConflict(error)) {
+            void queryClient.invalidateQueries({ queryKey: getSystemDetailQueryKey(uid) })
+        }
+    },
+})
+
+/**
+ * Runs a scoped write for a uid known only at call time (e.g. a context-menu target).
+ * Built on the mutation cache like `useMutation().mutateAsync`, so it joins the same
+ * per-system queue as the inline field saves. No soft-lock prompt or toast — the caller owns those.
+ */
+export const runSystemScopedWrite = <TBody extends object>(
+    queryClient: QueryClient,
+    uid: string,
+    endpoint: EndpointKey,
+    method: 'patch' | 'post',
+    variables: SystemWriteVariables<TBody>,
+): Promise<SystemDetail> =>
+    queryClient
+        .getMutationCache()
+        .build(
+            queryClient,
+            queryClient.defaultMutationOptions(
+                buildSystemWriteOptions<TBody>(queryClient, uid, endpoint, method),
+            ),
+        )
+        .execute(variables)
 
 /**
  * Shared engine for writes that return the fresh SystemDetail (PATCH system,
@@ -50,34 +111,7 @@ export const useSystemScopedWrite = <TBody extends object>(
         SystemDetail,
         AxiosError,
         SystemWriteVariables<TBody>
-    >({
-        mutationKey: ['systemWrite', { uid, endpoint }],
-        scope: getSystemMutationScope(uid),
-        mutationFn: async ({ body }) => {
-            // Read at execution time (not at call time): a queued write must carry the
-            // token produced by the write that ran before it.
-            // A navigation seed (dataUpdatedAt 0) has no real token — send none rather
-            // than a placeholder null that would trip a spurious 409.
-            const cached = getCachedSystemDetail(queryClient, uid)
-            const isSeed = !queryClient.getQueryState(getSystemDetailQueryKey(uid))?.dataUpdatedAt
-            const payload: WithConcurrencyToken<TBody> =
-                cached && !isSeed ? { ...body, lastUpdateTime: cached.lastUpdateTime } : body
-            const response = await queryMutate<SystemDetail, WithConcurrencyToken<TBody>>(
-                endpoint,
-                method,
-                { uid },
-            )(payload)
-            return response.data
-        },
-        onSuccess: (detail, { changedFields }) =>
-            refreshAfterSystemWrite(queryClient, detail, changedFields),
-        onError: error => {
-            // Someone else won the race — reload so the user sees what they'd overwrite.
-            if (isStaleConflict(error)) {
-                void queryClient.invalidateQueries({ queryKey: getSystemDetailQueryKey(uid) })
-            }
-        },
-    })
+    >(buildSystemWriteOptions<TBody>(queryClient, uid, endpoint, method))
 
     const resolveErrorMessage = useCallback(
         (error: unknown, systemCode?: string | null) => {

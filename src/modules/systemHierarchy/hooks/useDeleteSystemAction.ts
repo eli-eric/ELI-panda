@@ -37,7 +37,12 @@ type PhysicalItemConflict = {
     itemName: string
 }
 
-export const useDeleteSystemAction = () => {
+interface UseDeleteSystemActionOptions {
+    /** after a successful delete (e.g. the graph drops the node and refetches) */
+    onDeleted?: (uid: string) => void
+}
+
+export const useDeleteSystemAction = ({ onDeleted }: UseDeleteSystemActionOptions = {}) => {
     const { formatMessage: fm } = useIntl()
     const queryClient = useQueryClient()
     const canEdit = usePermission([ROLE.SYSTEM_EDIT])
@@ -80,7 +85,7 @@ export const useDeleteSystemAction = () => {
     )
 
     const handleDeleteSystem = useCallback(
-        async (uid: string, name: string) => {
+        async (uid: string, name: string, parentUid?: string | null) => {
             if (!canEdit || isPending) return
             // Soft lock: not being responsible doesn't block — the note is merged
             // into the delete confirm, and confirming it counts for this system.
@@ -88,10 +93,13 @@ export const useDeleteSystemAction = () => {
 
             const runDelete = () => {
                 if (outsideNote) markSystemEditConfirmed(uid)
-                toast.promise(mutateAsync({ uid }), {
+                // the selected tree node is the best guess when the row carries no parent
+                const parent = parentUid ?? selectedParentUid ?? undefined
+                toast.promise(mutateAsync({ uid, parentUid: parent }), {
                     loading: fm({ id: messages.deleting }),
                     success: () => {
                         if (isOpenOrAncestor(uid)) clearSelection()
+                        onDeleted?.(uid)
                         return fm({ id: messages.success }, createMessageValues({ name }))
                     },
                     error: (error: AxiosError) => {
@@ -110,12 +118,14 @@ export const useDeleteSystemAction = () => {
             canEdit,
             queryClient,
             isPending,
+            selectedParentUid,
             withWarningModal,
             fm,
             mutateAsync,
             isOpenOrAncestor,
             clearSelection,
             buildConflictMessage,
+            onDeleted,
         ],
     )
 

@@ -134,5 +134,7 @@ export const config = {
          * - public folder (images, etc.)
          */
         '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|ttf|eot)$).*)',
+        // user-manual screenshots are static .png files but must still require login
+        '/help-images/:path*',
     ],
 }

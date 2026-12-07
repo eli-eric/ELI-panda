@@ -9,6 +9,7 @@ import { z } from 'zod'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -48,6 +49,7 @@ interface CreateSystemDialogProps {
 interface FormValues {
     name: string
     systemLevel: SystemLevel
+    isTreeNode: boolean
 }
 
 interface InheritedFieldDef {
@@ -61,6 +63,7 @@ const buildSchema = (allowedLevels: SystemLevel[], nameRequired: string) =>
     z.object({
         name: z.string().trim().min(1, nameRequired),
         systemLevel: z.enum(allowedLevels as [SystemLevel, ...SystemLevel[]]),
+        isTreeNode: z.boolean(),
     })
 
 /**
@@ -81,7 +84,11 @@ export const CreateSystemDialog: FC<CreateSystemDialogProps> = ({ parent, onCrea
     const schema = useMemo(
         () =>
             hasNoAllowedLevels
-                ? z.object({ name: z.string(), systemLevel: z.nativeEnum(SystemLevel) })
+                ? z.object({
+                      name: z.string(),
+                      systemLevel: z.nativeEnum(SystemLevel),
+                      isTreeNode: z.boolean(),
+                  })
                 : buildSchema(
                       allowedLevels,
                       fm({ id: message.systemHierarchy.create.validation.nameRequired }),
@@ -99,6 +106,7 @@ export const CreateSystemDialog: FC<CreateSystemDialogProps> = ({ parent, onCrea
         defaultValues: {
             name: '',
             systemLevel: allowedLevels[0],
+            isTreeNode: false,
         },
         mode: 'onSubmit',
     })
@@ -135,6 +143,7 @@ export const CreateSystemDialog: FC<CreateSystemDialogProps> = ({ parent, onCrea
             ...(parentUid && { parentUid }),
             name: data.name.trim(),
             systemLevel: data.systemLevel,
+            isTreeNode: data.isTreeNode,
         })
 
         toast.promise(promise, {
@@ -263,6 +272,30 @@ export const CreateSystemDialog: FC<CreateSystemDialogProps> = ({ parent, onCrea
                     />
                 )}
             </div>
+
+            <Controller
+                control={control}
+                name="isTreeNode"
+                render={({ field }) => (
+                    <div className="flex items-start gap-2">
+                        <Checkbox
+                            id="create-system-is-tree-node"
+                            data-testid="create-system-is-tree-node"
+                            checked={field.value}
+                            onCheckedChange={checked => field.onChange(checked === true)}
+                            className="mt-0.5"
+                        />
+                        <div className="space-y-1">
+                            <Label htmlFor="create-system-is-tree-node">
+                                {fm({ id: message.systemHierarchy.create.isTreeNode })}
+                            </Label>
+                            <p className="text-xs text-muted-foreground">
+                                {fm({ id: message.systemHierarchy.create.isTreeNodeHelp })}
+                            </p>
+                        </div>
+                    </div>
+                )}
+            />
 
             {parent && (
                 <div

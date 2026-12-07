@@ -37,7 +37,7 @@ The sidebar is the main navigation surface. Top to bottom:
 - **Logo** — the PANDA mark and the word *Panda*. Click to return to the dashboard.
 - **Search bar** — opens the global search. Equivalent to pressing *Cmd / Ctrl + K* anywhere in the app.
 - **Modules** — the feature modules visible to you (filtered by your roles): for example *Systems*, *Catalogue*, *Orders*, etc.
-- **Administration** — the *Codebooks* and *Administration* entries.
+- **Administration** — the *Codebooks* and *Administration* entries, plus **Help**, which opens this user manual inside the app.
 - **User profile** — your avatar, name, and email at the bottom; click for the user dropdown.
 
 The sidebar can be collapsed to icon-only mode to free up screen space (see *Keyboard shortcuts* below). On mobile it becomes a sheet drawer hidden behind a menu button.
@@ -51,6 +51,22 @@ The sidebar can be collapsed to icon-only mode to free up screen space (see *Key
 ### Page area
 
 To the right of the sidebar is the main page area. There is **no global top bar** — every module owns its own header (e.g., the breadcrumb in System Hierarchy is a module-specific feature, not a global breadcrumb).
+
+### The dashboard
+
+The dashboard is the landing page after sign-in (click the logo in the sidebar to return to it). The header carries the global search field; the **⌘K / Ctrl+K** badge inside it reminds you of the shortcut. Top to bottom:
+
+| Section | What it shows |
+|---|---|
+| **Recently visited** | Three columns — *Systems*, *Orders*, *Catalogue* — each with the 5 entities whose detail you opened most recently: name, code / number when there is one, and how long ago. Click an entry to reopen its detail (systems open in the Systems Explorer, catalogue items in the Catalogue Explorer). **Clear** empties the list. |
+| **Quick navigation** | A compact link per module you have access to — the same modules, labels and role rules as the sidebar. *Systems* and *Catalogue* open their explorers. This includes **Layout** (facility layout), available to everyone. |
+| **GENERAL FILES** | Shared documents and links. Uploading is limited to the dashboard-files administrators. |
+| **Physical Items Statistics** | Counts of physical items by usage (spare parts, in-system parts, stock, …), filterable by facility. |
+| **Support / Feedback** | A mail link at the bottom of the page for feedback on the app. |
+
+[SCREENSHOT PLACEHOLDER: Dashboard with Recently visited showing two systems, one order and an empty Catalogue column ("No catalogue items opened yet"), the Quick navigation row below, the GENERAL FILES card, the Physical Items Statistics card and the Support / Feedback link at the bottom]
+
+> 💡 **Recently visited lives in your browser.** Visits are stored per user in this browser only (`localStorage`) — they do not follow you to another machine, and clearing site data empties the list. An entity is added once its detail has finished loading: a system detail in the Systems Explorer or the Edit System sheet, an order detail, or a catalogue item detail (Catalogue Explorer or the older item page). The list keeps the 10 latest entries per column; the dashboard shows 5.
 
 ### Toasts
 
@@ -96,6 +112,10 @@ The profile dropdown at the bottom of the sidebar contains, in this order:
 - **Profile** — opens your user profile settings page.
 - **Administration** — only for users with the `admin` role. Opens the [Administration](./administration/README.md) dashboard (users, teams, employees sync).
 - **Log out** — ends the session.
+
+## Help (user manual)
+
+This guide is available inside PANDA: click **Help** in the sidebar, or **User manual** at the bottom of the dashboard. Many module headers (Orders, Catalogue, Systems) also have a **?** icon that opens the matching manual page in a new tab.
 
 ## Sessions and timeouts
 

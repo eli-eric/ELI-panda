@@ -4,6 +4,7 @@ import Link from 'next/link'
 import type { FC, ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 
+import { HelpLink } from '@/components/help/HelpLink.comp'
 import { Disclosure } from '@/components/ui'
 import { message } from '@/i18n/src/messages'
 import { cn } from '@/lib/utils'
@@ -15,6 +16,7 @@ import type { SystemDetail } from '@/modules/shared/system/system-detail'
 import {
     CataloguePropertiesSection,
     PhysicalItemFields,
+    PhysicalItemFilesSection,
     PhysicalItemOrdersSection,
     SpareRelationsSection,
     SubsystemsSection,
@@ -116,6 +118,7 @@ export const SystemEditSheet: FC<SystemEditSheetProps> = ({ system, onSelectSyst
                         <ExternalLink className="size-3.5" />
                         {fm({ id: sheetMessages.openInExplorer })}
                     </Link>
+                    <HelpLink topic="editSystem" className="size-7" />
                 </div>
                 {system.lastUpdateTime && isValid(new Date(system.lastUpdateTime)) && (
                     <p className="text-xs text-muted-foreground" title={system.lastUpdateTime}>
@@ -137,7 +140,11 @@ export const SystemEditSheet: FC<SystemEditSheetProps> = ({ system, onSelectSyst
                 refetch={editPermission.refetch}
             />
 
-            <SystemImagePanel systemUid={system.uid} systemName={system.name} />
+            <SystemImagePanel
+                systemUid={system.uid}
+                systemName={system.name}
+                catalogueItemUid={physicalItem?.catalogueItem?.uid}
+            />
 
             <SheetSection
                 id="details"
@@ -180,6 +187,14 @@ export const SystemEditSheet: FC<SystemEditSheetProps> = ({ system, onSelectSyst
                         defaultOpen={false}
                     >
                         <PhysicalItemOrdersSection physicalItemUid={physicalItem.uid} />
+                    </SheetSection>
+                    <SheetSection
+                        id="physicalItemFiles"
+                        title={fm({ id: sheetMessages.files })}
+                        defaultOpen={false}
+                        testId="system-edit-physical-item-files"
+                    >
+                        <PhysicalItemFilesSection physicalItemUid={physicalItem.uid} />
                     </SheetSection>
                 </>
             )}
