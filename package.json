@@ -23,6 +23,7 @@
         "e2e:ui": "playwright test --ui",
         "e2e:report": "playwright show-report",
         "e2e:install": "playwright install chromium",
+        "storage:migrate": "tsx scripts/storage/migrate-minio-to-azure.ts",
         "test:storage": "jest src/server/storage src/server/files"
     },
     "dependencies": {
@@ -152,6 +153,7 @@
         "tailwindcss": "~4.3.3",
         "ts-jest": "^29.4.15",
         "ts-node": "^10.9.2",
+        "tsx": "^4.23.15",
         "typescript": "^5.8.3"
     },
     "lint-staged": {
