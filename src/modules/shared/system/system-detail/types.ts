@@ -28,6 +28,8 @@ export interface SystemDetailCatalogueItem {
     uid: string
     name: string
     catalogueNumber: string | null
+    // optional: added to the REST detail later (eli-panda-api#461); absent on older APIs
+    description?: string | null
     category: Codebook | null
     supplier: Codebook | null
 }
@@ -64,6 +66,8 @@ export interface SystemDetail {
     systemAlias: string | null
     systemLevel: SystemLevel | null
     lastUpdateTime: string | null
+    // folder: always shown in the explorer tree, excluded from leaves lists
+    isTreeNode: boolean
     parentUid: string | null
     parentPath: ParentPathEntry[]
     systemType: Codebook | null
@@ -102,6 +106,8 @@ export interface SystemPatchFields {
     operators?: UidRef[]
     maintainedBy?: UidRef[]
     minimalSpareParstCount?: number | null
+    // false while the system has (non-deleted) children → 400 validationErr
+    isTreeNode?: boolean
 }
 
 export interface PhysicalItemPatchFields {
@@ -125,6 +131,8 @@ export interface SpareSystemRef {
     name: string
     systemCode: string | null
     systemLevel: SystemLevel | null
+    // optional: added to the REST response later (eli-panda-api#461); absent on older APIs
+    sp_coverage?: number | null
     parentPath: { uid: string; name: string }[]
     location: Codebook | null
     physicalItem: {

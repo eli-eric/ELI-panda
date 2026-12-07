@@ -63,4 +63,20 @@ describe('LeavesEmptyState', () => {
         fireEvent.click(screen.getByTestId('leaves-clear-filters'))
         expect(onClearFilters).toHaveBeenCalled()
     })
+
+    it('offers Create subsystem for an empty folder when a handler is given', () => {
+        const onCreateSubsystem = jest.fn()
+        renderEmptyState({ onCreateSubsystem })
+
+        fireEvent.click(screen.getByTestId('leaves-create-subsystem'))
+
+        expect(screen.getByTestId('leaves-create-subsystem')).toHaveTextContent('Create subsystem')
+        expect(onCreateSubsystem).toHaveBeenCalled()
+    })
+
+    it('omits Create subsystem without a handler (no edit rights)', () => {
+        renderEmptyState()
+
+        expect(screen.queryByTestId('leaves-create-subsystem')).toBeNull()
+    })
 })

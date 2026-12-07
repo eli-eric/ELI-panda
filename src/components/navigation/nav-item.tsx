@@ -64,7 +64,7 @@ export function NavItem({ item }: NavItemProps) {
                         <CollapsibleContent>
                             <SidebarMenuSub>
                                 {item.items?.map(subItem => (
-                                    <AccessControl key={subItem.title} roles={[subItem.role]}>
+                                    <AccessControl key={subItem.title} roles={subItem.role}>
                                         <SidebarMenuSubItem>
                                             <SidebarMenuSubButton
                                                 asChild

@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 
 import type { NavigationItem } from '@/lib/navigation/types'
+import { hasAnyNavRole } from '@/lib/navigation/utils'
 import type { ROLE } from '@/types/constants/roles'
 
 export interface QuickNavItem {
@@ -50,7 +51,7 @@ export function mapNavBarToQuickNav(
         // If item has submenu, add filtered sub-items
         if (navItem.items) {
             const filteredSubItems = navItem.items.filter(subItem =>
-                userRoles.includes(subItem.role),
+                hasAnyNavRole(subItem.role, userRoles),
             )
 
             for (const subItem of filteredSubItems) {

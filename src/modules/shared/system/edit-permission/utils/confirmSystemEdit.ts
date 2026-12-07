@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
 import type { IntlShape } from 'react-intl'
 
+import { isFeatureEnabled } from '@/config/featureFlags'
 import { message } from '@/i18n/src/messages'
 import { confirmWithWarningModal } from '@/store/useWarningModalStore'
 
@@ -35,6 +36,7 @@ export const getOutsideResponsibilityNote = async (
     uid: string,
     fm: FormatMessage,
 ): Promise<string | null> => {
+    if (!isFeatureEnabled('enableTeamResponsibility')) return null
     if (useSystemEditConfirmationStore.getState().isConfirmed(uid)) return null
     try {
         const { result, responsibles } = await ensureSystemCanEdit(queryClient, uid)
@@ -51,7 +53,8 @@ export const markSystemEditConfirmed = (uid: string) =>
 
 /**
  * Soft lock for per-system responsibility. Editing is never blocked; a user who is
- * not responsible for the system is asked once per system per session to confirm.
+ * not responsible for the system is asked once per system per session to confirm
+ * (only while `enableTeamResponsibility` is on — otherwise no prompt at all).
  * Resolves true to proceed, false when the user declined.
  */
 // One prompt per system at a time: a second write to the same unconfirmed system (e.g. a

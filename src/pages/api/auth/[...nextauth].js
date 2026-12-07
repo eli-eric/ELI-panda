@@ -193,7 +193,7 @@ WITH user, f
 OPTIONAL MATCH(user)-[:HAS_ROLE]->(roles:Role)
 CALL apoc.do.when(
 roles IS NULL,
-'MATCH(roles:Role) WHERE roles.code in ["basics", "catalogue-view", "systems-view", "room-cards-view", "orders-view"] MERGE(u)-[:HAS_ROLE]->(roles) return roles',
+'MATCH(roles:Role) WHERE roles.code in ["basics", "catalogue-view", "systems-view", "room-cards-view", "orders-view", "publications-view"] MERGE(u)-[:HAS_ROLE]->(roles) return roles',
 'RETURN r as roles', {u:user, r:roles}
 )
 YIELD value

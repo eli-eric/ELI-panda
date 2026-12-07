@@ -2,83 +2,75 @@
 
 ## What this is for
 
-Shape the top level of the system-type taxonomy — the broad buckets that group related types together. Groups are the navigation layer of the taxonomy: every System Type belongs to exactly one group, and the group is what users browse first in any system-type picker elsewhere in the app. Use this workflow when introducing a new thematic area of facility hardware (e.g. a new diagnostics bench, a new control subsystem family) or when consolidating / renaming an existing bucket for clarity.
+Groups are the top level of the system-type list: broad buckets that keep related types together. Add a group when a new area of hardware appears (a new diagnostics bench, a new control family), rename one whose name has become misleading, or delete one that is no longer needed.
 
-Groups themselves do not affect code generation directly — that happens at the System Type level through the *mask*. The group is purely an organisational layer.
+Groups do not affect system codes. Codes come from the *code* and *mask* on each type.
 
 ## Who can do this
 
-🛡️ **Type Editor / Admin** — requires the `system-types-edit` role.
+🛡️ **Type Editor** — requires the `system-types-edit` role.
 
-Viewers can browse the group list but the *Add Group*, *Edit Group*, and *Delete Group* affordances are disabled.
+Viewers see the group list, but **Add Group** is disabled and the **⋮** menu on each group is hidden.
 
 See [Access & Responsibilities](../README.md#access--responsibilities) for what these personas mean.
 
 ## Prerequisites
 
-- You have `system-types-edit` and have opened **System Type Edit** in the admin section of the sidebar.
-- See [Key concepts](../README.md#key-concepts) for terminology (group, type, mask).
+- You are on **System Type Edit** (sidebar **Systems → System Type Edit**, or `/system/type-edit`).
+- See [Key concepts](../README.md#key-concepts) for *group*, *type* and *mask*.
 
 ## Steps
 
-### Add a new group
+### Add a group
 
-1. **Click *Add Group*** at the top of the left card.
+1. **Click *Add Group*** at the top of the *System Type Groups* panel. The **Add Group** dialog opens.
 
-2. **Fill the *Name* field** in the dialog. The name is the only field on a group. Pick a label that reads well in pickers and filter dropdowns elsewhere in the app (it appears in the system-type combobox on every system's detail page).
+2. **Enter a *Name*.** It is the only field. Pick a label that reads well in the system-type picker.
 
-   `[SCREENSHOT PLACEHOLDER: Add Group dialog open with a single Name input filled in, Cancel and Save buttons at the bottom]`
+   ![Add Group dialog with the Name field](../images/add-group-dialog.png)
 
-3. **Click *Save*.** The dialog closes; the new group appears at the bottom of the left card list. A success toast confirms.
+3. **Click *Save*.** The dialog closes, the list refreshes and a toast says *Group was created.* If saving fails you see *Failed to create group.* and the dialog closes; open it again to retry.
 
-### Rename / edit a group
+### Rename a group
 
-1. **Open the more-actions menu** on the group row in the left card (three vertical dots on the right side of the row).
+1. **Open the ⋮ menu** on the group row and choose **Edit Group**.
 
-2. **Click *Edit Group***. The edit dialog opens with the current name pre-filled.
+   ![Group row menu with Edit Group and Delete Group](../images/group-menu.png)
 
-3. **Adjust the name** and click *Save*. The list refreshes and the change propagates to every place the group is shown.
-
-`[SCREENSHOT PLACEHOLDER: more-actions menu open on a group row with Edit Group and Delete Group options visible]`
+2. **Change the *Name*** in the **Edit System Type Group** dialog and click **Save**. A toast confirms *<name> was updated.*
 
 ### Delete a group
 
-1. **Open the more-actions menu** on the group row.
+1. **Open the ⋮ menu** on the group row and choose **Delete Group**.
+2. **Confirm** *Are you sure you want to delete <name>?* with **Continue**. The toast shows *Deleting group...* → *Group <name> was deleted.*
 
-2. **Click *Delete Group***. A confirmation modal asks you to confirm the destructive action.
+A group that still contains system types is **not** deleted: you see *Group <name> contains N system types — move or delete them first.* Delete its types first (see [Managing System Types](./managing-types.md)), then delete the group.
 
-3. **Confirm.** The group is deleted server-side.
+`[VIDEO PLACEHOLDER: 20s — Add Group with a new name → Save → select the new group and see the empty System Types panel → Edit Group to rename it → Save → Delete Group on a group that still has types shows the "contains N system types" toast]`
 
-   Deletion is **blocked** if the group still contains System Types. The error toast lists the blocker. Move or delete the types inside the group first (see [Managing System Types](./managing-types.md)).
-
-`[VIDEO PLACEHOLDER: 30s — Add Group with a new name → Save → select the new group → see the right card show the empty-state placeholder → Edit Group to rename → Save → menu shows Delete Group disabled while types exist]`
-
-## What gets created / changed
+## What gets changed
 
 **✅ Affected:**
-- Group record (name).
-- The group's position in any taxonomy pickers elsewhere in the app.
+- The group's name, everywhere the group is shown, or the group itself when deleted.
 
 **❌ Not affected:**
-- Existing system-type assignments on systems. Renaming a group does not change which types systems are assigned to.
-- Generated system codes. Group names are an organisational layer only; the mask on each type is what drives code generation.
+- Which type each system has. Renaming a group does not change system assignments.
+- System codes.
 
 ## Limitations
 
-- **One field per group.** A group has only a name today. No description, no code, no colour assignment.
-- **Cannot delete a non-empty group.** Move the types out (delete or — in a future release — move-between-groups) before deleting.
-- **No ordering control today.** Groups render in server-defined order. Drag-and-drop ordering is on the roadmap.
-- **Type-to-group reassignment is not supported yet.** A type belongs to a group permanently; introducing a new bucket means re-creating the types in the new group.
+- **Name only.** A group has no other fields.
+- **Only empty groups can be deleted.** Delete the types first; types cannot be moved to another group.
+- **No reordering.** Groups appear in the order the server returns them.
+- **Types cannot change group.** A type stays in the group it was created in.
 
 ## Tips & gotchas
 
-- **Keep group names short and unambiguous.** They appear in the picker label above the type — verbose group names crowd the dropdown.
-- **Avoid renaming groups frequently.** Although renaming is safe (no downstream data is broken), users develop muscle memory for picker labels. Rename only when the existing name is genuinely misleading.
-- **Plan the taxonomy before bulk-adding.** Adding 30 groups now and reorganising next month is more work than spending 10 minutes mapping out the shape first.
-- **Empty groups linger.** A group with no types is harmless but adds noise to the picker. Delete groups you do not need rather than leaving them empty.
+- **Keep names short.** They show up in pickers and filters across the app.
+- **Plan before adding many.** Agree on the group structure first; types cannot be moved between groups later.
 
 ## Related
 
 - [Managing System Types](./managing-types.md)
 - [Understanding the code mask](./code-mask.md)
-- Assigning a type to a system → see *Editing system details* in the [System Hierarchy](../../systemHierarchy/README.md) module.
+- Assigning a type to a system → see *Editing system details* in the [Systems Explorer](../../systemHierarchy/README.md) module.

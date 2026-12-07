@@ -9,7 +9,6 @@ src/modules/systemsRelations/
 ├── SystemRelations.cont.tsx        — top-level container
 ├── SystemRelations.columns.tsx     — `PandaTableV2` column defs
 ├── components/
-│   ├── ShowSpareButton.tsx         — toggle: relations table ↔ spare-parts table
 │   ├── SpareParts.columns.tsx      — spare-parts variant columns
 │   └── select-all.checkbox.tsx     — header checkbox with `useRelationsStore` selection
 ├── hooks/
@@ -21,7 +20,7 @@ src/modules/systemsRelations/
 
 ## Two surfaces
 
-The same container hosts two tables, switched by a top-bar button (`ShowSpareButton`):
+The same container hosts two tables:
 
 1. **Engineering relations table** — rows are systems, columns are presence/absence of each of the 8 engineering edges (powered-from, cooled-from, controlled-by, …). Bulk edits create or delete edges across the selection.
 2. **Spare-parts table** — rows are systems flagged as spares, with coverage badges. Used by maintenance teams to plan replacements.

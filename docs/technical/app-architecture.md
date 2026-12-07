@@ -111,6 +111,25 @@ src/pages/
 
 Public route paths are centralized in `src/types/constants/paths.ts` (`PATH.DASHBOARD`, `PATH.SYSTEMS`, …). Sidebar entries and `useRouter().push(...)` calls reference these constants — do not hardcode literal paths in pages or modules.
 
+### In-app user manual (`/help`)
+
+`src/pages/help/[[...slug]].tsx` renders `docs/user-guide/**/*.md` as static pages at build time (`getStaticPaths` + `getStaticProps`, `fallback: false`). Logic lives in `src/modules/help/`:
+
+- `utils/helpPaths.ts` — slug ↔ file mapping (`README.md` → `/help`, `<module>/README.md` → `/help/<module>`, `<module>/workflows/<page>.md` → `/help/<module>/workflows/<page>`; `_template/` skipped) and link rewriting: relative `.md` links (with `#anchors`) become `/help/...` routes; links leaving the guide (e.g. `../technical/...`), links to missing docs, `//host` and non-http(s)/mailto schemes render as plain text with a tooltip. Raw HTML in Markdown is not rendered.
+- `utils/helpContent.ts` — strips lines that are only a `[SCREENSHOT PLACEHOLDER: …]` / `[VIDEO PLACEHOLDER: …]` box (also as a code span, quote or list item); resolves images.
+- `utils/helpNav.ts` — left nav (module names from each README H1; workflows in the order the module README links them, then alphabetically) and breadcrumb.
+- `server/helpDocs.ts` — reads the files (`fs`, build time only).
+
+The page is viewport-high and scrolls in its own container (`SidebarInset` is `overflow-hidden`), so the header stays and the desktop nav sticks. Rendering uses `react-markdown` + `remark-gfm` + `rehype-slug` (GitHub-compatible heading ids) and the `@tailwindcss/typography` `prose` classes. Mermaid blocks, if any, render as plain code.
+
+**Images:** `scripts/copy-help-images.cjs` runs as `prebuild` / `predev` and mirrors every `docs/user-guide/**/images/*` file into `public/help-images/` (git-ignored). Markdown images resolve to `/help-images/<path>`; anything outside an `images/` folder of the guide is dropped. The proxy matcher normally skips static `.png` files, so it has an explicit `'/help-images/:path*'` entry and `PATH.HELP_IMAGES` is protected (`basics`): in the app the images require login. **The source PNGs are committed to the public GitHub repo and synced to the public wiki**, so screenshots must never show sensitive data (real names, emails, internal hosts, credentials) — capture them against seeded data only.
+
+**Docker / production:** all Dockerfiles `COPY . .` before `yarn build` (`.dockerignore` does not exclude `docs/`), so the pages are prerendered into `.next` and the images land in `public/`, both of which the runner stage copies. Nothing reads `docs/` at runtime. A doc change needs a rebuild.
+
+**Access:** `PATH.HELP` is in `PROTECTED_PATHS` with `ROLE.BASICS`; the sidebar *Help* item (`OTHERS_NAV_ITEMS`, also in dashboard quick navigation and the ⌘K palette) and the dashboard footer *User manual* link open it.
+
+**Adding a help topic:** add an entry to `HELP_TOPICS` in `src/components/help/helpTopics.ts` (`topic → /help/...` route) and render `<HelpLink topic="..." />` in the screen header. It opens the page in a new tab. `helpTopics.spec.ts` fails if a mapped page no longer exists, so renaming a doc requires updating the map.
+
 ## Data layer
 
 ELI PANDA reads and writes data through two channels:
@@ -316,7 +335,9 @@ See the sequence diagram in [Data layer](#data-layer). The notable points: `getS
 
 - **Other modules:** every per-module doc in `docs/technical/` references this page for the stack and request lifecycle.
 - **`src/i18n/`:** `IntlProvider` is mounted in `_app.tsx`; modules import `useIntl` / `FormattedMessage` and reference keys from `src/i18n/src/messages.ts`. See the [`i18n` skill prompt](../../.claude/skills/i18n/).
-- **`src/lib/navigation/`:** the single source of truth for what shows up in the sidebar and what each nav item requires from the JWT.
+- **`src/lib/navigation/`:** the single source of truth for what shows up in the sidebar and what each nav item requires from the JWT. The dashboard quick navigation is generated from the same config (`buildQuickNavItems` in `quickNav.ts`): top-level items filtered by role, minus the dashboard, labelled via each item's `labelId` and linked to `quickNavUrl ?? url` (Systems / Catalogue → their explorers). It is built from `QUICK_NAV_SOURCE_ITEMS` (`NAV_ITEMS` + `OTHERS_NAV_ITEMS`); Layout is a regular `basics` item, so everyone sees it.
+- **Dashboard (`src/modules/dashboard/`):** `DashboardContainer` composes Recently visited → Quick navigation → general files → Physical Items Statistics (`CatalogueStatisticsContainer`, always expanded) → support footer.
+- **Recent visits (`src/modules/shared/recentVisits/`):** browser-only, per-user (`session.user.uid`, fallback email) list of recently opened systems / orders / catalogue items in `localStorage` key `panda-recent-visits:<userKey>` — `{ uid, name, code?, visitedAt }`, deduped by uid, capped at 10 per type, malformed storage dropped, all access in try/catch. `useRecentVisitsStore` (plain zustand, no `persist` — the key depends on the user) + `useRecentVisits()` for readers. Detail views record via `useRecordSystemVisit(system, !isSeeded)` (`SystemDetailView.cont`, `SystemEditContainer`), `useRecordOrderVisit` (`pages/order/[uid]`), `useRecordCatalogueItemVisit` (`CatalogueItemDetailView.cont`, `pages/catalogue/item/[uid]`). Deep links: `getRecentVisitPath` → `getSystemHierarchyDetailPath`, `/order/<uid>`, `getCatalogueExplorerItemPath` (`/catalogue/explorer?item=<uid>&tab=detail`).
 - **`scripts/sync-wiki.mjs`:** copies `docs/**` to the GitHub wiki, stripping the `## Data model reference` engineer-only sections. Don't write content under that heading you want users to see in the wiki.
 
 ## Deprecated / legacy

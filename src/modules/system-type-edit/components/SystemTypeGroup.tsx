@@ -1,6 +1,6 @@
 import { type QueryObserverResult, type RefetchOptions, useMutation } from '@tanstack/react-query'
 import { Edit, MoreVertical, Trash2 } from 'lucide-react'
-import { type FC } from 'react'
+import { type FC, useCallback } from 'react'
 import { useForm } from 'react-hook-form'
 import { FormattedMessage, useIntl } from 'react-intl'
 import { toast } from 'sonner'
@@ -24,12 +24,14 @@ import { BASE_URL } from '@/types/constants/common'
 import { ROLE } from '@/types/constants/roles'
 import type { CodebookType } from '@/types/responses/codebook'
 
+import { useDeleteSystemTypeGroup } from '../hooks/useDeleteSystemTypeGroup'
+
 const messages = message.common.buttons
 
 interface Props {
     systemTypeGroup: CodebookType
     selectedGroup: string | null
-    setSelectedGroup: (value: string) => void
+    setSelectedGroup: (value: string | null) => void
     refetch: (
         options?: RefetchOptions | undefined,
     ) => Promise<QueryObserverResult<CodebookType[], Error>>
@@ -133,8 +135,19 @@ export const SystemTypeGroup: FC<Props> = ({
     const canEdit = usePermission([ROLE.SYSTEM_TYPE_EDIT])
 
     const withWarningModal = useWarningModal(
-        `Are you sure you want to delete ${systemTypeGroup.name}?`,
+        fm(
+            { id: message.common.systemTypeEdit.deleteGroupConfirm },
+            { name: systemTypeGroup.name },
+        ),
     )
+
+    const clearSelectionIfDeleted = useCallback(
+        (uid: string) => {
+            if (uid === selectedGroup) setSelectedGroup(null)
+        },
+        [selectedGroup, setSelectedGroup],
+    )
+    const { deleteGroup } = useDeleteSystemTypeGroup({ onDeleted: clearSelectionIfDeleted })
 
     return (
         <div
@@ -177,7 +190,12 @@ export const SystemTypeGroup: FC<Props> = ({
                             <DropdownMenuItem
                                 onClick={e => {
                                     e.stopPropagation()
-                                    withWarningModal(() => {})()
+                                    withWarningModal(() =>
+                                        deleteGroup({
+                                            uid: systemTypeGroup.uid,
+                                            name: systemTypeGroup.name,
+                                        }),
+                                    )()
                                 }}
                                 className="cursor-pointer text-destructive focus:text-destructive"
                             >

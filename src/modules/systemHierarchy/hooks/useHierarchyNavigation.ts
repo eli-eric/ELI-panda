@@ -64,6 +64,14 @@ export const useHierarchyNavigation = () => {
         [queryClient, router, updateQuery, lastTab],
     )
 
+    // One navigation: two separate calls would each copy the same stale router.query.
+    const openLeafUnderParent = useCallback(
+        (parentUid: string, leafUid: string) => {
+            updateQuery({ parent: parentUid, leaf: leafUid, tab: lastTab, page: undefined })
+        },
+        [updateQuery, lastTab],
+    )
+
     // replace (not push) so deep-link resolution does not add a history entry
     const resolveParentForLeaf = useCallback(
         (parentUid: string) => {
@@ -105,6 +113,7 @@ export const useHierarchyNavigation = () => {
             directOnly,
             selectParent,
             selectLeaf,
+            openLeafUnderParent,
             resolveParentForLeaf,
             setActiveTab,
             setDirectOnly,
@@ -118,6 +127,7 @@ export const useHierarchyNavigation = () => {
             directOnly,
             selectParent,
             selectLeaf,
+            openLeafUnderParent,
             resolveParentForLeaf,
             setActiveTab,
             setDirectOnly,

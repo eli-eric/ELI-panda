@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react'
+import { renderHook } from '@testing-library/react'
 
 import { useRelationshipGraphInteractions } from '../useRelationshipGraphInteractions'
 
@@ -27,27 +27,17 @@ describe('useRelationshipGraphInteractions', () => {
         expect(params.selectLeaf).toHaveBeenCalledWith('uid-1')
     })
 
-    it('handleNodeClick invokes openSystemEdit by node.id', () => {
+    it('handleEdit opens the Edit System sheet', () => {
         const params = baseParams()
         const { result } = renderHook(() => useRelationshipGraphInteractions(params))
-        result.current.handleNodeClick({} as any, { id: 'node-1' } as any)
+        result.current.handleEdit('node-1')
         expect(params.openSystemEdit).toHaveBeenCalledWith('node-1')
     })
 
-    it('handleNodeClick suppresses click within 300ms after context menu closed', () => {
-        jest.useFakeTimers()
-        try {
-            const params = baseParams()
-            const { result } = renderHook(() => useRelationshipGraphInteractions(params))
-            act(() => result.current.handleContextMenuChange(false))
-            result.current.handleNodeClick({} as any, { id: 'node-1' } as any)
-            expect(params.openSystemEdit).not.toHaveBeenCalled()
-            jest.advanceTimersByTime(301)
-            result.current.handleNodeClick({} as any, { id: 'node-1' } as any)
-            expect(params.openSystemEdit).toHaveBeenCalledWith('node-1')
-        } finally {
-            jest.useRealTimers()
-        }
+    it('no longer opens anything on a plain node click', () => {
+        const params = baseParams()
+        const { result } = renderHook(() => useRelationshipGraphInteractions(params))
+        expect(result.current).not.toHaveProperty('handleNodeClick')
     })
 
     it('handleEdgeClick opens sheet with EdgeDetailSheet + source/target names', () => {

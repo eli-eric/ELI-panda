@@ -10,7 +10,6 @@ import {
 import type { CodebookType } from '@/types/responses/codebook'
 
 import { useCategory } from '../../hooks/useCategory'
-import { AddCategoryButton } from '../categoryEdit/components/AddCateforyButton'
 
 type CatalogueBreadcrumbsProps = {
     setCategoryFilter: (value: CodebookType | null) => void
@@ -79,7 +78,6 @@ export const CatalogueBreadcrumbs = ({ setCategoryFilter }: CatalogueBreadcrumbs
                         </BreadcrumbItem>
                     </Fragment>
                 )}
-                <AddCategoryButton />
             </BreadcrumbList>
         </Breadcrumb>
     )

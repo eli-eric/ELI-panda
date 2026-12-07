@@ -15,6 +15,7 @@ import { CODEBOOK } from '@/types/constants/codebook'
 
 import { toNullableText, toUidRef, useSystemFieldSave } from '../hooks/useSystemFieldSave'
 import type { SystemDetail, SystemDetailPhysicalItem } from '../types'
+import { CatalogueItemFields } from './CatalogueItemFields.comp'
 
 const itemForm = message.systemsPage.systemDetail.form.physicalItem
 
@@ -23,7 +24,7 @@ interface PhysicalItemFieldsProps {
     physicalItem: SystemDetailPhysicalItem
 }
 
-/** EUN + part number (read-only), serial, usage, condition, notes (inline PATCH). */
+/** EUN + catalogue identity (read-only), serial, usage, condition, notes (inline PATCH). */
 export const PhysicalItemFields: FC<PhysicalItemFieldsProps> = ({ systemUid, physicalItem }) => {
     const { formatMessage: fm } = useIntl()
     const { savePhysicalItem, readOnly, isPending } = useSystemFieldSave(systemUid)
@@ -33,12 +34,7 @@ export const PhysicalItemFields: FC<PhysicalItemFieldsProps> = ({ systemUid, phy
             <InlineFieldRow label={fm({ id: itemForm.eun.label })} disabled>
                 <InlineFieldValue value={physicalItem.eun} disabled />
             </InlineFieldRow>
-            <InlineFieldRow label={fm({ id: itemForm.partNumber.label })} disabled>
-                <InlineFieldValue
-                    value={physicalItem.catalogueItem?.catalogueNumber ?? null}
-                    disabled
-                />
-            </InlineFieldRow>
+            <CatalogueItemFields catalogueItem={physicalItem.catalogueItem} />
             <InlineFieldInput
                 label={fm({ id: itemForm.serialNumber.label })}
                 value={physicalItem.serialNumber}

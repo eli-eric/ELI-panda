@@ -16,12 +16,14 @@ import { getSystemDetailQueryKey } from '../hooks/queries/useSystemDetail'
 import type { SystemDetail } from '../types'
 import { insertIntoSystemsTableCaches, patchSystemsTableCaches } from './patchSystemsTableCaches'
 
-// Fields rendered by the explorer tree / graph nodes (name, code, level badge).
+// Fields rendered by the explorer tree / graph nodes (name, code, level badge), plus the
+// folder flag that decides tree vs leaves membership.
 const TREE_FIELDS: ReadonlySet<string> = new Set([
     'name',
     'systemCode',
     'systemLevel',
     'systemType',
+    'isTreeNode',
 ])
 // Changing these may revoke or grant the user's own responsibility.
 const RESPONSIBILITY_FIELDS: ReadonlySet<string> = new Set(['responsible', 'responsibleTeam'])
@@ -52,6 +54,7 @@ export const refreshAfterSystemWrite = (
 
     if (touchesAny(changedFields, TREE_FIELDS)) {
         void queryClient.invalidateQueries({ queryKey: [HIERARCHY_QUERY_KEY] })
+        void queryClient.invalidateQueries({ queryKey: [LEAVES_COUNT_QUERY_KEY] })
         void queryClient.invalidateQueries({ queryKey: [RELATIONSHIP_GRAPH_QUERY_KEY] })
     }
     if (touchesAny(changedFields, RESPONSIBILITY_FIELDS)) {

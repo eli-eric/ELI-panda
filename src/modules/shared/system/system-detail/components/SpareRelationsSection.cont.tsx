@@ -8,13 +8,14 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { usePermission } from '@/hooks/usePermission'
 import { message } from '@/i18n/src/messages'
 import { cn } from '@/lib/utils'
+import { isUnderCovered } from '@/modules/shared/system/coverage'
 import { SpareRelationshipDeleteButton } from '@/modules/shared/system/use-spare/components/spare-relationship-delete-button.comp'
 import { IconCell } from '@/modules/systems/components/table/cells/IconCell'
 import type { ITEM_USAGE } from '@/modules/systems/types/constants'
 import { ROLE } from '@/types/constants/roles'
 
 import { useSystemSpareParts } from '../hooks/queries/useSystemSpareParts'
-import type { SpareRelation } from '../types'
+import type { SpareRelation, SpareSystemRef } from '../types'
 import { SparePartActions } from './SparePartActions.comp'
 
 export type SpareRelationsMode = 'spareParts' | 'spareFor'
@@ -22,6 +23,27 @@ export type SpareRelationsMode = 'spareParts' | 'spareFor'
 const getCoverageColorClass = (sum: number | null, min: number | null): string => {
     if (!min) return 'text-muted-foreground'
     return (sum ?? 0) < min ? 'text-red-500' : 'text-green-600 dark:text-green-500'
+}
+
+const getSystemMeta = (system: SpareSystemRef): string[] =>
+    [
+        system.systemCode,
+        system.location?.name,
+        system.physicalItem?.catalogueItem?.catalogueNumber,
+    ].filter((value): value is string => !!value)
+
+const SpareSystemMeta: FC<{ system: SpareSystemRef }> = ({ system }) => {
+    const meta = getSystemMeta(system)
+    if (meta.length === 0) return null
+    return (
+        <span className="flex min-w-0 gap-2 truncate text-xs text-muted-foreground">
+            {meta.map((value, index) => (
+                <span key={`${index}-${value}`} className="truncate">
+                    {value}
+                </span>
+            ))}
+        </span>
+    )
 }
 
 interface SpareRelationRowProps {
@@ -53,7 +75,18 @@ const SpareRelationRow: FC<SpareRelationRowProps> = ({
                 )}
             >
                 <IconCell itemUsageUid={system.physicalItem?.itemUsage?.uid as ITEM_USAGE} />
-                <span className="font-medium truncate">{system.name}</span>
+                <span className="flex min-w-0 flex-col">
+                    <span
+                        className={cn(
+                            'font-medium truncate',
+                            // the system this is a spare for lacks spare coverage (old page parity)
+                            mode === 'spareFor' && isUnderCovered(system) && 'text-destructive',
+                        )}
+                    >
+                        {system.name}
+                    </span>
+                    <SpareSystemMeta system={system} />
+                </span>
                 {mode === 'spareParts' && (
                     <Badge variant="secondary" className="text-[10px] shrink-0">
                         {Number(coverage ?? 0).toFixed(2)}

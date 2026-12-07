@@ -1,10 +1,10 @@
-import type { FC } from 'react'
+import type { FC, ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
 interface MetadataItem {
     label: string
-    value: string | number | null
+    value: ReactNode
     valueClassName?: string
 }
 

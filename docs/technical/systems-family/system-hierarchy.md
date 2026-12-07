@@ -89,14 +89,15 @@ All single-system writes share one engine, `useSystemScopedWrite`: soft-lock con
 | `useSystemPatch(uid)` | `PATCH /system/{uid}` | Partial: absent key = unchanged, `null` = clear; codebooks as `{ uid }`, `operators` / `maintainedBy` as full-replace arrays. Returns the fresh `SystemDetail`. |
 | `usePhysicalItemPatch(uid)` | `PATCH /system/{uid}/physical-item` | serial, notes, usage, condition. Same token + scope as the system (audit lands on the System node). |
 | `useGenerateSystemCode(uid)` | `POST /system/{uid}/system-code` | generate + save in one step. Release = `useSystemPatch` `{ systemCode: null }`. |
-| `useCreateSystem()` | `POST /systems` | the shared Create System dialog (`shared/system/system-create`), root or child: `{ parentUid?, name, systemLevel }`; the server inherits absent responsible / location / zone from the parent and validates level rules. Seeds the new detail, then `refreshSystemStructure`. |
+| `useCreateSystem()` | `POST /systems` | the shared Create System dialog (`shared/system/system-create`), root or child: `{ parentUid?, name, systemLevel, isTreeNode }`; the server inherits absent responsible / location / zone from the parent and validates level rules. Seeds the new detail, then `refreshSystemStructure`. |
+| `useSetTreeNodeFlag()` | `PATCH /system/{uid}` `{ isTreeNode }` | any uid known at call time (context menus) via `runSystemScopedWrite` — same per-system queue (`getSystemMutationScope`), cached non-seed token and write-back as `useSystemPatch`. UX in `useTreeNodeFlagAction` — see [Folders](#folders-istreenode). |
 | `useDeleteSystemRelationship()` | `DELETE /system/{from}/relationships/{type}/{to}` | only the 8 engineering types (`REMOVABLE_RELATIONSHIP_TYPES`); the server re-splits spare coverage in the same transaction, so there is no client recalc. 404 also refreshes the views. |
 | `useSystemCopy` | `PUT /systems/copy` | server orchestrates the recursive copy. |
 | `useDeleteSystem` | `DELETE /system/{uid}` | soft + recursive; immediate invalidate, then background `recalculateSpareParts` + second invalidate. UX in `useDeleteSystemAction` — see [Delete System](#delete-system). |
 
 **Concurrency.** Writes to one system run one after another (`scope: { id: 'system-<uid>' }`) and read the token at *execution* time, so a second inline save carries the token returned by the first. A `409 STALE` (someone else wrote in between) invalidates the detail and toasts `systemHierarchy.toast.staleConflict`; `409 DUPLICATE_SYSTEM_CODE` toasts the duplicate-code message.
 
-**What a write refreshes** (`refreshAfterSystemWrite`): the detail entry (from the response), the system's history, leaves and the overview tables (`systems`, `systemCodes`); the tree + graph when `name` / `systemCode` / `systemLevel` / `systemType` changed; `can-edit` after a responsible / team change; spare parts after `minimalSpareParstCount`.
+**What a write refreshes** (`refreshAfterSystemWrite`): the detail entry (from the response), the system's history, leaves and the overview tables (`systems`, `systemCodes`); the tree, graph and leaves counts (`LEAVES_COUNT_QUERY_KEY`) when `name` / `systemCode` / `systemLevel` / `systemType` / `isTreeNode` changed; `can-edit` after a responsible / team change; spare parts after `minimalSpareParstCount`.
 
 ### `primeSystemDetailCache`
 
@@ -111,7 +112,7 @@ State carried across page reloads:
 | Field | Type | Purpose |
 |---|---|---|
 | `expandedNodes` | `string[]` | UIDs currently expanded in the tree |
-| `graphLayoutMode` | `GraphLayoutMode` | `VERTICAL` / `HORIZONTAL` / `FORCE` for leaves graph |
+| `graphLayoutMode` | `GraphLayoutMode` | `VERTICAL` / `HORIZONTAL` / `FORCE` for the former leaves graph (legacy) |
 | `graphExpandedNodes` / `graphExpandedEdges` | arrays | Cached graph state for the relationship view |
 | `copiedSystemUid` | `string \| null` | Copy-paste buffer (one system at a time) |
 
@@ -127,7 +128,7 @@ Per-system Graph tab preferences:
 | `layoutMode` | Mirror of `graphLayoutMode` but local to the detail graph. |
 | `expandedNodes` / `expandedEdges` | Persistable cache of graph expansion so coming back to the tab restores it. |
 
-Two stores rather than one because the *leaves* graph (middle panel) and the *detail* graph (right tab) have independent UI state and should not collide.
+Two stores rather than one because the former *leaves* graph (middle panel, since removed) and the *detail* graph (right tab) had independent UI state; the leaves-graph fields are now legacy.
 
 ## Tabs
 
@@ -137,11 +138,11 @@ The tabbed detail surface lives under `components/tabs/`:
 |---|---|---|
 | Detail | `DetailTab.cont.tsx` | `SystemNameField` + `SystemClassificationFields` (code with generate / release, level, type, location, zone) + `SystemDescriptionField` |
 | Persons | `PersonsTab.cont.tsx` | `SystemPeopleFields` — responsible, team, owner (read-only), operators + maintained by as badge lists (full-replace PATCH arrays; hidden for `SUBSYSTEMS_AND_PARTS`) |
-| Physical Item | `PhysicalItemTab.cont.tsx` | `PhysicalItemFields` (EUN / part number read-only; serial, usage, condition, notes via `PATCH …/physical-item`) + `CataloguePropertiesSection` — see [Catalogue properties & service overrides](#catalogue-properties--service-overrides). |
+| Physical Item | `PhysicalItemTab.cont.tsx` | `PhysicalItemFields` (EUN + `CatalogueItemFields` read-only; serial, usage, condition, notes via `PATCH …/physical-item`) + `CataloguePropertiesSection` + `PhysicalItemOrdersSection` (titled, hidden when empty) + `PhysicalItemFilesSection` — see [Catalogue identity](#catalogue-identity-of-the-item) and [Physical item files](#physical-item-files). |
 | Spare Parts | `SparePartsTab.cont.tsx` | `SpareRelationsSection mode="spareParts"` — rows with coverage + EUN badges, **Use** (`useSpareDialog`) + **Remove** (`SpareRelationshipDeleteButton`) in `SparePartActions`; header shows `available` / `required` coverage. Use tooltip chain: no role → feature flag off → no physical item → enabled. |
-| Spare For | `SpareForTab.cont.tsx` | `SpareRelationsSection mode="spareFor"` — outbound spares with remove. Both tabs read `GET /system/{uid}/spare-parts`; visibility comes from `statistics.sparePartsCount` / `sparesForCount`. |
+| Spare For | `SpareForTab.cont.tsx` | `SpareRelationsSection mode="spareFor"` — outbound spares with remove; the name turns `text-destructive` when the target's `sp_coverage < 1` (`isUnderCovered`, old `/system` page parity; field optional — absent on APIs before eli-panda-api#461). Rows in both modes carry a meta line: system code · location · part number. Both tabs read `GET /system/{uid}/spare-parts`; visibility comes from `statistics.sparePartsCount` / `sparesForCount`. |
 | Relationships | `RelationshipsTab.cont.tsx` | List of all 9 relationship types, edit/delete |
-| Attachments | `AttachmentsTab.cont.tsx` | File manager ([file storage](../file-storage.md)) |
+| Attachments | `AttachmentsTab.cont.tsx` | File manager ([file storage](../file-storage.md), `FILE_TYPE.SYSTEM`); the item's own files are on the Physical Item tab |
 | History | `HistoryTab.cont.tsx` | `SystemHistoryFeed` (shared) + type / user filters; renders `codebookList` and `relationship` changes and the *outside responsibility* badge |
 | Graph | `GraphTab.cont.tsx` | React Flow detail graph for this system |
 
@@ -151,13 +152,29 @@ User-facing companion: [Physical item details](../../user-guide/systemHierarchy/
 
 `CataloguePropertiesSection` (shared) renders an item's catalogue properties on the **Physical Item tab**, the **Quick-Info sidebar** (`variant="sidebar"`) and the Edit System sheet. The server resolves overrides (`GET /physical-item/{uid}/catalogue-properties`): the latest service item per property wins, `isOverridden` marks a service value that differs from the catalogue one, and service-only properties come with `value: null`. The effective value is `serviceValue ?? value`; `PropertyRow` shows the `was X` marker. The cross-module `useItemPropertiesData` engine stays for the catalogue explorer only.
 
+### Catalogue identity of the item
+
+`CatalogueItemFields` (shared, read-only, rendered by `PhysicalItemFields` so the tab and the sheet match): catalogue item name linking to the classic catalogue item page (`PATH.CATALOGUE_ITEM/<uid>` → `/catalogue/item/<uid>`, same as the leaves table; opens in a new tab), part number (`catalogueNumber`), manufacturer / supplier (`supplier.name`), and the catalogue `description` (multi-line). `description` is optional in `SystemDetailCatalogueItem` — added to `GET /system/{uid}` by eli-panda-api#461; the row is omitted when absent or empty. The Quick Info sidebar shows name (link) + supplier in its Physical Item block (`MetadataSection` values are `ReactNode`).
+
+### Per-item property values — decision
+
+The detail does **not** edit per-item property values anymore. The old `/system/<uid>` page let users edit property values on the physical item itself; in the Explorer and the Edit System sheet the effective value is the **catalogue value** plus the latest **service-item override** (`GET /physical-item/{uid}/catalogue-properties`). Changing a value means changing the catalogue item (all items of that type) or recording a service item (this item). Rationale: one source of truth per value, an audit trail through service items, and no third "item-local" layer that silently diverges from both.
+
+### Physical item files
+
+`PhysicalItemFilesSection` (shared): `FileManager` with `FILE_TYPE.ITEM` and `uid = physicalItem.uid` — the same storage path ([file storage](../file-storage.md)) the old page's *Physical Item Files* used, so existing files show up. Role-gated only (`SYSTEM_EDIT`), like the Attachments tab — no soft-lock prompt. On the Physical Item tab (titled *Physical item files*) and as a collapsed *Physical item files* section in the Edit System sheet.
+
+### Catalogue images
+
+`SystemImagePanel` takes an optional `catalogueItemUid`; below the system's own editable gallery (`SystemOwnImages`, unchanged) `CatalogueImageStrip` lists the catalogue item's images read-only (`useImages({ itemType: FILE_TYPE.CATALOGUE })`, `['images', 'catalogue', uid]`), labelled *Catalogue images*; each thumbnail opens the full image in a new tab. Kept as a separate strip rather than merged into the carousel (as the old `additionalParams` gallery did) so upload / delete never applies to a catalogue image and the panel's selection / optimistic logic stays single-source. Renders nothing without a catalogue item or images.
+
 ## Create System
 
 User-facing companion: [Creating systems](../../user-guide/systemHierarchy/workflows/creating-systems.md).
 
 One dialog serves the explorer and the systems overview: `shared/system/system-create/components/CreateSystemDialog.comp.tsx` (name + level, plus a preview of what a child inherits). `hooks/useCreateSystemDialog({ onCreated })` opens it — gated by `usePermission([ROLE.SYSTEM_EDIT])`, then, for a child, `confirmSystemEdit` against the **parent** uid (the new `HAS_SUBSYSTEM` edge — [Per-system edit permission](#per-system-edit-permission)); modal id `create-system-${parentUid}` / `create-system-root`. The caller decides what follows:
 
-- **Explorer** — tree context menu **Create System** → `hooks/useCreateSubsystemAction.ts`, `onCreated` = `selectLeaf(newUid)`.
+- **Explorer** — tree context menu **Create System**, leaves-row **Create subsystem**, the detail header **Actions → Create subsystem** (`ActionsDropdown`; shown when `canCreateUnderLeaf(system)`, disabled without `SYSTEM_EDIT`) and the empty-folder button → `hooks/useCreateSubsystemAction.ts`, `onCreated` = `selectParent(newUid, hint)` for a folder (`created.isTreeNode`), else `selectLeaf(newUid)`.
 - **Overview** — toolbar *Add* (root) and the row "+" (child) → `systems/hooks/useCreateSystemFromOverview.ts`, `onCreated` opens the Edit System sheet. No navigation: `useCreateSystem` inserts the row into the cached tree in place, so the open tree stays open.
 
 Parent → allowed-child rules are a pure lookup table in `shared/system/system-create/utils/systemLevelRules.ts` (`getAllowedCreateLevels(null)` = every level except Trash for a root):
@@ -171,6 +188,8 @@ Parent → allowed-child rules are a pure lookup table in `shared/system/system-
 | `Trash` | `[]` — `canCreateUnder(Trash) === false` |
 
 `TreeNode` calls `canCreateUnder(node.systemLevel)` to disable the menu item, and the dialog's *System level* `Select` is filtered by `getAllowedChildSystemLevels(parentLevel)` (preselected + read-only when only one option remains).
+
+The same rules apply when **editing** the level: `SystemClassificationFields` offers `getAllowedEditLevels(parentLevel, currentLevel)` (parent level = last `parentPath` entry), which keeps the current level in the list even when legacy data breaks the rules. `PATCH /v1/system/{uid}` rejects a level change not allowed under the parent (400); an unchanged level and roots are not checked. Children are not re-validated, and moves are not level-checked.
 
 The dialog reads the parent via `useSystemDetail(parentUid)` only to **preview** the inherited `responsible` / `location` / `zone`; the request body is just `{ name, systemLevel }` and the server applies the inheritance and the level rules (400 on violation). `useCreateSystem` seeds the created `SystemDetail` into the cache, so `selectLeaf(newUid)` / the Edit sheet render every field on first paint.
 
@@ -187,9 +206,39 @@ Right-click **Delete System** is available on all three system surfaces — tree
 - **Feedback** — `toast.promise` (loading / success / error). On HTTP **409** the backend returns the blocking physical items as a bare `SystemPhysicalItemInfo[]` (read from `err.response.data`); the toast lists up to `MAX_LISTED_ITEMS = 3` item names with a locale-neutral `(+N)` overflow, and falls back to a generic message when the body is empty/unparseable.
 - **Selection reset** — on success, `isOpenOrAncestor(uid)` decides whether to call `clearSelection()` (new `useHierarchyNavigation` action that drops `parent`/`leaf`/`tab` from the URL). It returns true when the deleted uid is the open leaf or selected parent, an **ancestor of the open leaf** (via `useSystemDetail(selectedLeafUid).parentPath` — the leaf can be opened with a stale `parent`), or an **ancestor of the selected parent** (via `findHierarchyPath(nodes, selectedParentUid)`). This stops the detail panel pointing at a node the recursive delete just removed.
 
-Gating convention matches Copy/Paste/Create: tree + table **render the item `disabled`** when `!canEdit`; the graph **omits** it (`useRelationshipGraphContainerState` passes `onDeleteSystem` only when `canEdit`). The graph callback is threaded node-ward through `useRelationshipGraphFlow` → `utils/graphTransformers`, the same path as `onCopySystem`.
+Gating convention matches Copy/Paste/Create: tree + table **render the item `disabled`** when `!canEdit`; the graph **omits** Delete / Copy / Paste (its hierarchy actions render disabled, like the tree) (`useRelationshipGraphContainerState` passes `onDeleteSystem` only when `canEdit`). The graph callback is threaded node-ward through `useRelationshipGraphFlow` → `utils/graphTransformers`, the same path as `onCopySystem`.
 
 `LeavesTable` wraps its content in a Radix `ContextMenu` **only when `onDeleteSystem` is provided** (otherwise the trigger would suppress the native right-click menu with nothing to show). The right-clicked row is captured by a capture-phase reset on the wrapper (clears the target) plus a bubble-phase `onContextMenu` per row (re-sets it) — so right-clicking empty table area leaves the item disabled.
+
+## Folders (`isTreeNode`)
+
+User-facing companion: [Folders](../../user-guide/systemHierarchy/workflows/folders.md).
+
+`System.isTreeNode` marks a **folder**: a system that belongs in the tree even before it has children. API contract (eli-panda-api `feat/system-tree-node-flag`):
+
+| Endpoint | Behaviour |
+|---|---|
+| `GET /systems/hierarchy` | node included if `isTreeNode` **or** it has non-deleted children, plus parentless roots |
+| `GET /system/{uid}/leaves`, `…/leaves-count` | exclude `isTreeNode` systems |
+| `GET /system/{uid}` | `SystemDetail.isTreeNode: boolean` |
+| `PATCH /system/{uid}` | optional `isTreeNode`; `false` while the system has non-deleted children → 400 `validationErr` |
+| `POST /systems` | optional `isTreeNode` for the new system; creating a child sets the **parent's** `isTreeNode = true` server-side |
+
+Existing data is backfilled by a data migration that is **run manually** on each environment (not part of the deploy pipeline). Until it runs, systems that only had children still show in the tree (children rule), but none carries the flag.
+
+| Surface | Code | Gate |
+|---|---|---|
+| Create dialog checkbox *Folder (show in tree)*, default off | `CreateSystemDialog.comp.tsx` | — |
+| Detail tab + Edit System sheet switch | `SystemTreeNodeField` (in `SystemClassificationFields`) → `useSystemFieldSave` → `useSystemPatch` (soft lock, token) | role; disabled + tooltip per `getTreeNodeLockReason(system)` (`system-detail/utils/treeNodePredicates.ts`): `root` (no `parentUid`) or `hasSubsystems` (`isTreeNode && statistics.directSubsystemsCount > 0`) |
+| Tree node menu **Convert to leaf** | `TreeNode` `onConvertToLeaf` → `useTreeNodeFlagAction.handleConvertToLeaf` | `canEdit`; enabled only for uids in `collectConvertibleToLeafUids(nodes)` — built by `SystemTree.cont` from the **unfiltered** tree (search drops children): not a root, no `children`, no `hasLeafChildren` |
+| Leaves row menu **Convert to folder** | `LeavesTable` `onConvertToFolder` → `handleConvertToFolder` | `canEdit` |
+| Leaves row menu **Create subsystem** | `LeavesTable` `onCreateSubsystem` → `useCreateSubsystemAction` | `canEdit` + `canCreateUnderLeaf(row)` (level rules) |
+| Detail **Actions → Create subsystem** | `ActionsDropdown` → `useCreateSubsystemAction` | `canEdit` (disabled) + `canCreateUnderLeaf(system)` (hidden) |
+| Empty folder **Create subsystem** button | `LeavesEmptyState` `onCreateSubsystem` (from `LeavesPanel.cont`) | `canOfferCreateInEmptyFolder(…)`: editor, level allows children, no search/filter, not *Direct only*, 0 leaves, no child folders in the tree |
+
+**Parentless roots** always stay in the tree (API rule), so the flag is locked for them in both the menu and the switch.
+
+`useTreeNodeFlagAction` mirrors `useDeleteSystemAction`: role gate + re-entry guard, `confirmSystemEdit` (soft lock), `toast.promise`; a 400 toasts `systemHierarchy.treeNode.hasSubsystems`. Converting the **selected** tree node to a leaf moves the selection in one navigation (`openLeafUnderParent(parent, uid)`): its parent becomes the selected node and it opens as the detail — otherwise the URL would keep a stale empty folder whose *Create subsystem* would re-flag it. A created folder expands its ancestors (`expandNodes(parentPath)`) before `selectParent`. Deleting from the leaves menu passes the row's `parentUid` (fallback: selected node) to `useDeleteSystem`, which refreshes that parent's detail so `directSubsystemsCount` (and the switch lock) is current. `LeavesTable` now wraps its rows in a context menu when **any** of delete / convert / create handlers is given. History labels `isTreeNode` changes via `historyFieldLabels.ts`.
 
 ## Per-system edit permission
 
@@ -233,11 +282,11 @@ A quick edit: one column, top to bottom. Each block is a collapsible `Disclosure
 
 | Section | Content | Starts |
 |---|---|---|
-| Header | `SystemBreadcrumbs`, inline title (`SystemTitleField`), *Open in Systems Explorer* link, *Updated X ago*, restriction banner, images (`SystemImagePanel`, autosave) | — |
+| Header | `SystemBreadcrumbs`, inline title (`SystemTitleField`), *Open in Systems Explorer* link, *Updated X ago*, restriction banner, images (`SystemImagePanel`, autosave + read-only catalogue strip) | — |
 | Details (level-coloured) | `SystemClassificationFields` (code + generate / release, level, type, location, zone), `SystemDescriptionField` | open |
 | People | `SystemPeopleFields` (responsible, team, owner, operators, maintained by) | open |
-| Physical item (amber) | `PhysicalItemFields` | open |
-| Catalogue properties · Orders & services | `CataloguePropertiesSection` · `PhysicalItemOrdersSection` (only with a physical item) | collapsed |
+| Physical item (amber) | `PhysicalItemFields` (incl. `CatalogueItemFields`) | open |
+| Catalogue properties · Orders & services · Physical item files | `CataloguePropertiesSection` · `PhysicalItemOrdersSection` · `PhysicalItemFilesSection` (only with a physical item) | collapsed |
 | Spare parts (n) · Spare for (n) · Subsystems (n) | only when the count is > 0 | collapsed |
 | Activity | `SystemHistoryFeed` | collapsed |
 
@@ -282,14 +331,42 @@ See the user-facing walkthrough → [Copying systems](../../user-guide/systemHie
 
 ## React Flow graph
 
-Two surfaces use React Flow:
+One surface uses React Flow: the **Detail → Graph tab** (`GraphTab.cont` → `components/graph/RelationshipGraph.cont` + `useRelationshipGraph*` hooks, driven by `useDetailGraphStore`). The leaves panel has no graph view any more; the leaves-graph fields of `useHierarchyStore` (`graphLayoutMode`, `graphExpanded*`) are legacy.
 
-- **Leaves panel graph view** — `components/graph/`. Driven by `useLeavesGraphState` and the hierarchy store's `graphLayoutMode`.
-- **Detail graph tab** — `components/relationships/` + `useRelationshipGraph*` hooks. Driven by `useDetailGraphStore`.
-
-Both share node/edge types from `types/graph.ts` and colour helpers from `utils/graphColors.ts`. Layout helpers in `utils/graphLayout.ts` compute force-directed and orthogonal positions.
+It uses node/edge types from `types/graph.ts` and colour helpers from `utils/graphColors.ts`. Layout helpers in `utils/graphLayout.ts` compute force-directed and orthogonal positions.
 
 `useRelationshipGraphApiQuery` is the gate between React Flow node selection and TanStack Query — expanding a node fires a `useRelationshipGraph` query for that uid and merges the result into the persisted store via `addExpanded`.
+
+### Node interactions and hierarchy actions
+
+User-facing companion: [Managing relationships](../../user-guide/systemHierarchy/workflows/managing-relationships.md) and [Folders](../../user-guide/systemHierarchy/workflows/folders.md).
+
+A **plain node click does nothing**. It used to open the Edit System sheet, which users found disruptive; `onNodeClick` was removed from `RelationshipGraphCanvas`, together with the click-suppression `onContextMenuChange` timestamp. Edge click (`EdgeDetailSheet`) is unchanged. Everything else is in the node context menu (`SystemNode`):
+
+| Item | Wiring | Gate |
+|---|---|---|
+| Expand / Load more / View Detail | unchanged | — |
+| **Edit System** | `useRelationshipGraphInteractions.handleEdit` → `useSystemEditSheet` | — (the sheet gates fields) |
+| **Create subsystem** | `GraphNodeHierarchyMenu.onCreateSubsystem` → `useCreateSubsystemAction({ onCreated })` | `canEdit` + `canCreateUnderLeaf(node)` |
+| Copy / Paste / Delete | unchanged; delete now passes `onDeleted` | `canEdit` (omitted when false) |
+
+`useGraphHierarchyActions` builds one `GraphNodeHierarchyMenu` per node (`toReactFlowNodes` option `getHierarchyMenu` → `data.hierarchyMenu`), reusing `useCreateSubsystemAction` and `canCreateUnderLeaf`.
+
+**No folder / leaf conversion in the graph** (product decision): the graph only builds the hierarchy by creating subsystems. Conversion lives in the tree, the leaves table and the detail switch. The graph payload has no `isTreeNode` or child count anyway.
+
+**Refresh.**
+- All three mutations already invalidate `RELATIONSHIP_GRAPH_QUERY_KEY`, which refetches the root graph.
+- `useGraphMutationRefresh` keeps the local expansion state in step:
+  - **create** → `handleExpand(parentUid, true)`. The parent's neighbourhood is re-fetched, as after paste (a node-menu create always has a parent).
+  - **delete** → `handleNodeDeleted(uid)` (expansion actions): `dropExpandedScope(uid)` (scope uid, its `scopeStates`, and `activeScopeKey` → graph scope if it was active), prune the node + edges from the expansion state, then a forced reload. Expanded **descendant** scopes come back 404 and are dropped too; with no scope left the reload still writes, so orphans disappear.
+- `reloadExpandedScopes` (shared by the mount/scope-change effect, `refreshGraph` and delete):
+  - fetches scopes with `Promise.allSettled`; the result is built from the fulfilled scopes **plus root-scope load-more nodes** (kept in a ref, which a node scope can't reproduce);
+  - a 404 scope is dropped, any other failure toasts and keeps the scope for the next reload;
+  - a **generation ref** is bumped by every expansion write (expand, load more, reload, delete), so only the latest async reload may write and a refresh overtaken by an expand doesn't overwrite it. Scope uids and the expansion state are read from refs, not render closures.
+- The toolbar button **Refresh graph** calls `refreshGraph` (invalidate + forced reload). Its `isRefreshing` covers the whole call, not only the root query.
+- The folder flag counts as unknown while the hierarchy query is **fetching** too (e.g. right after a convert), so the convert items never act on a stale tree.
+
+A new child shows only when the active relationship-type filter includes `HAS_SUBSYSTEM` (hidden by default in the Detail graph).
 
 ## Cache invalidation for spare flows
 
@@ -307,7 +384,7 @@ The leaves filter sheet (`components/filters/`) is a multi-field RHF form persis
 
 ## Direct end systems
 
-`GET /system/{uid}/leaves` returns every **end system** below the selected node — `HAS_SUBSYSTEM*1..50` plus `WHERE NOT (sys)-[:HAS_SUBSYSTEM]->(:System{deleted:false})`. The tree, symmetrically, returns only nodes that *have* children (plus parentless roots), so end systems never appear in it.
+`GET /system/{uid}/leaves` returns every **end system** below the selected node — `HAS_SUBSYSTEM*1..50` plus `WHERE NOT (sys)-[:HAS_SUBSYSTEM]->(:System{deleted:false})`. The tree, symmetrically, returns only nodes that *have* children or are flagged as [folders](#folders-istreenode) (plus parentless roots), so end systems never appear in it; leaves endpoints exclude folders.
 
 Between the two there was no way to ask **"what hangs directly off this node"**. A node with three direct end systems and a subtree of two thousand deeper ones drowned those three in the table, and the tree could not show them at all.
 
@@ -372,7 +449,10 @@ Backend contract and the rejected alternatives: [ADR 0001](../../adr/0001-direct
 - `shared/system/edit-permission/utils/__tests__/confirmSystemEdit.spec.ts` — no prompt when responsible, once per uid per session, exact uid only, decline asks again, never blocks on errors; `src/store/__tests__/useWarningModalStore.spec.ts` — promise confirm / dismiss / replaced prompt.
 - `shared/system/system-edit/__tests__/` — sheet layout without Save, conditional sections, in-place navigation, not-found / retry; opener options.
 - `shared/system/system-detail/history/__tests__/` — feed rendering of `codebookList`, `relationship` and the outside-responsibility badge; field labels; visuals.
-- `hooks/__tests__/useDeleteSystemAction.spec.tsx` — role gate, re-entry guard, merged outside-responsibility note, 409 item list, selection reset; `useCreateSubsystemAction.spec.tsx` — role gate + parent soft lock.
+- `hooks/__tests__/useDeleteSystemAction.spec.tsx` — role gate, re-entry guard, merged outside-responsibility note, 409 item list, selection reset; `useCreateSubsystemAction.spec.ts` — folder → `selectParent`, leaf → `selectLeaf`; `useTreeNodeFlagAction.spec.tsx` + `mutations/__tests__/useSetTreeNodeFlag.spec.ts` — role gate, soft lock, 400 toast, PATCH body + refresh.
+- `shared/system/system-detail/components/__tests__/SystemTreeNodeField.spec.tsx`, `utils/__tests__/treeNodePredicates.spec.ts`, `utils/__tests__/refreshAfterSystemWrite.spec.ts` — switch save / lock / role, tree + leaves-count refresh.
+- `components/detail/__tests__/ActionsDropdown.test.tsx` — *Create subsystem* (hidden when the level takes no children / no level, disabled without role) next to move / assign / spares actions.
+- `shared/system/system-detail/components/__tests__/CatalogueItemFields.spec.tsx`, `SpareRelationsSection.spec.tsx`, `SystemImagePanel.comp.spec.tsx` (catalogue strip); `shared/system/system-edit/components/__tests__/SystemEditSheet.spec.tsx`; `components/tabs/__tests__/PhysicalItemTab.spec.tsx` (orders + item files, role gate).
 - `components/detail/__tests__/SystemDetailView.spec.tsx` — skeleton / error / not-found (404 wins over a seed) / seeded header + body skeleton.
 - `components/{tree,leaves,filters,graph,detail,copy,create,tabs,sidebar}/__tests__/`, `utils/__tests__/` (graph, tree, level rules, predicates, relative path) — unchanged behaviour on the REST shape (`makeSystemDetail` factory in `src/testutils/factories/systemDetail.ts`).
 

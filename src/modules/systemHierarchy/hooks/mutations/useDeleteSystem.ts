@@ -14,7 +14,8 @@ import {
 } from '../../types/constants'
 import { useRecalculateSpareParts } from './useRecalculateSpareParts'
 
-type DeleteSystemVariables = { uid: string }
+// parentUid: fallback when the deleted system's detail was never cached (e.g. a leaves row)
+type DeleteSystemVariables = { uid: string; parentUid?: string | null }
 
 export const useDeleteSystem = () => {
     const queryClient = useQueryClient()
@@ -33,12 +34,13 @@ export const useDeleteSystem = () => {
         mutationFn: ({ uid }) => queryMutate('system', 'delete', { uid })(undefined),
         // Keep onSuccess synchronous so the delete (and its toast) resolves as soon
         // as the system is gone — without waiting on the slower recalc.
-        onSuccess: (_, { uid }) => {
+        onSuccess: (_, { uid, parentUid }) => {
             // Immediate refresh so the deleted node disappears promptly.
             invalidateHierarchy()
             refreshParentOfChange(
                 queryClient,
-                queryClient.getQueryData<SystemDetail>(getSystemDetailQueryKey(uid))?.parentUid,
+                queryClient.getQueryData<SystemDetail>(getSystemDetailQueryKey(uid))?.parentUid ??
+                    parentUid,
             )
             // Deleting a system can shift spare-parts coverage of related systems.
             // Run unconditionally: a recursive delete may remove subsystems with

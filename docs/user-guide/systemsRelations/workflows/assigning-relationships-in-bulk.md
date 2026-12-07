@@ -2,90 +2,79 @@
 
 ## What this is for
 
-Wire up many engineering relationships in one operation — when you have a set of source systems that all relate to a set of target systems through the *same* relationship type. Examples:
+Create many relationships of the **same type** in one go, between a set of source systems and a set of target systems. Examples:
 
-- *Powered from*: every system in a rack is powered from the same PDU. Select the rack's systems on the left, select the PDU on the right, assign *Is Powered From*.
-- *Cooled from*: a chiller cools four downstream loops. Source = the loops; target = the chiller.
-- *Provides data to*: one DAQ provides data to several control systems.
+- *Powered from*: every system in a rack is powered from the same PDU. Sources = the rack's systems, target = the PDU, type *Is Powered From*.
+- *Cooled from*: one chiller cools four loops. Sources = the loops, target = the chiller.
+- *Provides data to*: one DAQ sends data to several control systems.
 
-Per-pair edits on a single system still live on the system detail page (see *Managing relationships* in the [System Hierarchy](../../systemHierarchy/README.md) module); this workflow is the dedicated tool for the many-at-once case.
+Every source is linked to every target. For a single link on one system, see *Managing relationships* in the [Systems Explorer](../../systemHierarchy/README.md).
 
 ## Who can do this
 
-✏️ **Editor / Admin** — requires the `systems-edit` role.
-
-> 🔮 *Coming soon — Phase 1:* relationships involving systems at `SYSTEM_DOMAIN` or `TECHNOLOGY_UNIT` levels will become admin-only.
+✏️ **Editor** — requires the `systems-edit` role (the page is not available without it).
 
 See [Access & Responsibilities](../README.md#access--responsibilities) for what these personas mean.
 
 ## Prerequisites
 
-- You are on the **Systems Relations** page (sidebar entry under *Systems* → *Relations*).
-- You know the source and target sets, and which relationship type to apply.
-- See [Key concepts](../README.md#key-concepts) for relationship types and direction semantics.
+- You are on **Systems → System Relations**.
+- You know the sources, the targets, and the relationship type.
+- See [Key concepts](../README.md#key-concepts) for which side is the source.
 
 ## Steps
 
-The page is a two-pane workbench. Source selection happens on the left; target selection plus the type and the action button live on the right.
+1. **Narrow the left table to your sources.** Use search, *Filters* and sorting in the *Source Systems* table. Expand rows to reach subsystems.
 
-1. **Filter the left pane to your source systems.** Use the search box, the filter sheet, and column sorting to narrow the *Source Systems* table to the systems you want as the *from* side of the relationship.
+   ![Source Systems table with rows ticked](../images/relations-sources.png)
 
-   `[SCREENSHOT PLACEHOLDER: left pane Source Systems with filters applied — chips visible above the table, two rows ticked with the row checkbox, header select-all in indeterminate state]`
+2. **Tick the source rows.** The header checkbox ticks every row on the current page.
 
-2. **Select the source rows.** Tick the row checkboxes; or tick the header select-all to grab every row in the current filtered set. The selection count is reflected in the pane header.
+3. **Narrow the right table to your targets** the same way. The two tables filter independently.
 
-3. **Filter the right pane to your target systems.** Same toolbar — independent filter and search.
+4. **Tick the target rows.** A system already ticked on the left cannot be ticked on the right, and the other way round — its checkbox is disabled.
 
-4. **Select the target rows.** Same multi-select behaviour. Rows that are already selected in the left pane are disabled on the right (a system cannot be source and target at the same time) — and vice versa.
+   ![Target Systems table with one row ticked](../images/relations-targets.png)
 
-   `[SCREENSHOT PLACEHOLDER: right pane Target Systems with one row selected, two other rows greyed out and flagged as already-source]`
+5. **Pick the *Relationship Type*** in the dropdown next to the button. It starts on *Is Spare For*. The options are *Is Spare For*, *Is Cooled From*, *Is Powered From*, *Is Controlled By*, *Is Interlocked By*, *Provides Data To*, *Directs Beam To* and *Provides Vacuum For*.
 
-5. **Pick the *Relationship Type*** in the dropdown at the right of the target toolbar. The dropdown lists the eight assignable types — *Is Spare For*, *Is Powered From*, *Is Cooled From*, *Is Controlled By*, *Is Interlocked By*, *Provides Data To*, *Directs Beam To*, *Provides Vacuum For*.
+6. **Click *Assign Relationship*.** It is enabled once both sides have a selection.
+   - **Is Spare For** first checks part numbers and system types and may ask you to confirm — see [Assigning spare parts](./assigning-spare-parts.md).
+   - **All other types** are created straight away.
 
-6. **Click *Assign Relationship*.**
+7. **Read the toasts.** *Relationships created: N* reports the new links. If some pairs were not created — usually because the same link already existed — a second toast says *Skipped: N*. Both tables clear their selection.
 
-   - **For *Is Spare For*** the form runs a quick validation: if the selected sources and targets do not share part numbers or system types, a warning dialog appears so you can confirm before continuing. See [Assigning spare parts](./assigning-spare-parts.md) for the spare-specific flow.
-   - **For all other types**, the relationships are created directly with no extra confirmation.
+8. **Check the result** on a system's *Relationships* tab in the Systems Explorer — see [Inspecting and removing relationships](./inspecting-and-removing.md).
 
-7. **Read the toast.** The server returns a count of created vs. skipped relationships:
-   - *Created N* — the number of new links the operation made.
-   - *Skipped N* — the number of source-target pairs that already had the same relationship (server-side duplicate guard) or that the server otherwise refused; details are listed in the toast.
-
-   `[SCREENSHOT PLACEHOLDER: success toast showing "Created: 6, Skipped: 2" with the skipped list expanded — two rows naming the pairs that already had the same link]`
-
-8. **Verify.** Open the *Spare Parts* or *Spare Part for Systems* modal on a target row to see the new links (for `IS_SPARE_FOR`); or open a system's detail page and the *Relationships* tab to see the link for other types. See [Inspecting and removing relationships](./inspecting-and-removing.md) and *Managing relationships* in the [System Hierarchy](../../systemHierarchy/README.md) module.
-
-`[VIDEO PLACEHOLDER: 40s — open Systems Relations → filter sources to a zone → select-all sources → filter targets to a single chiller → select one target → pick Is Cooled From → Assign Relationship → toast confirms created count]`
+`[VIDEO PLACEHOLDER: 40s — filter sources to a zone → tick them all → filter targets to one chiller → tick it → pick Is Cooled From → Assign Relationship → "Relationships created" toast]`
 
 ## What gets created
 
-**✅ Created by this workflow:**
-- One directed relationship of the chosen type per source × target pair (Cartesian product).
-- Each new link is visible immediately in both the source's outbound view and the target's inbound view.
+**✅ Created:**
+- One relationship of the chosen type for every source × target pair.
+- Each link shows on both systems: under *Outbound* on the source and *Inbound* on the target.
 
 **❌ Not affected:**
-- Source and target system records themselves.
-- Existing relationships of *other* types between the same systems.
-- The system hierarchy tree (parent-child structure).
+- The systems themselves.
+- Other relationships between the same systems.
+- The hierarchy (parent–child structure).
 
 ## Limitations
 
-- **Single relationship type per submission.** All source × target pairs in one click get the same type. Run the workflow again for a different type.
-- **Server-side duplicates are silently skipped.** A pair that already has the chosen relationship type is reported as *skipped*, not as an error.
-- **Self-relationship is blocked.** The disabled-row rule prevents picking the same system on both sides.
-- **No "replace" operation.** To change an existing relationship's type, delete the old one first (see [Inspecting and removing relationships](./inspecting-and-removing.md)) and create the new one.
+- **One type per click.** Run it again for another type.
+- **Existing links are skipped,** not duplicated. The toast gives the count only, not which pairs.
+- **A system can't be linked to itself.** Rows ticked on one side are disabled on the other.
+- **No "replace".** To change a link's type, delete the old link (see [Inspecting and removing relationships](./inspecting-and-removing.md)) and create the new one.
+- **No bulk delete** on this page.
 
 ## Tips & gotchas
 
-- **Filter before you select.** With wide tables it is much faster to filter to the desired population and *Select all* than to scroll through and tick individually.
-- **Use independent filters per pane.** The two tables do not share filters. Filter the left pane by *spare* characteristics and the right pane by *primary* characteristics for the `IS_SPARE_FOR` workflow.
-- **Watch the row colour.** Rows whose physical item is unhealthy or whose spare-parts coverage is below 1 are flagged in red; you will usually want to avoid them as targets and prioritize them as sources for spare assignments.
-- **Skipped pairs are usually OK.** A non-zero *Skipped* in the result toast is almost always a duplicate, not a failure. Inspect the *skipped details* if the count is unexpectedly high.
-- **Cartesian product can be large.** Selecting 50 sources and 50 targets creates up to 2,500 relationships — this is supported but expect the toast to sit briefly while the batch completes.
+- **Filter, then select all.** Faster than ticking rows one by one. *Select all* only covers the rows on the current page.
+- **Red rows** have spare-parts coverage below 1 — useful targets when assigning spares.
+- **Mind the numbers.** 50 sources × 50 targets is 2,500 links. Check both selections before you click.
 
 ## Related
 
 - [Assigning spare parts](./assigning-spare-parts.md)
 - [Inspecting and removing relationships](./inspecting-and-removing.md)
-- *Managing relationships* on a single system → see the [System Hierarchy](../../systemHierarchy/README.md) module.
-- *Managing spare parts* (read-only view) → see the [System Hierarchy](../../systemHierarchy/README.md) module.
+- *Managing relationships* on a single system → see the [Systems Explorer](../../systemHierarchy/README.md) module.

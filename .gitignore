@@ -50,3 +50,9 @@ next-env.d.ts
 # local tool state
 .claude/*.local.md
 .claude/*.local.json
+
+# docs screenshot session (scripts/docs-screenshots/login.mjs)
+scripts/docs-screenshots/.auth/
+
+# in-app manual images, copied from docs/user-guide by scripts/copy-help-images.cjs
+/public/help-images/

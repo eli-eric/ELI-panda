@@ -14,7 +14,6 @@ export const getEndpoints = (uid?: string, path?: string, itemUid?: string, quer
         system: `/system${uid ? '/' + uid : ''}`,
         systemCodeGenerate: `/system/systemCode${query}`,
         systemImage: `/system/${uid}/image`,
-        catalogueCategoryCopy: `/catalogue/category/${uid}/copy`,
         systemDetail: `/system/${uid}`,
         systemItemAdd: `/system/${uid}/item`,
         systemsDetails: `/systems${uid ? '/' + uid : ''}`,

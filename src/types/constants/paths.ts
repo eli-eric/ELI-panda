@@ -38,6 +38,10 @@ export enum PATH {
     // legacy route, redirects to SYSTEMS_EXPLORER
     SYSTEMS_HIERARCHY = '/systems/hierarchy',
     ZONES = '/zones',
+    // in-app user manual (docs/user-guide), open to every logged-in user
+    HELP = '/help',
+    // user-manual screenshots copied to public/ at build — login required (see proxy matcher)
+    HELP_IMAGES = '/help-images',
     NOT_FOUND = '/404',
 }
 

@@ -64,7 +64,7 @@ src/modules/systemsMoving/
 2. Drag a system onto a new parent (HTML5 backend via `react-dnd`).
 3. `useSystemMovingDialog` opens the confirm dialog with source / destination details.
 4. The dialog also offers an *edit* surface (level / type) before the move commits — this is the source of the form duplication flagged in the family-level [Maintenance recommendations](./README.md#maintenance-recommendations).
-5. On confirm, `useSystemMutate` calls `moveSystem`. Cache invalidation: `useSystemHierarchy`, `useSystemDetail` for affected nodes.
+5. On confirm, `useSystemMutation().moveAndSave` runs two **non-atomic** GraphQL calls, move first: `moveSystem`, then `updateSystems` (name, description, responsible, zone, location). Move fails → nothing saved, dialog stays open. Field update fails → system stays moved, toast says the field changes were not saved, dialog closes. One `toast.promise` covers both. A truly atomic save needs `moveSystem` (or the REST `/v1/systems/move`) to accept the field changes in the same transaction.
 
 ### Store
 
