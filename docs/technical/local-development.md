@@ -9,7 +9,7 @@ Everything you need to get the app running locally, plus the conventions every c
 | Node.js | 22.x | `node:22-alpine` is the production base — match locally. Pinned in `.nvmrc` and `engines.node` in `package.json`. |
 | Yarn | 1.x (classic) | Enforced — `npm` / `pnpm` are rejected by `scripts/enforce-package-manager.cjs`. |
 | Docker + Compose v2 | recent | Only needed for local MinIO or running compose images. |
-| Neo4j 4.4.x | running | The API's `docker-compose-local.yml` pins `neo4j:4.4.15` — match it. Either that compose file, a local install, or an SSH tunnel to a shared instance (see `env-example`). |
+| Neo4j 5.26 | running | The API's `docker-compose-local.yml` pins `neo4j:5.26.33-community` with APOC core — match it. Either that compose file, a local install, or an SSH tunnel to a shared instance (see `env-example`). |
 
 `scripts/enforce-package-manager.cjs` runs from the `preinstall` hook in `package.json` and exits with `This repository requires Yarn. Please run: yarn install` if `npm_config_user_agent` does not start with `yarn/`.
 
@@ -66,8 +66,8 @@ The REST API lives in the sibling [`eli-panda-api`](https://github.com/eli-eric/
 
 ```bash
 # 1. API + Neo4j (in the eli-panda-api checkout)
-mkdir -p db/neo4j/dev-instance/import
-cp db/neo4j/data-for-import/test-data.cypher db/neo4j/dev-instance/import
+mkdir -p db/neo4j/dev-instance-v5/import
+cp db/neo4j/data-for-import/test-data.cypher db/neo4j/dev-instance-v5/import
 docker compose -f docker-compose-local.yml up -d --build
 docker exec -it panda-dev-neo4j cypher-shell -u neo4j -p 'elipanda2022' -f import/test-data.cypher
 

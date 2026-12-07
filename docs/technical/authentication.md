@@ -105,7 +105,7 @@ There is no login UI for credentials today — `AuthFormComponent` only renders 
 The Cypher in `neo4GetOrCreateUser` (`src/pages/api/auth/[...nextauth].js:170-219`) does, in one transaction:
 
 1. Match the facility `(f:Facility{code:"B"})` — **hardcoded to ELI Beamlines facility code `B`** (see *Open questions*).
-2. Optionally find a `User` by case-insensitive email; `apoc.do.when` creates one if missing with `uid: apoc.create.uuid()`, `isEnabled: true`, `createdBy: "autocreated"`, and a `BELONGS_TO_FACILITY` edge to `f`.
+2. Optionally find a `User` by case-insensitive email; `apoc.do.when` creates one if missing with `uid: randomUUID()`, `isEnabled: true`, `createdBy: "autocreated"`, and a `BELONGS_TO_FACILITY` edge to `f`.
 3. Attempt to link an existing `Employee` with the same email via `HAS_USER`.
 4. If the user has no `HAS_ROLE` edges yet, seed defaults: `basics`, `catalogue-view`, `systems-view`, `room-cards-view`, `orders-view`.
 5. Return `{ uid, email, firstName, lastName, facilityName, facilityCode, roles }`.
@@ -301,7 +301,7 @@ Local-env reading of `getServerSession` (`pages/api/graphql.ts:30`) leans on the
 - Should sign-out invalidate `apiAccessToken` server-side, or is a long-lived gateway token acceptable for the audience?
 - The `CredentialsProvider` is wired but has no UI surface. Is it still used by any test runner / SDK, or can it be removed?
 - `pages/api/graphqlNative.ts` exists alongside `pages/api/graphql.ts` — does it share auth behaviour? (Already flagged in [App architecture](./app-architecture.md).)
-- The `4GetOrCreateUser` Cypher uses `apoc.do.when` and `apoc.create.uuid()`; these are APOC-procedure dependencies. Are they guaranteed present in every Neo4j deployment?
+- The `neo4GetOrCreateUser` Cypher uses `apoc.do.when`, an APOC core procedure. Every PANDA Neo4j (5.26) loads APOC core via `NEO4J_PLUGINS=["apoc"]`.
 
 ---
 
