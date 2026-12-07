@@ -8,7 +8,7 @@ Everything you need to get the app running locally, plus the conventions every c
 |---|---|---|
 | Node.js | 22.x | `node:22-alpine` is the production base — match locally. Pinned in `.nvmrc` and `engines.node` in `package.json`. |
 | Yarn | 1.x (classic) | Enforced — `npm` / `pnpm` are rejected by `scripts/enforce-package-manager.cjs`. |
-| Docker + Compose v2 | recent | Only needed for local MinIO or running compose images. |
+| Docker + Compose v2 | recent | Only needed for local file storage (MinIO / Azurite) or running compose images. |
 | Neo4j 5.26 | running | The API's `docker-compose-local.yml` pins `neo4j:5.26.33-community` with APOC core — match it. Either that compose file, a local install, or an SSH tunnel to a shared instance (see `env-example`). |
 
 `scripts/enforce-package-manager.cjs` runs from the `preinstall` hook in `package.json` and exits with `This repository requires Yarn. Please run: yarn install` if `npm_config_user_agent` does not start with `yarn/`.
@@ -47,7 +47,8 @@ AZURE_AD_BEAMLINES_CLIENT_ID=…
 AZURE_AD_BEAMLINES_CLIENT_SECRET=…
 AZURE_AD_BEAMLINES_TENANT_ID=…
 
-# MinIO (use docker-compose.minio.yml or remote)
+# File storage: MinIO (docker-compose.minio.yml or remote) - or Azure Blob, see below
+STORAGE_PROVIDER="minio"
 MINIO_ENDPOINT="217.198.121.181"
 MINIO_BUCKET_NAME="panda-dev"
 MINIO_ACCESS_KEY="…"
@@ -56,7 +57,7 @@ MINIO_SECRET_KEY="…"
 
 > ⚠️ **`NEXTAUTH_SECRET` is also the GraphQL authorization key.** `src/server/apollo/schema.ts` passes it to `Neo4jGraphQL` as `features.authorization.key`, and the token it verifies is the `apiAccessToken` minted by whichever provider signed you in. The Entra ID path signs that token with `NEXTAUTH_SECRET` itself, so it always matches — but the credentials path gets the token from the REST API, signed with the API's `API_JWT_SECRET`. **If the two secrets differ, every GraphQL query fails with `Unauthenticated`** and the modules listed under [GraphQL-backed modules](#graphql-backed-modules) render empty with no visible error beyond a toast. Set `NEXTAUTH_SECRET` to the same value as the API's `API_JWT_SECRET`.
 
-> 📎 **`NEO4J_SECRET` in `env-example` is dead.** Nothing in the codebase reads it. Ignore it; it is `NEXTAUTH_SECRET` that matters (above). `MINIO_PORT` and `MINIO_USE_SSL` *are* read (`src/server/s3client.ts`) but are missing from `env-example`.
+> 📎 **`NEO4J_SECRET` in `env-example` is dead.** Nothing in the codebase reads it. Ignore it; it is `NEXTAUTH_SECRET` that matters (above).
 
 The full set of variables and what consumes them is in [Deployment & runbook → Environment variables](./deployment-runbook.md#environment-variables).
 
@@ -71,8 +72,8 @@ cp db/neo4j/data-for-import/test-data.cypher db/neo4j/dev-instance-v5/import
 docker compose -f docker-compose-local.yml up -d --build
 docker exec -it panda-dev-neo4j cypher-shell -u neo4j -p 'elipanda2022' -f import/test-data.cypher
 
-# 2. MinIO (in this repo) — optional, needed for file/image features
-docker compose -f docker-compose.minio.yml up -d
+# 2. File storage (in this repo) — optional, needed for file/image features
+docker compose -f docker-compose.minio.yml up -d      # or docker-compose.azurite.yml
 
 # 3. Front end
 yarn build && yarn start        # http://localhost:5001
@@ -99,7 +100,6 @@ Sign in with one of the users in `test-data.cypher` through the **credentials** 
 Gotchas seen on a fresh local stack:
 
 - The API image is pinned to `platform: linux/amd64`; on Apple Silicon it runs under emulation. Building the Go binary natively (`go build .`) and running it against the compose Neo4j is considerably faster.
-- `docker-compose.minio.yml` references the bare `minio/minio` image, which no longer pulls anonymously from Docker Hub. `quay.io/minio/minio` works.
 - Migration-seeded `Location` nodes carry no `uid`, so the `LOCATION` codebook returns entries with an empty `uid` and location pickers cannot resolve a selection until you backfill them.
 - No `RoomCard`, `Order`, `Publication`, `ServiceType` or `Team` nodes exist after `test-data.cypher`; those modules render empty until you create records.
 
@@ -119,17 +119,20 @@ ssh -L 7472:127.0.0.1:7472 -L 7682:127.0.0.1:7682 \
     <username>@panda.eli-laser.eu
 ```
 
-### Local MinIO (optional)
+### Local file storage (optional)
 
-`docker-compose.minio.yml` spins MinIO up against `./s3data`:
+Files and images go through the `FileStorage` interface; `STORAGE_PROVIDER` picks MinIO (default) or Azure Blob. Both run locally in Docker:
 
 ```bash
-docker compose -f docker-compose.minio.yml up -d
+docker compose -f docker-compose.minio.yml up -d     # MinIO :9000, console :9090, data in ./s3data
+docker compose -f docker-compose.azurite.yml up -d   # Azurite (Azure Blob emulator) :10000, data in ./azurite-data
 ```
 
-Default keys are `12345678`/`12345678` unless you set `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` in the environment. The bucket is `panda-files` (default in `src/server/s3client.ts`) and the app creates it on start if it is missing.
+- **MinIO**: keys are `12345678`/`12345678` unless `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` are set; the default bucket is `panda-files`. If the SSH tunnel holds 9000/9090, start it with `MINIO_PORT=19000 MINIO_CONSOLE_PORT=19090` and set the same `MINIO_PORT` in `.env`.
+- **Azure Blob**: `STORAGE_PROVIDER=azure`, `AZURE_STORAGE_CONNECTION_STRING=UseDevelopmentStorage=true`.
+- Add `STORAGE_AUTO_CREATE_CONTAINER=true` so the app creates the bucket/container on first use; outside local setups it only logs that it is missing.
 
-> ⚠️ The compose file pulls the bare `minio/minio` tag, which Docker Hub no longer serves anonymously (`pull access denied`). Use `quay.io/minio/minio` until the compose file is updated. The file also publishes only `9000`; add `9090` and `--console-address ":9090"` if you want the web console.
+Configuration, the storage integration tests and the MinIO → Azure migration are in [File storage](./file-storage.md).
 
 ## Daily commands
 

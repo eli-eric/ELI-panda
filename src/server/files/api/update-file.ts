@@ -3,14 +3,10 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 
 import logger from '@/server/logger'
-import s3Client, { config } from '@/server/s3client'
+import { getFileStorage } from '@/server/storage'
 
 import { getPathInfo } from '../utils/path-utils'
-import { safeGetObject, safeStatObject } from '../utils/s3-error-utils'
-import { streamToBuffer } from '../utils/stream-utils'
 import { withErrorHandler } from '../utils/with-error-handler'
-
-const { bucket } = config
 
 async function updateFile(req: NextApiRequest, res: NextApiResponse) {
     const pathInfo = getPathInfo(req)
@@ -19,27 +15,18 @@ async function updateFile(req: NextApiRequest, res: NextApiResponse) {
     }
     const { fullPath } = pathInfo
     const { name, tags } = req.body
+    const storage = getFileStorage()
 
     try {
-        const obj = await safeStatObject(s3Client, bucket, fullPath, req)
-        if (!obj) {
+        if (!(await storage.stat(fullPath))) {
+            logger.warn(`File not found in storage: key="${fullPath}", url="${req.url}"`)
             return res.status(404).json({ error: 'File not found' })
         }
 
-        const fileStream = await safeGetObject(s3Client, bucket, fullPath, req)
-        if (!fileStream) {
-            return res.status(404).json({ error: 'File not found' })
-        }
-        const buffer = await streamToBuffer(fileStream)
-        logger.info(tags)
-
-        const metaData = {
-            ...obj.metaData,
-            'X-Amz-Meta-Name': encodeURIComponent(name),
-            'X-Amz-Meta-Tags': tags.map((tag: string) => encodeURIComponent(tag)).join(','),
-        }
-
-        await s3Client.putObject(bucket, fullPath, buffer, buffer.length, metaData)
+        await storage.setMetadata(fullPath, {
+            name: encodeURIComponent(name),
+            tags: tags.map((tag: string) => encodeURIComponent(tag)).join(','),
+        })
 
         logger.info('Successfully updated file')
         res.status(200).json({ name, tags })

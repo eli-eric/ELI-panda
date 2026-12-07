@@ -26,11 +26,16 @@
         "e2e:report": "playwright show-report",
         "e2e:install": "playwright install chromium",
         "docs:screenshots": "node scripts/docs-screenshots/capture.mjs",
-        "docs:screenshots:test": "node --test scripts/docs-screenshots/anonymize.unit.mjs"
+        "docs:screenshots:test": "node --test scripts/docs-screenshots/anonymize.unit.mjs",
+        "storage:browse": "tsx scripts/storage/browse-blob-storage.ts",
+        "storage:migrate": "tsx scripts/storage/migrate-minio-to-azure.ts",
+        "test:storage": "jest src/server/storage src/server/files"
     },
     "dependencies": {
         "@apollo/server": "^5.5.0",
         "@as-integrations/next": "^4.1.0",
+        "@azure/identity": "^4.14.1",
+        "@azure/storage-blob": "^12.34.0",
         "@headlessui/react": "^2.2.0",
         "@hookform/error-message": "^2.0.1",
         "@hookform/resolvers": "^5.2.1",
@@ -156,6 +161,7 @@
         "tailwindcss": "~4.3.3",
         "ts-jest": "^29.4.15",
         "ts-node": "^10.9.2",
+        "tsx": "^4.23.15",
         "typescript": "^5.8.3"
     },
     "lint-staged": {

@@ -10,7 +10,7 @@ import copyFiles from '@/server/files/api/copy-files'
  * API Route Handler for Copying Files
  *
  * This handler manages incoming requests to copy files from a source UID directory
- * to a destination UID directory within MinIO. It ensures the user is authenticated
+ * to a destination UID directory within file storage. It ensures the user is authenticated
  * before proceeding and delegates the copying process to the `copyFiles` function.
  *
  * interface CopyFilesRequestBody {

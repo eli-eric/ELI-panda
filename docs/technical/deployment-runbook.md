@@ -22,7 +22,7 @@ All pushes additionally run unit tests (`yarn test`) and Playwright E2E tests (v
 | Build | Yarn 1.x `--frozen-lockfile` (enforced by `scripts/enforce-package-manager.cjs`) |
 | Deploy A | Azure Container Apps + Azure Container Registry (ACR) |
 | Deploy B | Self-hosted Docker on the `czechia-server` runner via `docker compose` |
-| Object storage | MinIO (`minio-main` host, per-env bucket) |
+| Object storage | MinIO (`minio-main` host, per-env bucket) or Azure Blob Storage (per-env container), selected by `STORAGE_PROVIDER` — see [File storage](./file-storage.md) |
 | Database | Neo4j 5.x via `bolt://` (per-env host name) |
 | Auth | Microsoft Entra ID — see [Authentication](./authentication.md) |
 | Wiki publish | `.github/workflows/sync-wiki.yml` + `scripts/sync-wiki.mjs` |
@@ -107,7 +107,7 @@ Port map (`127.0.0.1` only — public access via the reverse proxy on the same h
 - Test container → `127.0.0.1:5100`
 - Prod container → `127.0.0.1:5000`
 
-`docker-compose.minio.yml` (separate file) is a **local-dev convenience** for spinning MinIO up against `./s3data`. It is not used in any pipeline.
+`docker-compose.minio.yml` and `docker-compose.azurite.yml` (separate files) are **local-dev conveniences** for MinIO (`./s3data`) and the Azurite Blob emulator (`./azurite-data`). They are not used in any pipeline — see [File storage](./file-storage.md#local-development).
 
 ## Pipeline: dev (`feat/* → dev`)
 
@@ -196,8 +196,12 @@ The full list, with which file or secret feeds each:
 | `MINIO_BUCKET_NAME` | Per-env bucket | Dockerfile `ENV` |
 | `MINIO_PORT` | MinIO API port (`9000`) | Dockerfile `ENV` (Azure & dev compose) |
 | `MINIO_USE_SSL` | `true`/`false` | Dockerfile `ENV` (Azure & dev compose) |
-| `MINIO_ACCESS_KEY` | Single var, but `s3client.ts` also accepts the per-env `_DEV` / `_TEST` / `_PROD` variants | GitHub secret per env |
+| `MINIO_ACCESS_KEY` | Single var, but `readMinioConfig` also accepts the per-env `_DEV` / `_TEST` / `_PROD` variants | GitHub secret per env |
 | `MINIO_SECRET_KEY` | Same | Same |
+| `STORAGE_PROVIDER` | `minio` (default) or `azure` — see [File storage](./file-storage.md#configuration) | Azure dev: repository variable `STORAGE_PROVIDER_DEV`; other envs: not set (MinIO) |
+| `AZURE_STORAGE_ACCOUNT_URL` | Blob endpoint, authenticated with the Container App's managed identity | Azure dev: repository variable `AZURE_DEV_STORAGE_ACCOUNT_URL` |
+| `AZURE_STORAGE_CONTAINER_NAME` | Per-env container (`panda-dev`, …) | Workflow `env` / Dockerfile `ENV` |
+| `AZURE_STORAGE_CONNECTION_STRING` | Alternative to the account URL (Azurite, or a shared-key secret) | Local `.env` only today |
 | `AZURE_AD_BEAMLINES_CLIENT_ID` | Entra ID app client | GitHub secret |
 | `AZURE_AD_BEAMLINES_CLIENT_SECRET` | Entra ID app secret | GitHub secret |
 | `AZURE_AD_BEAMLINES_TENANT_ID` | Single tenant GUID | GitHub secret |
@@ -212,14 +216,14 @@ The full list, with which file or secret feeds each:
 
 ### MinIO key fallback
 
-`src/server/s3client.ts:10-19` walks four env var names per key:
+`readMinioConfig` in `src/server/storage/storage-config.ts` walks four env var names per key:
 
 ```ts
-process.env.MINIO_ACCESS_KEY ??
-process.env.MINIO_ACCESS_KEY_DEV ??
-process.env.MINIO_ACCESS_KEY_TEST ??
-process.env.MINIO_ACCESS_KEY_PROD ??
-''
+env.MINIO_ACCESS_KEY ??
+env.MINIO_ACCESS_KEY_DEV ??
+env.MINIO_ACCESS_KEY_TEST ??
+env.MINIO_ACCESS_KEY_PROD ??
+'12345678'
 ```
 
 Both compose workflows pass the env-specific name (`MINIO_ACCESS_KEY_DEV`, etc.); the Azure pipeline maps the secret onto the generic `MINIO_ACCESS_KEY`. The fallback chain means the *first* defined name wins — be careful not to set both during local runs.
@@ -251,7 +255,7 @@ There is **no built-in `/api/health` endpoint** today. Manual verification per d
 2. **Auth**: open the env host in a browser, hit *Sign in*, complete Entra ID round-trip. Look for the dashboard.
 3. **GraphQL**: open devtools network tab, perform any read (e.g. open Systems). The request to `/api/graphql` should return 200 with data.
 4. **REST gateway**: trigger any catalogue load. A 401 here usually means `NEXTAUTH_SECRET` mismatch between frontend and gateway.
-5. **MinIO**: open any module that lists attachments (Catalogue items, System detail) — first GET to `MINIO_ENDPOINT` happens on demand.
+5. **File storage**: open any module that lists attachments (Catalogue items, System detail) — the first storage call happens on demand. The log line `File storage: MinIO | …` or `File storage: Azure Blob | …` shows which provider the container uses.
 6. **Container logs**: `az containerapp logs show -g $RG -n $APP_NAME --tail 200 -f` (Azure) or `docker logs panda-frontend-ui-main-app-{dev,test,*}` (Czechia).
 
 See [Maintenance recommendations](#maintenance-recommendations) for the planned `/api/health` route.
@@ -311,7 +315,9 @@ Schema migrations are out of scope for this repo (`SchemaMigration` exists in th
 | 403 from `/api/graphql` after deploy | `NEXTAUTH_SECRET` differs between frontend and gateway | Re-sync the secret in both systems |
 | Login redirects loop | Entra ID redirect URI not registered for this env's `NEXTAUTH_URL` | Add `https://<env>/api/auth/callback/azure-ad-beamlines` to the app registration |
 | Logged-in user sees 404 on a module | `PATH_ROLES_CONFIG` requires a role the user does not have | See [Permissions model](./permissions-model.md) |
-| MinIO `403 SignatureDoesNotMatch` | Mixed access/secret pair (e.g. `_DEV` key with `_PROD` secret) | Check the env vars actually injected — the s3client fallback can hide this |
+| MinIO `403 SignatureDoesNotMatch` | Mixed access/secret pair (e.g. `_DEV` key with `_PROD` secret) | Check the env vars actually injected — the `readMinioConfig` fallback can hide this |
+| Azure Blob `403 AuthorizationPermissionMismatch` on file routes | The Container App's managed identity lacks *Storage Blob Data Contributor* | Assign the role on the storage account; role assignments can take a few minutes |
+| Log `File storage: … container "…" does not exist` | Wrong `AZURE_STORAGE_CONTAINER_NAME` / `MINIO_BUCKET_NAME`, or container not provisioned | Fix the name; the app never creates containers outside local setups |
 | E2E job hangs on Playwright | Browser deps missing on runner | Re-run; long-term fix per the commented-out `e2e-tests` job in `compose-up-frontend-main-ui.yml` |
 | Wiki not updated after merge | `WIKI_PUSH_TOKEN` expired or revoked | Rotate PAT; re-run `sync-wiki.yml` |
 
@@ -355,4 +361,4 @@ Schema migrations are out of scope for this repo (`SchemaMigration` exists in th
 
 > 🔧 *This section is for engineers reading the docs in the repo. The wiki generator strips it.*
 >
-> Authoritative entity definitions live in `src/server/apollo/schema.graphql`. Deployment-relevant types: `SchemaMigration` (`schema.graphql:241-245`) which tracks DB schema versions but is not consumed by any frontend mutation today. Image and bucket configuration: `src/server/s3client.ts`. Neo4j driver bootstrap: `src/utils/neo4j.ts`.
+> Authoritative entity definitions live in `src/server/apollo/schema.graphql`. Deployment-relevant types: `SchemaMigration` (`schema.graphql:241-245`) which tracks DB schema versions but is not consumed by any frontend mutation today. Image and bucket configuration: `src/server/storage/storage-config.ts`. Neo4j driver bootstrap: `src/utils/neo4j.ts`.

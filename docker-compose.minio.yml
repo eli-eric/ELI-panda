@@ -1,13 +1,22 @@
-version: '3'
-
+# Local MinIO for the files API (STORAGE_PROVIDER=minio, the default).
+#
+#   docker compose -f docker-compose.minio.yml up -d
+#
+# Docker Hub and quay.io no longer serve MinIO images anonymously; Chainguard's free
+# image is built from upstream MinIO. Root user/password double as the app's
+# MINIO_ACCESS_KEY / MINIO_SECRET_KEY. Set MINIO_PORT / MINIO_CONSOLE_PORT if 9000/9090
+# are taken (e.g. by the SSH tunnel to the server).
 services:
     minio:
-        image: minio/minio
+        image: cgr.dev/chainguard/minio:latest
+        # The image runs as a non-root user, which cannot write to the ./s3data bind mount.
+        user: root
         ports:
-            - '9000:9000'
+            - '${MINIO_PORT:-9000}:9000'
+            - '${MINIO_CONSOLE_PORT:-9090}:9090'
         volumes:
             - ./s3data:/data
         environment:
-            MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-12345678}
-            MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-12345678}
-        command: server /data
+            MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-12345678}
+            MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-12345678}
+        command: server /data --console-address ":9090"

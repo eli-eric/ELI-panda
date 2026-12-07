@@ -3,16 +3,12 @@
  */
 import type { NextApiRequest, NextApiResponse } from 'next'
 
-import s3Client from '@/server/s3client'
-
 import uploadFile from '../api/upload-file'
 import { handleMiniImages } from '../service/image-service'
 
-jest.mock('@/server/s3client', () => ({
-    __esModule: true,
-    default: { putObject: jest.fn(), statObject: jest.fn() },
-    config: { bucket: 'test-bucket' },
-}))
+const mockStorage = { put: jest.fn(), stat: jest.fn() }
+
+jest.mock('@/server/storage', () => ({ getFileStorage: () => mockStorage }))
 
 jest.mock('@/server/logger', () => ({
     __esModule: true,
@@ -21,8 +17,8 @@ jest.mock('@/server/logger', () => ({
 
 jest.mock('../service/image-service', () => ({ handleMiniImages: jest.fn() }))
 
-const putObject = s3Client.putObject as jest.Mock
-const statObject = s3Client.statObject as jest.Mock
+const putObject = mockStorage.put
+const statObject = mockStorage.stat
 const miniImages = handleMiniImages as jest.Mock
 
 // `/api/system/uid-1/images` -> getPathInfo yields prefix `system/uid-1/images/`,
@@ -59,6 +55,13 @@ describe('uploadFile', () => {
         await uploadFile(imageUploadRequest(), res)
 
         expect(putObject).toHaveBeenCalledTimes(1)
+        const [key, buffer, options] = putObject.mock.calls[0]
+        expect(key).toMatch(/^system\/uid-1\/images\/[0-9a-f-]{36}$/)
+        expect(buffer.toString()).toBe('hello')
+        expect(options).toEqual({
+            contentType: 'image/png',
+            metadata: { name: 'photo.png', tags: 'a' },
+        })
         expect(res.status).toHaveBeenCalledWith(201)
     })
 
@@ -74,7 +77,7 @@ describe('uploadFile', () => {
     })
 
     it('returns 500 when storing the file itself fails', async () => {
-        putObject.mockRejectedValue(new Error('minio is down'))
+        putObject.mockRejectedValue(new Error('storage is down'))
         const res = mockResponse()
 
         await uploadFile(imageUploadRequest(), res)
