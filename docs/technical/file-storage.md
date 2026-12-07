@@ -106,6 +106,13 @@ STORAGE_AUTO_CREATE_CONTAINER=true
 
 For MinIO, set `STORAGE_PROVIDER=minio` (or leave it out) with `MINIO_ENDPOINT=localhost` and the compose keys. If the SSH tunnel to the server already holds 9000/9090, start MinIO with `MINIO_PORT=19000 MINIO_CONSOLE_PORT=19090` and use the same `MINIO_PORT` in `.env`.
 
+To look at what is stored, run `yarn storage:browse` and open http://localhost:10090 (not 10080: browsers block that port). It is a read-only web view of an Azurite container:
+- **Container:** `panda-dev` by default; set another with `--container <name>` or `AZURE_STORAGE_CONTAINER_NAME`.
+- **What it shows:** folders and files, with the decoded file names and image thumbnails.
+- **Opening files:** images, PDFs and text open in the browser; other types download.
+
+It reads through `FileStorage` (`scripts/storage/browse-blob-storage.ts`), serves GET requests only and listens on 127.0.0.1.
+
 > ⚠️ Use `UseDevelopmentStorage=true` rather than pasting the Azurite account key: the key is long and easy to get subtly wrong, and Azurite then answers with an unhelpful `403 AuthorizationFailure`.
 
 To try the migration locally, upload a few files with `STORAGE_PROVIDER=minio`, then run `yarn storage:migrate` with a `.env` that has both the `MINIO_*` and `AZURE_STORAGE_*` values (see the runbook below), and switch the app to `azure`.

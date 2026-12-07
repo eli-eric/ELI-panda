@@ -23,6 +23,7 @@
         "e2e:ui": "playwright test --ui",
         "e2e:report": "playwright show-report",
         "e2e:install": "playwright install chromium",
+        "storage:browse": "tsx scripts/storage/browse-blob-storage.ts",
         "storage:migrate": "tsx scripts/storage/migrate-minio-to-azure.ts",
         "test:storage": "jest src/server/storage src/server/files"
     },
