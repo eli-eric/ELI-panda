@@ -1,5 +1,6 @@
 import type { SelectedResearcher } from '@/modules/shared/form/researcherSelect'
 
+import { isBlankDepartmentRow } from '../form/scheme'
 import { ELI_PUBLICATION } from '../types/constants'
 import type { Publication } from '../types/responses'
 
@@ -18,10 +19,12 @@ export const formatFormData = (data: any): Publication => ({
     issue: data.issue ? Number(data.issue) : null,
     impactFactor: data.impactFactor ? Number(data.impactFactor) : null,
     authorsDepartments:
-        data.authorsDepartments?.map((author: any) => ({
-            ...author,
-            authorsCount: Number(author.authorsCount),
-        })) ?? [],
+        data.authorsDepartments
+            ?.filter((author: any) => !isBlankDepartmentRow(author))
+            .map((author: any) => ({
+                ...author,
+                authorsCount: Number(author.authorsCount),
+            })) ?? [],
     // Ensure eliResearchers is always an array
     eliResearchers: data.eliResearchers ?? [],
     // Generate eliAuthors string for backward compatibility
