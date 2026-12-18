@@ -102,4 +102,14 @@ describe('CsvExportButton', () => {
         await expect(sonner.toast.promise.mock.calls[0][0]).rejects.toThrow()
         expect(downloadedName).toBeUndefined()
     })
+
+    it('rejects an HTML body served without an html content type', async () => {
+        mockExportResponse(new Blob(['  <!doctype html><html></html>']))
+
+        renderWithProviders(<CsvExportButton endpoint="grantsExport" fileName="grants.csv" />)
+        fireEvent.click(screen.getByTestId('csv-export-button'))
+
+        await expect(sonner.toast.promise.mock.calls[0][0]).rejects.toThrow()
+        expect(downloadedName).toBeUndefined()
+    })
 })
