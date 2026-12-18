@@ -4,6 +4,7 @@ import { useIntl } from 'react-intl'
 
 import { Tooltip } from '@/components/Tooltip'
 import { message } from '@/i18n/src/messages'
+import { CsvExportButton } from '@/modules/shared/export/csv-export-button.cont'
 import type { CodebookType } from '@/types/responses/codebook'
 
 import { CodebookValueTable } from './CodebookValueTable'
@@ -53,6 +54,13 @@ export const CodebookDetail = ({
                             <Info className="h-4 w-4" />
                         </div>
                     </Tooltip>
+                    <div className="ml-auto">
+                        <CsvExportButton
+                            endpoint="codebookExport"
+                            endpointVariables={{ codebook: codebookCode }}
+                            fileName={`${codebookCode.toLowerCase()}.csv`}
+                        />
+                    </div>
                 </div>
                 <p className="text-muted-foreground">
                     {fm({ id: message.codebooksPage.detail.manageValues })}

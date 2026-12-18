@@ -45,6 +45,11 @@ Some codebooks may carry an additional module-scoped edit role server-side; if y
 
 `[VIDEO PLACEHOLDER: 30s — open Codebooks → see empty state → type "LOC" in the sidebar search → click LOCATION → see the values table → search "lab" in the value search → switch to SUPPLIER → search there too]`
 
+### Export a codebook to CSV
+
+1. Pick the codebook (e.g. *USER_EXPERIMENT*, *EXPERIMENTAL_SYSTEM*).
+2. Click the **CSV** (down-arrow) button next to the codebook title. The browser saves `<codebook>.csv` with all values (columns: Name, Code, UID), ready for Excel.
+
 ## Tips & gotchas
 
 - **The sidebar list is your editable set.** Codebooks the server hides from `editable=true` do not appear in the sidebar — you cannot reach them through this page. Use the relevant domain module instead.
