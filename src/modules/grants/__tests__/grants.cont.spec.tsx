@@ -4,6 +4,23 @@ import { GrantsContainer } from '../grants.cont'
 import { useGrants } from '../hooks/useGrants'
 import { useOpenGrantForm } from '../hooks/useOpenGrantForm'
 
+jest.mock('@/modules/shared/export/csv-export-button.cont', () => ({
+    CsvExportButton: (props: any) => (
+        <div
+            data-testid="csv-export"
+            data-endpoint={props.endpoint}
+            data-file={props.fileName}
+            data-query={JSON.stringify(props.query ?? null)}
+            data-vars={JSON.stringify(props.endpointVariables ?? null)}
+        />
+    ),
+}))
+
+jest.mock('@/hooks/useQueryManager', () => ({
+    __esModule: true,
+    default: () => ({ query: { search: 'abc' } }),
+}))
+
 jest.mock('../grants.columns', () => ({
     useGrantColumns: () => [],
 }))
@@ -53,9 +70,11 @@ jest.mock('@/modules/shared/table/SearchBar', () => ({
     SearchBarButtonsComponent: ({
         handleAdd,
         handleRefresh,
+        children,
     }: {
         handleAdd: () => void
         handleRefresh: () => void
+        children?: React.ReactNode
     }) => (
         <div data-testid="search-buttons">
             <button data-testid="add" onClick={handleAdd}>
@@ -64,6 +83,7 @@ jest.mock('@/modules/shared/table/SearchBar', () => ({
             <button data-testid="refresh" onClick={handleRefresh}>
                 ⟳
             </button>
+            {children}
         </div>
     ),
 }))
@@ -113,5 +133,19 @@ describe('GrantsContainer', () => {
         render(<GrantsContainer />)
         screen.getByTestId('refresh').click()
         expect(refetch).toHaveBeenCalledTimes(1)
+    })
+
+    it('offers CSV export of the current search', () => {
+        mockUseGrants.mockReturnValue({
+            data: { data: [], totalCount: 0 },
+            refetch: jest.fn(),
+            isLoading: false,
+        })
+        mockUseOpenGrantForm.mockReturnValue({ openGrantForm: jest.fn() })
+        render(<GrantsContainer />)
+        const exportButton = screen.getByTestId('csv-export')
+        expect(exportButton.dataset.endpoint).toBe('grantsExport')
+        expect(exportButton.dataset.file).toBe('grants.csv')
+        expect(JSON.parse(exportButton.dataset.query!)).toEqual({ search: 'abc' })
     })
 })

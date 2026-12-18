@@ -58,6 +58,11 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 `[VIDEO PLACEHOLDER: 30s — open Grants → Add Grant → fill Name, Code, and pick a Grant Group → Save → see the new row → Edit to rename → Save → see Updated at change → Delete an old grant → confirm]`
 
+### Export grants to CSV
+
+1. Optionally type a search term — the export contains only the matching grants.
+2. Click the **CSV** (down-arrow) button in the toolbar. The browser saves `grants.csv` (columns: Code, Name, Grant Group, UID). It opens in Excel with diacritics intact.
+
 ## What gets created / changed
 
 **✅ Affected:**

@@ -424,6 +424,12 @@ export const messages = {
         },
         noResults: 'No options.',
     },
+    csvExport: {
+        tooltip: 'Export CSV',
+        loading: 'Exporting CSV...',
+        success: 'CSV exported',
+        error: 'Failed to export CSV',
+    },
     layout: {
         login: 'Log In',
         dashboard: 'Dashboard',
@@ -1156,7 +1162,7 @@ export const messages = {
             allAuthors: { label: 'All Authors list*' },
             allAuthorsCount: { label: 'All Authors Count (R10)*' },
             eliAuthorsList: {
-                label: 'ELI Authors*',
+                label: 'ELI Authors',
                 addButton: 'Add Eli Author',
                 noSelection: 'No ELI Authors selected',
                 modalTitle: 'Select ELI Authors',
