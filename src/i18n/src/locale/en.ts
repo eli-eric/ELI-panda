@@ -1156,7 +1156,7 @@ export const messages = {
             allAuthors: { label: 'All Authors list*' },
             allAuthorsCount: { label: 'All Authors Count (R10)*' },
             eliAuthorsList: {
-                label: 'ELI Authors*',
+                label: 'ELI Authors',
                 addButton: 'Add Eli Author',
                 noSelection: 'No ELI Authors selected',
                 modalTitle: 'Select ELI Authors',

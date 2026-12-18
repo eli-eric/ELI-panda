@@ -29,9 +29,13 @@ const selectedGrantSchema = z.object({
 
 const eliAuthorsSchema = z.string().nullable().optional()
 
-const eliResearchersSchema = z
-    .array(selectedResearcherSchema)
-    .min(1, 'At least one ELI Author is required')
+/** ELI Authors are optional — user publications may have none. */
+const eliResearchersSchema = z.array(selectedResearcherSchema).default([])
+
+const eliAuthorsCountSchema = z.union([z.string(), z.number()]).refine(val => {
+    const num = Number(val)
+    return !isNaN(num) && num >= 0 && Number.isInteger(num)
+}, 'Must be a non-negative integer')
 
 const authorsDepartmentSchema = z.object({
     department: codebookSchema.nullable().refine(val => val !== null, {
@@ -59,10 +63,7 @@ export const publicationPeerReviewedSchema = z.object({
     }, 'Must be a positive integer'),
     eliAuthors: eliAuthorsSchema,
     eliResearchers: eliResearchersSchema,
-    eliAuthorsCount: z.union([z.string(), z.number()]).refine(val => {
-        const num = Number(val)
-        return !isNaN(num) && num > 0 && Number.isInteger(num)
-    }, 'Must be a positive integer'),
+    eliAuthorsCount: eliAuthorsCountSchema,
     authorsDepartments: z.array(authorsDepartmentSchema).optional(),
     longJournalTitle: z.string().min(1, 'Long Journal Title is required'),
     volume: z.union([z.string(), z.number()]).refine(val => {
@@ -162,10 +163,7 @@ export const publicationOtherSchema = z
         }, 'Must be a positive integer'),
         eliAuthors: eliAuthorsSchema,
         eliResearchers: eliResearchersSchema,
-        eliAuthorsCount: z.union([z.string(), z.number()]).refine(val => {
-            const num = Number(val)
-            return !isNaN(num) && num > 0 && Number.isInteger(num)
-        }, 'Must be a positive integer'),
+        eliAuthorsCount: eliAuthorsCountSchema,
         authorsDepartments: z.array(authorsDepartmentSchema).optional(),
         longJournalTitle: z.string().min(1, 'Long Journal Title is required'),
         pages: z.string().min(1, 'Pages is required'),
