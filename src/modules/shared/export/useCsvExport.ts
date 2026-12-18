@@ -9,6 +9,9 @@ import type { EndpointProps } from '@/utils/getEndpoints'
 
 import { downloadBlob } from './downloadBlob'
 
+/** A login/proxy page answering 200 must not be saved as CSV. */
+const isHtmlBlob = (blob: Blob) => blob.type.includes('html')
+
 export interface CsvExportOptions {
     endpoint: EndpointKey
     fileName: string
@@ -31,6 +34,7 @@ export const useCsvExport = ({ endpoint, fileName, query, endpointVariables }: C
                 endpointVariables,
             })
             const response = await fetchCsv(undefined)
+            if (isHtmlBlob(response.data)) throw new Error('Expected CSV, received HTML')
             downloadBlob(response.data, fileName)
         },
     })

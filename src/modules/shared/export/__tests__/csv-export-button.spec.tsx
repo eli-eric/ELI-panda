@@ -9,7 +9,8 @@ jest.mock('@/utils/fetcher', () => ({
     queryMutate: jest.fn(),
 }))
 
-jest.mock('sonner', () => ({ toast: { promise: jest.fn() } }))
+jest.mock('sonner', () => ({ toast: { promise: jest.fn((promise: Promise<unknown>) => promise.catch(() => {})) } }))
+const sonner = jest.requireMock('sonner')
 
 const mockQueryMutate = queryMutate as jest.Mock
 
@@ -80,5 +81,25 @@ describe('CsvExportButton', () => {
             'get',
             expect.objectContaining({ query: { search: 'novak' } }),
         )
+    })
+
+    it('does not download and reports failure when the request fails', async () => {
+        mockQueryMutate.mockReturnValue(jest.fn().mockRejectedValue(new Error('500')))
+
+        renderWithProviders(<CsvExportButton endpoint="grantsExport" fileName="grants.csv" />)
+        fireEvent.click(screen.getByTestId('csv-export-button'))
+
+        await expect(sonner.toast.promise.mock.calls[0][0]).rejects.toThrow('500')
+        expect(downloadedName).toBeUndefined()
+    })
+
+    it('rejects an HTML response (e.g. login page) instead of saving it as CSV', async () => {
+        mockExportResponse(new Blob(['<html></html>'], { type: 'text/html' }))
+
+        renderWithProviders(<CsvExportButton endpoint="grantsExport" fileName="grants.csv" />)
+        fireEvent.click(screen.getByTestId('csv-export-button'))
+
+        await expect(sonner.toast.promise.mock.calls[0][0]).rejects.toThrow()
+        expect(downloadedName).toBeUndefined()
     })
 })

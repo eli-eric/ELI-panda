@@ -5,5 +5,6 @@ export const downloadBlob = (blob: Blob, fileName: string) => {
     anchor.href = url
     anchor.download = fileName
     anchor.click()
-    window.URL.revokeObjectURL(url)
+    // Revoke after the click is handled; immediate revoke breaks downloads in some browsers
+    setTimeout(() => window.URL.revokeObjectURL(url), 0)
 }
