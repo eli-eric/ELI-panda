@@ -64,6 +64,11 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 `[VIDEO PLACEHOLDER: 40s — open Researchers → Add Researcher → fill ORCID and citizenship → Save → see the new row → reopen its dropdown → Edit → add Scopus ID → Save → see Updated at change → Delete an old researcher → confirm modal → see row disappear]`
 
+### Export researchers to CSV
+
+1. Optionally type a search term — the export contains only the matching researchers.
+2. Click the **CSV** (down-arrow) button in the toolbar. The browser saves `researchers.csv` (columns: Last Name, First Name, Identification Number, ORCID, Scopus ID, ResearcherID, Citizenship, UID). It opens in Excel with diacritics intact.
+
 ## What gets created / changed
 
 **✅ Affected:**
