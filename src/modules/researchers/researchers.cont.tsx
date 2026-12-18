@@ -1,6 +1,8 @@
 import type { FC } from 'react'
 
 import { TableLayoutContainer } from '@/components/layout/TableLayoutContainer'
+import useQueryManager from '@/hooks/useQueryManager'
+import { CsvExportButton } from '@/modules/shared/export/csv-export-button.cont'
 import { ROLE } from '@/types/constants/roles'
 
 import { ColumnVisibilityDropdown } from '../shared/table/ColumnVisibilityDropdown.comp'
@@ -19,6 +21,7 @@ export const ResearchersContainer: FC = () => {
 
     const columns = useResearcherColumns()
     const { data, refetch, isLoading } = useResearchers(tableId)
+    const { query } = useQueryManager(tableId, undefined, true)
 
     const { openResearcherForm } = useOpenResearcherForm({ onSuccess: refetch })
 
@@ -46,7 +49,13 @@ export const ResearchersContainer: FC = () => {
                         editRole={ROLE.PUBLICATIONS_EDIT}
                         handleAdd={openResearcherForm}
                         handleRefresh={refetch}
-                    />
+                    >
+                        <CsvExportButton
+                            endpoint="researchersExport"
+                            query={{ search: query.search ?? null }}
+                            fileName="researchers.csv"
+                        />
+                    </SearchBarButtonsComponent>
                 }
                 right={<ColumnVisibilityDropdown table={table} />}
             />

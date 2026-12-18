@@ -424,6 +424,12 @@ export const messages = {
         },
         noResults: 'No options.',
     },
+    csvExport: {
+        tooltip: 'Export CSV',
+        loading: 'Exporting CSV...',
+        success: 'CSV exported',
+        error: 'Failed to export CSV',
+    },
     layout: {
         login: 'Log In',
         dashboard: 'Dashboard',

@@ -1,6 +1,8 @@
 import { type FC, useCallback, useRef } from 'react'
 
 import { TableLayoutContainer } from '@/components/layout/TableLayoutContainer'
+import useQueryManager from '@/hooks/useQueryManager'
+import { CsvExportButton } from '@/modules/shared/export/csv-export-button.cont'
 import { ROLE } from '@/types/constants/roles'
 
 import { ColumnVisibilityDropdown } from '../shared/table/ColumnVisibilityDropdown.comp'
@@ -20,6 +22,7 @@ export const GrantsContainer: FC = () => {
 
     const columns = useGrantColumns()
     const { data, refetch, isLoading } = useGrants(tableId)
+    const { query } = useQueryManager(tableId, undefined, true)
 
     const { openGrantForm } = useOpenGrantForm({ onSuccess: refetch })
 
@@ -52,7 +55,13 @@ export const GrantsContainer: FC = () => {
                         editRole={ROLE.PUBLICATIONS_EDIT}
                         handleAdd={openGrantForm}
                         handleRefresh={refetch}
-                    />
+                    >
+                        <CsvExportButton
+                            endpoint="grantsExport"
+                            query={{ search: query.search ?? null }}
+                            fileName="grants.csv"
+                        />
+                    </SearchBarButtonsComponent>
                 }
                 right={<ColumnVisibilityDropdown table={table} />}
             />
