@@ -4,6 +4,23 @@ import { useOpenResearcherForm } from '../hooks/useOpenResearcherForm'
 import { useResearchers } from '../hooks/useResearchers'
 import { ResearchersContainer } from '../researchers.cont'
 
+jest.mock('@/modules/shared/export/csv-export-button.cont', () => ({
+    CsvExportButton: (props: any) => (
+        <div
+            data-testid="csv-export"
+            data-endpoint={props.endpoint}
+            data-file={props.fileName}
+            data-query={JSON.stringify(props.query ?? null)}
+            data-vars={JSON.stringify(props.endpointVariables ?? null)}
+        />
+    ),
+}))
+
+jest.mock('@/hooks/useQueryManager', () => ({
+    __esModule: true,
+    default: () => ({ query: { search: 'abc' } }),
+}))
+
 jest.mock('../researchers.columns', () => ({
     useResearcherColumns: () => [],
 }))
@@ -51,9 +68,11 @@ jest.mock('@/modules/shared/table/SearchBar', () => ({
     SearchBarButtonsComponent: ({
         handleAdd,
         handleRefresh,
+        children,
     }: {
         handleAdd: () => void
         handleRefresh: () => void
+        children?: React.ReactNode
     }) => (
         <div>
             <button data-testid="add" onClick={handleAdd}>
@@ -62,6 +81,7 @@ jest.mock('@/modules/shared/table/SearchBar', () => ({
             <button data-testid="refresh" onClick={handleRefresh}>
                 ⟳
             </button>
+            {children}
         </div>
     ),
 }))
@@ -111,5 +131,19 @@ describe('ResearchersContainer', () => {
         render(<ResearchersContainer />)
         screen.getByTestId('refresh').click()
         expect(refetch).toHaveBeenCalled()
+    })
+
+    it('offers CSV export of the current search', () => {
+        mockUseResearchers.mockReturnValue({
+            data: { data: [], totalCount: 0 },
+            refetch: jest.fn(),
+            isLoading: false,
+        })
+        mockUseOpenResearcherForm.mockReturnValue({ openResearcherForm: jest.fn() })
+        render(<ResearchersContainer />)
+        const exportButton = screen.getByTestId('csv-export')
+        expect(exportButton.dataset.endpoint).toBe('researchersExport')
+        expect(exportButton.dataset.file).toBe('researchers.csv')
+        expect(JSON.parse(exportButton.dataset.query!)).toEqual({ search: 'abc' })
     })
 })

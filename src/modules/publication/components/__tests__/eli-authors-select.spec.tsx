@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react'
+import { useWatch } from 'react-hook-form'
 
 import { useAccessControl } from '@/hooks/useAccessControl'
 import { useResearcherSelectionModal } from '@/modules/shared/form/researcherSelect'
@@ -13,6 +14,10 @@ jest.mock('@/hooks/useAccessControl', () => ({
 jest.mock('@/modules/shared/form/researcherSelect', () => ({
     useResearcherSelectionModal: jest.fn(),
 }))
+
+const EliAuthorsCountProbe = () => (
+    <span data-testid="eli-authors-count">{String(useWatch({ name: 'eliAuthorsCount' }))}</span>
+)
 
 const mockUseAccessControl = useAccessControl as jest.Mock
 const mockUseResearcherSelectionModal = useResearcherSelectionModal as jest.Mock
@@ -89,5 +94,52 @@ describe('EliAuthorsSelectComponent', () => {
         expect(screen.getByText('Smith, Jan')).toBeInTheDocument()
         // No interactive buttons (Add hidden + remove hidden)
         expect(screen.queryByRole('button')).toBeNull()
+    })
+
+    it('keeps the stored ELI authors count of legacy publications without linked researchers', () => {
+        renderWithProviders(
+            <>
+                <EliAuthorsSelectComponent />
+                <EliAuthorsCountProbe />
+            </>,
+            {
+                withForm: true,
+                formProps: { defaultValues: { eliResearchers: [], eliAuthorsCount: 3 } },
+            },
+        )
+        expect(screen.getByTestId('eli-authors-count')).toHaveTextContent('3')
+    })
+
+    it('syncs ELI authors count when the selection changes', () => {
+        mockUseResearcherSelectionModal.mockReturnValue({
+            openResearcherModal: (onSelect: (selected: unknown[]) => void) =>
+                onSelect([
+                    { uid: '1', firstName: 'Jan', lastName: 'Smith' },
+                    { uid: '2', firstName: 'Anna', lastName: 'Karen' },
+                ]),
+        })
+        renderWithProviders(
+            <>
+                <EliAuthorsSelectComponent />
+                <EliAuthorsCountProbe />
+            </>,
+            {
+                withForm: true,
+                formProps: { defaultValues: { eliResearchers: [], eliAuthorsCount: 3 } },
+            },
+        )
+        fireEvent.click(screen.getByRole('button'))
+        expect(screen.getByTestId('eli-authors-count')).toHaveTextContent('2')
+    })
+
+    it('initializes ELI authors count to 0 for a new publication', () => {
+        renderWithProviders(
+            <>
+                <EliAuthorsSelectComponent />
+                <EliAuthorsCountProbe />
+            </>,
+            { withForm: true, formProps: { defaultValues: { eliResearchers: [] } } },
+        )
+        expect(screen.getByTestId('eli-authors-count')).toHaveTextContent('0')
     })
 })

@@ -45,9 +45,9 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
    | **DOI** | — | Digital Object Identifier. |
    | **Web Link** | — | URL to the published / preprint version. |
 
-5. **Add ELI Authors.** The *ELI Authors* section is required. Click *Add Eli Author* to open the [Researchers](./managing-researchers.md) selection modal. Tick the researchers to credit; each appears as a badge below the field.
+5. **Add ELI Authors.** The *ELI Authors* section is optional — leave it empty for user publications without an ELI author (RIV validation then warns *no ELI authors*). Click *Add Eli Author* to open the [Researchers](./managing-researchers.md) selection modal. Tick the researchers to credit; each appears as a badge below the field.
 
-6. **Set author counts and departments.** Capture *All Authors* (the full byline as a string) and *All Authors Count* (the total head count). Add ELI departments via the departments sub-section — each row pairs a department codebook value with an author count for that department.
+6. **Set author counts and departments.** Capture *All Authors* (the full byline as a string) and *All Authors Count* (the total head count). Add ELI departments via the departments sub-section — each row pairs a department codebook value with an author count for that department. Departments are required only when ELI Authors are selected; otherwise leave the empty row as is.
 
 7. **Pick journal / book / conference details** according to the Media Type. The form renders only the relevant block:
    - **Journal article:** *Long Journal Title*, *Short Journal Title*, *Volume*, *Issue*, *Pages*, *Pages Count*, *ISSN*, *eISSN*.

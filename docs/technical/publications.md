@@ -153,13 +153,13 @@ isPeerReviewedMediaType(mediaTypeCb)
 
 ### `eliResearchers` vs. `eliAuthors`
 
-`Publication.eliResearchers` is the canonical array of `SelectedResearcher { uid, firstName, lastName }` — the "ELI authors" who are also tracked as `Researcher` entities. `eliAuthors` is a free-text fallback `string` field kept for backward compatibility. Both fields exist on the wire; new code uses `eliResearchers`. The Zod schema requires at least one researcher (`min(1, 'At least one ELI Author is required')`).
+`Publication.eliResearchers` is the canonical array of `SelectedResearcher { uid, firstName, lastName }` — the "ELI authors" who are also tracked as `Researcher` entities. `eliAuthors` is a free-text fallback `string` field kept for backward compatibility. Both fields exist on the wire; new code uses `eliResearchers`. ELI authors are optional (user publications may have none): `eliResearchers` defaults to `[]` and `eliAuthorsCount` accepts `0`. `EliAuthorsSelect` syncs `eliAuthorsCount` from the selection, except for an untouched empty selection with a stored count (legacy publications that only have the deprecated `eliAuthors` string). The API flags publications without ELI researchers with a `no ELI authors` RIV validation warning.
 
 The companion picker `EliAuthorsSelect` (`components/eli-authors-select.comp.tsx`) pulls candidates from the researchers REST surface and dedupes by `uid`.
 
 ### `authorsDepartments`
 
-`AuthorsDepartment { department, authorsCount }` is a repeating field — each row pairs a department codebook entry with how many ELI authors come from that department. Total across rows should equal `eliAuthorsCount`, but the schema does not enforce that sum.
+`AuthorsDepartment { department, authorsCount }` is a repeating field — each row pairs a department codebook entry with how many ELI authors come from that department. Total across rows should equal `eliAuthorsCount`, but the schema does not enforce that sum. Rows must be filled in (department + positive count), except the blank default row `{ department: null, authorsCount: 0 }` of a publication without ELI authors — `formatFormData` drops such blank rows before submit (`isBlankDepartmentRow` in `form/scheme.ts`).
 
 ## Form architecture
 
