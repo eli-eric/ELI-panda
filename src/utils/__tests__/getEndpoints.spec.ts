@@ -59,4 +59,13 @@ describe('getEndpoints', () => {
         const endpoints = getEndpoints({ query: null })
         expect(endpoints.systemsList).toBe('/systems')
     })
+
+    it('builds CSV export endpoints with the table query', () => {
+        const endpoints = getEndpoints({ query: { search: 'laser', sorting: '' }, codebook: 'UNIT' })
+        expect(endpoints.systemsExportCsv).toBe('/systems/export-to-csv?search=laser')
+        expect(endpoints.publicationsExport).toBe('/publications/export?search=laser')
+        expect(endpoints.researchersExport).toBe('/researchers/export?search=laser')
+        expect(endpoints.grantsExport).toBe('/grants/export?search=laser')
+        expect(endpoints.codebookExport).toBe('/codebook/UNIT/export')
+    })
 })

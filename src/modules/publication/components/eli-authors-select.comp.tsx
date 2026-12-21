@@ -1,5 +1,5 @@
 import { Plus, X } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useFieldArray, useFormContext } from 'react-hook-form'
 import { FormattedMessage, useIntl } from 'react-intl'
 
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { useAccessControl } from '@/hooks/useAccessControl'
 import { message } from '@/i18n/src/messages'
+import { hasValue } from '@/lib/predicates/data'
 import { cn } from '@/lib/utils'
 import {
     type SelectedResearcher,
@@ -36,16 +37,22 @@ export const EliAuthorsSelectComponent = () => {
 
     const {
         setValue,
+        getValues,
         formState: { errors },
     } = useFormContext()
     const error = errors.eliResearchers
     const disabled = !useAccessControl(ROLE.PUBLICATIONS_EDIT)()
     const { openResearcherModal } = useResearcherSelectionModal()
 
-    // Auto-update eliAuthorsCount when researchers change
+    // Auto-update eliAuthorsCount from the selection. An untouched empty selection keeps a
+    // stored count (legacy publications have the count but no linked researchers).
+    const lastSelectionLength = useRef(fields.length)
     useEffect(() => {
+        const isUnchangedEmptySelection = fields.length === 0 && lastSelectionLength.current === 0
+        lastSelectionLength.current = fields.length
+        if (isUnchangedEmptySelection && hasValue(getValues('eliAuthorsCount'))) return
         setValue('eliAuthorsCount', fields.length)
-    }, [fields.length, setValue])
+    }, [fields.length, setValue, getValues])
 
     const handleOpenModal = () => {
         openResearcherModal(selected => {

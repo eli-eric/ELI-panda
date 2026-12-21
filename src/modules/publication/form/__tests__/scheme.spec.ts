@@ -26,6 +26,14 @@ const baseValidData = {
     mediaTypeCb: validCodebook,
 }
 
+const withoutEliAuthors = {
+    eliAuthors: '',
+    eliResearchers: [],
+    eliAuthorsCount: 0,
+}
+
+const blankDepartmentRow = { department: null, authorsCount: 0 }
+
 const peerReviewedData = {
     ...baseValidData,
     doi: '10.1234/test',
@@ -95,6 +103,50 @@ describe('publicationPeerReviewedSchema', () => {
         expect(shape).not.toHaveProperty('grant')
     })
 
+    it('accepts publication without ELI authors', () => {
+        const result = publicationPeerReviewedSchema.safeParse({
+            ...peerReviewedData,
+            ...withoutEliAuthors,
+        })
+        expect(result.success).toBe(true)
+    })
+
+    it('accepts publication with eliResearchers omitted', () => {
+        const { eliResearchers: _, ...data } = peerReviewedData
+        const result = publicationPeerReviewedSchema.safeParse({ ...data, eliAuthorsCount: 0 })
+        expect(result.success).toBe(true)
+    })
+
+    it('accepts the blank default department row when there are no ELI authors', () => {
+        const result = publicationPeerReviewedSchema.safeParse({
+            ...peerReviewedData,
+            ...withoutEliAuthors,
+            authorsDepartments: [blankDepartmentRow],
+        })
+        expect(result.success).toBe(true)
+    })
+
+    it('still requires department details when ELI authors are selected', () => {
+        const result = publicationPeerReviewedSchema.safeParse({
+            ...peerReviewedData,
+            authorsDepartments: [blankDepartmentRow],
+        })
+        expect(result.success).toBe(false)
+        if (!result.success) {
+            const messages = result.error.issues.map(i => i.message)
+            expect(messages).toContain('Department is required')
+            expect(messages).toContain('Must be a positive integer')
+        }
+    })
+
+    it('rejects negative ELI authors count', () => {
+        const result = publicationPeerReviewedSchema.safeParse({
+            ...peerReviewedData,
+            eliAuthorsCount: -1,
+        })
+        expect(result.success).toBe(false)
+    })
+
     it('requires DOI for peer-reviewed articles', () => {
         const result = publicationPeerReviewedSchema.safeParse({
             ...peerReviewedData,
@@ -115,6 +167,23 @@ describe('publicationPeerReviewedSchema', () => {
 describe('publicationOtherSchema', () => {
     it('validates correct other article data', () => {
         const result = publicationOtherSchema.safeParse(baseValidData)
+        expect(result.success).toBe(true)
+    })
+
+    it('accepts publication without ELI authors', () => {
+        const result = publicationOtherSchema.safeParse({
+            ...baseValidData,
+            ...withoutEliAuthors,
+        })
+        expect(result.success).toBe(true)
+    })
+
+    it('accepts the blank default department row when there are no ELI authors', () => {
+        const result = publicationOtherSchema.safeParse({
+            ...baseValidData,
+            ...withoutEliAuthors,
+            authorsDepartments: [blankDepartmentRow],
+        })
         expect(result.success).toBe(true)
     })
 

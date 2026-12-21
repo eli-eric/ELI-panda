@@ -89,4 +89,19 @@ describe('formatPublication', () => {
         expect(out.eliPublication).toBe(ELI_PUBLICATION.NO)
         expect(out.language).toBe('Czech')
     })
+
+    it('drops blank department rows (no department selected)', () => {
+        const out = formatFormData({
+            eliAuthorsCount: '0',
+            allAuthorsCount: '1',
+            pagesCount: '1',
+            authorsDepartments: [
+                { department: null, authorsCount: 0 },
+                { department: { uid: 'd1', name: 'Dep' }, authorsCount: '2' },
+            ],
+        })
+        expect(out.authorsDepartments).toEqual([
+            { department: { uid: 'd1', name: 'Dep' }, authorsCount: 2 },
+        ])
+    })
 })

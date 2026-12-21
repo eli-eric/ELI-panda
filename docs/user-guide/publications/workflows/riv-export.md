@@ -51,6 +51,8 @@ See [Access & Responsibilities](../README.md#access--responsibilities) for what 
 
 5. **Resolve warnings.** Most warnings indicate a missing field on a specific publication. Open the publication, fix the field, save. Re-validate to confirm the count moves.
 
+   *no ELI authors* means the publication has no ELI Author linked — typical for user publications, which RIV does not accept as institutional results.
+
    Some warnings may indicate publications that should *not* be in this RIV delivery (e.g. wrong year, set ELI Publication to NO). Toggle the flag on the publication and re-validate.
 
 6. **Click *Download*** once the warnings are resolved (or accepted). PANDA streams the XML payload at `GET /publications/export/riv?year=<>&provider=<>&deliveryRef=<>`. The browser saves the file as `riv-export-<year>-<provider>.xml`.
