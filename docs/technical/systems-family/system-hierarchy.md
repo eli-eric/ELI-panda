@@ -142,7 +142,7 @@ The tabbed detail surface lives under `components/tabs/`:
 | Spare Parts | `SparePartsTab.cont.tsx` | `SpareRelationsSection mode="spareParts"` — rows with coverage + EUN badges, **Use** (`useSpareDialog`) + **Remove** (`SpareRelationshipDeleteButton`) in `SparePartActions`; header shows `available` / `required` coverage. Use tooltip chain: no role → feature flag off → no physical item → enabled. |
 | Spare For | `SpareForTab.cont.tsx` | `SpareRelationsSection mode="spareFor"` — outbound spares with remove; the name turns `text-destructive` when the target's `sp_coverage < 1` (`isUnderCovered`, old `/system` page parity; field optional — absent on APIs before eli-panda-api#461). Rows in both modes carry a meta line: system code · location · part number. Both tabs read `GET /system/{uid}/spare-parts`; visibility comes from `statistics.sparePartsCount` / `sparesForCount`. |
 | Relationships | `RelationshipsTab.cont.tsx` | List of all 9 relationship types, edit/delete |
-| Attachments | `AttachmentsTab.cont.tsx` | File manager (MinIO-backed, `FILE_TYPE.SYSTEM`); the item's own files are on the Physical Item tab |
+| Attachments | `AttachmentsTab.cont.tsx` | File manager ([file storage](../file-storage.md), `FILE_TYPE.SYSTEM`); the item's own files are on the Physical Item tab |
 | History | `HistoryTab.cont.tsx` | `SystemHistoryFeed` (shared) + type / user filters; renders `codebookList` and `relationship` changes and the *outside responsibility* badge |
 | Graph | `GraphTab.cont.tsx` | React Flow detail graph for this system |
 
@@ -162,7 +162,7 @@ The detail does **not** edit per-item property values anymore. The old `/system/
 
 ### Physical item files
 
-`PhysicalItemFilesSection` (shared): `FileManager` with `FILE_TYPE.ITEM` and `uid = physicalItem.uid` — the same MinIO bucket path the old page's *Physical Item Files* used, so existing files show up. Role-gated only (`SYSTEM_EDIT`), like the Attachments tab — no soft-lock prompt. On the Physical Item tab (titled *Physical item files*) and as a collapsed *Physical item files* section in the Edit System sheet.
+`PhysicalItemFilesSection` (shared): `FileManager` with `FILE_TYPE.ITEM` and `uid = physicalItem.uid` — the same storage path ([file storage](../file-storage.md)) the old page's *Physical Item Files* used, so existing files show up. Role-gated only (`SYSTEM_EDIT`), like the Attachments tab — no soft-lock prompt. On the Physical Item tab (titled *Physical item files*) and as a collapsed *Physical item files* section in the Edit System sheet.
 
 ### Catalogue images
 

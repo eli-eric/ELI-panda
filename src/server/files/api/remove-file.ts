@@ -3,14 +3,11 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 
 import logger from '@/server/logger'
-import s3Client, { config } from '@/server/s3client'
+import { getFileStorage } from '@/server/storage'
 
 import { handleMiniImages } from '../service/image-service'
 import { getPathInfo } from '../utils/path-utils'
-import { safeStatObject } from '../utils/s3-error-utils'
 import { withErrorHandler } from '../utils/with-error-handler'
-
-const { bucket } = config
 
 async function removeFile(req: NextApiRequest, res: NextApiResponse) {
     const pathInfo = getPathInfo(req)
@@ -18,15 +15,16 @@ async function removeFile(req: NextApiRequest, res: NextApiResponse) {
         return res.status(400).json({ error: 'Invalid path' })
     }
     const { fullPath, prefix, shortPrefix, id } = pathInfo
+    const storage = getFileStorage()
 
     try {
-        const obj = await safeStatObject(s3Client, bucket, fullPath, req)
-        if (!obj) {
+        if (!(await storage.stat(fullPath))) {
+            logger.warn(`File not found in storage: key="${fullPath}", url="${req.url}"`)
             return res.status(404).json({ error: 'File not found' })
         }
 
-        await s3Client.removeObject(bucket, fullPath)
-        await s3Client.removeObject(bucket, `${shortPrefix}image-small/${id}`)
+        await storage.remove(fullPath)
+        await storage.remove(`${shortPrefix}image-small/${id}`)
 
         const isImage = prefix.includes('/image')
         if (isImage) {

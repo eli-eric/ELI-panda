@@ -1,0 +1,18 @@
+# Experimental dev deployment for ELIPANDA-508/509 (Neo4j 5, Azure Blob storage).
+# REMOVE this file and .github/workflows/compose-up-dev-experimental.yml before merging to dev.
+#
+# Layered over docker-compose-dev.yml by compose-up-dev-experimental.yml:
+#   docker compose -f docker-compose-dev.yml -f docker-compose-dev.experimental.yml up -d --build
+# The dev frontend then uses, on panda-net-dev, the test services set up on the panda server:
+#   - Neo4j 5 panda-neo4j-dev-v5 (/home/panda/docker-composes/neo4j/dev-v5), a copy of the dev data,
+#     instead of the 4.4 panda-neo4j-dev;
+#   - Azurite panda-azurite-dev (/home/panda/docker-composes/azurite/dev), a copy of the dev MinIO
+#     bucket, instead of MinIO. AZURE_STORAGE_CONNECTION_STRING is the secret
+#     AZURITE_DEV_CONNECTION_STRING.
+services:
+    panda-frontend-ui-main-app-dev:
+        environment:
+            - NEO4J_URI=bolt://panda-neo4j-dev-v5:7687
+            - STORAGE_PROVIDER=azure
+            - AZURE_STORAGE_CONNECTION_STRING=${AZURE_STORAGE_CONNECTION_STRING:?set AZURE_STORAGE_CONNECTION_STRING}
+            - AZURE_STORAGE_CONTAINER_NAME=panda-dev

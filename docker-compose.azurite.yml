@@ -1,0 +1,21 @@
+# Azurite - Microsoft's local Azure Blob Storage emulator - for the files API
+# with STORAGE_PROVIDER=azure. No Azure account needed.
+#
+#   docker compose -f docker-compose.azurite.yml up -d
+#
+# Matching .env:
+#   STORAGE_PROVIDER=azure
+#   AZURE_STORAGE_CONNECTION_STRING=UseDevelopmentStorage=true
+#   AZURE_STORAGE_CONTAINER_NAME=panda-files
+#   STORAGE_AUTO_CREATE_CONTAINER=true
+#
+# `UseDevelopmentStorage=true` is Azurite's well-known account on 127.0.0.1:10000, so
+# keep the port. Data persists in ./azurite-data.
+services:
+    azurite:
+        image: mcr.microsoft.com/azure-storage/azurite:3.38.0
+        command: azurite-blob --blobHost 0.0.0.0 --location /data
+        ports:
+            - '10000:10000'
+        volumes:
+            - ./azurite-data:/data

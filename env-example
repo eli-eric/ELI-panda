@@ -14,10 +14,24 @@ NEO4J_SECRET="stored in gh actions secrets"
 
 
 
+# File storage: "minio" (default) or "azure". See docs/technical/file-storage.md
+STORAGE_PROVIDER="minio"
+# Create the bucket/container when missing - local setups only
+# STORAGE_AUTO_CREATE_CONTAINER="true"
+
+# STORAGE_PROVIDER=minio
 MINIO_ENDPOINT="217.198.121.181"
+MINIO_PORT="9000"
+MINIO_USE_SSL="false"
 MINIO_BUCKET_NAME="panda-dev"
 MINIO_ACCESS_KEY=""
 MINIO_SECRET_KEY=""
+
+# STORAGE_PROVIDER=azure - local Azurite (docker-compose.azurite.yml):
+# AZURE_STORAGE_CONNECTION_STRING="UseDevelopmentStorage=true"
+# ...or a real account with managed identity / az login (no key):
+# AZURE_STORAGE_ACCOUNT_URL="https://<account>.blob.core.windows.net"
+# AZURE_STORAGE_CONTAINER_NAME="panda-dev"
 
 AZURE_AD_BEAMLINES_CLIENT_ID=<copy Application (client) ID here>
 AZURE_AD_BEAMLINES_CLIENT_SECRET=<copy generated client secret value here>

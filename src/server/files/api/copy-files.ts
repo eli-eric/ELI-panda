@@ -1,18 +1,17 @@
 // api/copyFiles.ts
 
-import { CopyConditions } from 'minio'
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { getToken } from 'next-auth/jwt'
-import path from 'path'
 
 import logger, { composeDebugMessage } from '@/server/logger'
-import s3Client, { config } from '@/server/s3client'
+import { getFileStorage } from '@/server/storage'
+import { mapWithConcurrency } from '@/server/storage/map-with-concurrency'
 
 import { saveUrlsToNode } from '../service/node-service'
-import { getMiniImageUrls, listObjects } from '../utils/copy-file.utils'
+import { getMiniImageUrls } from '../utils/copy-file.utils'
 import { withErrorHandler } from '../utils/with-error-handler'
 
-const { bucket } = config
+const COPY_CONCURRENCY = 8
 
 // Define an interface for the request body
 interface CopyFilesRequestBody {
@@ -21,7 +20,7 @@ interface CopyFilesRequestBody {
 }
 
 /**
- * API handler to copy all files from a source UID directory to a destination UID directory in MinIO.
+ * API handler to copy all files from a source UID directory to a destination UID directory in file storage.
  * After copying, it collects mini image URLs from the destination directory and saves them to the node.
  *
  * @param req - The Next.js API request object.
@@ -63,50 +62,16 @@ const copyFiles = async (req: NextApiRequest, res: NextApiResponse) => {
         logger.debug(`Source Prefix: ${sourcePrefix}`)
         logger.debug(`Destination Prefix: ${destinationPrefix}`)
 
-        // List all objects under the source UID directory.
-        const objects = await listObjects(bucket, sourcePrefix)
+        // List all objects under the source UID directory. Listed keys are normalised
+        // (no leading slash), so they always start with sourcePrefix.
+        const storage = getFileStorage()
+        const objects = await storage.list(sourcePrefix)
 
-        // Copy each object to the destination directory concurrently.
-        await Promise.all(
-            objects.map(async obj => {
-                const sourceObjectName = '/' + obj.name
-
-                // Ensure the sourceObjectName starts with sourcePrefix
-                if (!sourceObjectName?.startsWith(sourcePrefix)) {
-                    logger.warn(
-                        `Skipping object ${sourceObjectName} as it does not start with sourcePrefix: ${sourcePrefix}`,
-                    )
-                    return
-                }
-
-                // Get the relative path after the sourcePrefix
-                const relativePath = sourceObjectName?.substring(sourcePrefix.length)
-
-                // Construct the destinationObjectName
-                const destinationObjectName = path.posix.join(destinationPrefix, relativePath)
-
-                // Add logging
-                logger.debug(`Copying object from ${sourceObjectName} to ${destinationObjectName}`)
-
-                // Check if source and destination names are the same
-                if (sourceObjectName === destinationObjectName) {
-                    logger.warn(
-                        `Skipping copy for ${sourceObjectName} as source and destination are the same.`,
-                    )
-                    return
-                }
-
-                const copyConditions = new CopyConditions()
-
-                // Copy the object from source to destination.
-                await s3Client.copyObject(
-                    bucket,
-                    destinationObjectName,
-                    `/${bucket}/${sourceObjectName}`,
-                    copyConditions,
-                )
-            }),
-        )
+        await mapWithConcurrency(objects, COPY_CONCURRENCY, async ({ key }) => {
+            const destinationKey = destinationPrefix + key.substring(sourcePrefix.length)
+            logger.debug(`Copying object from ${key} to ${destinationKey}`)
+            await storage.copy(key, destinationKey)
+        })
 
         // After copying, collect mini image URLs from the destination directory.
         const miniImageUrls = await getMiniImageUrls(destinationUid)

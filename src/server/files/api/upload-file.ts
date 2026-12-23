@@ -1,13 +1,11 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 
 import logger from '@/server/logger'
-import s3Client, { config } from '@/server/s3client'
+import { getFileStorage } from '@/server/storage'
 
 import { handleMiniImages } from '../service/image-service'
 import { getPathInfo, sanitizeS3Key } from '../utils/path-utils'
 import { withErrorHandler } from '../utils/with-error-handler'
-
-const { bucket } = config
 
 async function uploadFile(req: NextApiRequest, res: NextApiResponse) {
     const pathInfo = getPathInfo(req)
@@ -34,20 +32,17 @@ async function uploadFile(req: NextApiRequest, res: NextApiResponse) {
 
     const tagsString = tags?.map((tag: string) => encodeURIComponent(tag)).join(',')
 
-    const metaData = {
-        'Content-Type': mimeType,
-        name: encodeURIComponent(name),
-        tags: tagsString,
-    }
-
     const objectKey = `${sanitizedPrefix}/${id}`
+    const storage = getFileStorage()
 
     try {
-        await s3Client.putObject(bucket, objectKey, buffer, buffer.length, metaData)
+        await storage.put(objectKey, buffer, {
+            contentType: mimeType,
+            metadata: { name: encodeURIComponent(name), tags: tagsString },
+        })
 
         // Verify the upload was successful
-        const existingObject = await s3Client.statObject(bucket, objectKey)
-        if (!existingObject) {
+        if (!(await storage.stat(objectKey))) {
             logger.error(`File upload verification failed for ${objectKey}`)
             return res.status(500).json({ error: 'File upload verification failed' })
         }

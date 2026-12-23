@@ -298,7 +298,7 @@ flowchart LR
         Neo4j[(Neo4j)]
         REST["PANDA API gateway (BASE_URL)"]
         Azure["Microsoft Entra ID"]
-        Minio[(Minio S3)]
+        Storage[("File storage\nMinIO or Azure Blob")]
     end
 
     Pages --> Modules
@@ -310,7 +310,7 @@ flowchart LR
     GQL -->|@neo4j/graphql + Cypher| Neo4j
     Auth -->|OAuth| Azure
     Auth -->|upsert user| Neo4j
-    Files --> Minio
+    Files -->|FileStorage| Storage
 ```
 
 ## Key flows

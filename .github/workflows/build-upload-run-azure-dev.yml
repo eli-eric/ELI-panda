@@ -16,6 +16,12 @@ env:
     MINIO_BUCKET_NAME: panda-dev
     MINIO_PORT: '9000'
     MINIO_USE_SSL: 'false'
+    # File storage (ELIPANDA-509). Stays on MinIO until the repository variable
+    # STORAGE_PROVIDER_DEV is set to "azure", after the files have been migrated.
+    # Azure Blob authenticates with the Container App's managed identity.
+    STORAGE_PROVIDER: ${{ vars.STORAGE_PROVIDER_DEV || 'minio' }}
+    AZURE_STORAGE_ACCOUNT_URL: ${{ vars.AZURE_DEV_STORAGE_ACCOUNT_URL }}
+    AZURE_STORAGE_CONTAINER_NAME: panda-dev
     NEO4J_USER: neo4j
     NEO4J_URI: bolt://panda-neo4j-dev:7687
 
@@ -36,6 +42,11 @@ jobs:
                   test -n "${{ secrets.AZURE_DEV_CONTAINER_REGISTRY_NAME }}" || { echo "Error: AZURE_DEV_CONTAINER_REGISTRY_NAME is not set."; exit 1; }
                   test -n "${{ secrets.AZURE_DEV_RESOURCE_GROUP }}" || { echo "Error: AZURE_DEV_RESOURCE_GROUP is not set."; exit 1; }
                   test -n "${{ secrets.AZURE_DEV_CONTAINER_APP_NAME_FRONTEND }}" || { echo "Error: AZURE_DEV_CONTAINER_APP_NAME_FRONTEND is not set."; exit 1; }
+                  case "${STORAGE_PROVIDER}" in
+                      minio) ;;
+                      azure) test -n "${AZURE_STORAGE_ACCOUNT_URL}" || { echo "Error: STORAGE_PROVIDER_DEV=azure needs the AZURE_DEV_STORAGE_ACCOUNT_URL repository variable."; exit 1; } ;;
+                      *) echo "Error: STORAGE_PROVIDER_DEV must be 'minio' or 'azure', got '${STORAGE_PROVIDER}'."; exit 1 ;;
+                  esac
     unit-tests:
         runs-on: czechia-server
         needs: validate-secrets
@@ -105,6 +116,9 @@ jobs:
                     --build-arg MINIO_BUCKET_NAME="${MINIO_BUCKET_NAME}" \
                     --build-arg MINIO_PORT="${MINIO_PORT}" \
                     --build-arg MINIO_USE_SSL="${MINIO_USE_SSL}" \
+                    --build-arg STORAGE_PROVIDER="${STORAGE_PROVIDER}" \
+                    --build-arg AZURE_STORAGE_ACCOUNT_URL="${AZURE_STORAGE_ACCOUNT_URL}" \
+                    --build-arg AZURE_STORAGE_CONTAINER_NAME="${AZURE_STORAGE_CONTAINER_NAME}" \
                     --build-arg NEO4J_USER="${NEO4J_USER}" \
                     --build-arg NEO4J_URI="${NEO4J_URI}" \
                     -t "${ACR_NAME}.azurecr.io/${IMAGE_NAME}:${{ github.sha }}"
@@ -155,6 +169,15 @@ jobs:
                     azure-ad-client-secret="${{ secrets.AZURE_AD_BEAMLINES_CLIENT_SECRET }}" \
                     azure-ad-tenant-id="${{ secrets.AZURE_AD_BEAMLINES_TENANT_ID }}"
 
+                  # Azure Blob settings only once the environment is switched to it.
+                  STORAGE_ENV_VARS=(STORAGE_PROVIDER="${STORAGE_PROVIDER}")
+                  if [ "${STORAGE_PROVIDER}" = "azure" ]; then
+                      STORAGE_ENV_VARS+=(
+                          AZURE_STORAGE_ACCOUNT_URL="${AZURE_STORAGE_ACCOUNT_URL}"
+                          AZURE_STORAGE_CONTAINER_NAME="${AZURE_STORAGE_CONTAINER_NAME}"
+                      )
+                  fi
+
                   az containerapp update -g "${RG}" -n "${APP_NAME}" --image "${IMAGE}"
                   az containerapp update \
                     -g "${RG}" \
@@ -174,6 +197,7 @@ jobs:
                     MINIO_BUCKET_NAME="${MINIO_BUCKET_NAME}" \
                     MINIO_PORT="${MINIO_PORT}" \
                     MINIO_USE_SSL="${MINIO_USE_SSL}" \
+                    "${STORAGE_ENV_VARS[@]}" \
                     NEO4J_USER="${NEO4J_USER}" \
                     NEO4J_URI="${NEO4J_URI}" \
                     PORT="${CONTAINER_PORT}" \

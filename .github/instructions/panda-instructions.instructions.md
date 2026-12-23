@@ -17,7 +17,7 @@ ELI-PANDA is a sophisticated full-stack web application for managing operations 
 - **Data Fetching**: TanStack React Query v5 for REST API caching and GraphQL requests with ApolloServer
 - **Database**: Neo4j (Graph Database) accessed via GraphQL API
 - **Authentication**: NextAuth.js with Azure AD integration
-- **File Storage**: MinIO (S3-compatible object storage)
+- **File Storage**: `FileStorage` interface (`src/server/storage`) — MinIO or Azure Blob per environment (`STORAGE_PROVIDER`), see `docs/technical/file-storage.md`
 - **Testing**: Jest with React Testing Library, Playwright for end-to-end testing
 - **Development**: TypeScript strict mode, ESLint, Prettier
 
@@ -754,7 +754,7 @@ if (!canEdit) {
 - `PANDA_API_GW_URL` - API Gateway URL
 - `NEXTAUTH_URL` - Application URL
 - `NEO4J_URI` - Neo4j database connection
-- `MINIO_ENDPOINT` - File storage endpoint
+- `STORAGE_PROVIDER` - File storage backend (`minio` / `azure`); `MINIO_*` or `AZURE_STORAGE_*` for its settings
 - `AZURE_AD_*` - Azure AD authentication
 
 ## Additional Notes

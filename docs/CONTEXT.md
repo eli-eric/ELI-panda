@@ -29,6 +29,7 @@ When you sharpen a term during a design conversation, update both this file and 
 - **Soft lock** — editing a system you are not responsible for is allowed after a one-time confirmation per system and session (`confirmSystemEdit`); the API flags such changes `outsideResponsibility` in history. See [ADR 0002](./adr/0002-system-edit-soft-lock-and-rest-patch.md).
 - **Recent visits** — per-user, browser-only (`localStorage`) list of system / order / catalogue item details the user opened; shown in the dashboard *Recently visited* section. See [`app-architecture.md`](./technical/app-architecture.md#integration-points).
 - **Codebook** — generic admin-managed reference list (`CODEBOOK` enum). See [`codebooks.md`](./technical/codebooks.md).
+- **File storage** — object storage for attachments and images behind the `FileStorage` interface (`src/server/storage`); MinIO or Azure Blob per environment via `STORAGE_PROVIDER`. See [`file-storage.md`](./technical/file-storage.md) and [ADR 0003](./adr/0003-file-storage-behind-an-interface.md).
 
 ### Systems family
 

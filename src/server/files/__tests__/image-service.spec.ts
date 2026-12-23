@@ -4,47 +4,41 @@
 import sharp from 'sharp'
 import { Readable } from 'stream'
 
-import s3Client from '@/server/s3client'
-
-import { listObjectsWithMetadata } from '../api/list-files'
 import { handleMiniImages, ImageDecodeError, resizeImageAndUpload } from '../service/image-service'
 import { saveUrlsToNode } from '../service/node-service'
-import { safeGetObject, safeStatObject } from '../utils/s3-error-utils'
 
-jest.mock('@/server/s3client', () => ({
-    __esModule: true,
-    default: { putObject: jest.fn() },
-    config: { bucket: 'test-bucket' },
-}))
+const mockStorage = { put: jest.fn(), get: jest.fn(), stat: jest.fn(), list: jest.fn() }
+
+jest.mock('@/server/storage', () => ({ getFileStorage: () => mockStorage }))
 
 jest.mock('@/server/logger', () => ({
     __esModule: true,
     default: { info: jest.fn(), warn: jest.fn(), error: jest.fn() },
 }))
 
-jest.mock('../utils/s3-error-utils', () => ({
-    safeGetObject: jest.fn(),
-    safeStatObject: jest.fn(),
-}))
-
-jest.mock('../api/list-files', () => ({ listObjectsWithMetadata: jest.fn() }))
 jest.mock('../service/node-service', () => ({ saveUrlsToNode: jest.fn() }))
 jest.mock('next-auth/jwt', () => ({ getToken: jest.fn().mockResolvedValue({ sub: 'user-1' }) }))
 
-const putObject = s3Client.putObject as jest.Mock
-const getObject = safeGetObject as jest.Mock
-const statObject = safeStatObject as jest.Mock
-const listObjects = listObjectsWithMetadata as jest.Mock
+const putObject = mockStorage.put
+const getObject = mockStorage.get
+const statObject = mockStorage.stat
+const listObjects = mockStorage.list
 const saveUrls = saveUrlsToNode as jest.Mock
 
-const SOURCE_METADATA = { 'content-type': 'image/jpeg' }
+const SOURCE_METADATA = { name: 'photo.jpg', tags: 'a' }
 
-const givenSourceImage = async (buffer: Buffer, metaData = SOURCE_METADATA) => {
+const givenSourceImage = async (buffer: Buffer, contentType = 'image/jpeg') => {
     getObject.mockResolvedValue(Readable.from([buffer]))
-    statObject.mockResolvedValue({ size: buffer.length, metaData })
+    statObject.mockResolvedValue({
+        key: 'system/uid-1/images/file-1',
+        size: buffer.length,
+        lastModified: new Date(),
+        contentType,
+        metadata: SOURCE_METADATA,
+    })
 }
 
-const uploadedThumbnail = () => putObject.mock.calls[0][2] as Buffer
+const uploadedThumbnail = () => putObject.mock.calls[0][1] as Buffer
 
 describe('resizeImageAndUpload', () => {
     beforeEach(() => {
@@ -63,10 +57,10 @@ describe('resizeImageAndUpload', () => {
         await resizeImageAndUpload('system/uid-1', 'system/uid-1/images/file-1')
 
         expect(putObject).toHaveBeenCalledTimes(1)
-        const [bucket, key, buffer, size] = putObject.mock.calls[0]
-        expect(bucket).toBe('test-bucket')
+        const [key, , options] = putObject.mock.calls[0]
         expect(key).toBe('system/uid-1/image-small/file-1')
-        expect(size).toBe(buffer.length)
+        // The thumbnail is always a PNG, and keeps the source's name and tags.
+        expect(options).toEqual({ contentType: 'image/png', metadata: SOURCE_METADATA })
 
         const thumbnail = await sharp(uploadedThumbnail()).metadata()
         expect(thumbnail.format).toBe('png')
@@ -79,7 +73,7 @@ describe('resizeImageAndUpload', () => {
         })
             .png()
             .toBuffer()
-        await givenSourceImage(source, { 'content-type': 'image/png' })
+        await givenSourceImage(source, 'image/png')
 
         await resizeImageAndUpload('system/uid-1', 'system/uid-1/images/file-1')
 
@@ -93,11 +87,15 @@ describe('resizeImageAndUpload', () => {
         })
             .webp()
             .toBuffer()
-        await givenSourceImage(source, { 'content-type': 'image/webp' })
+        await givenSourceImage(source, 'image/webp')
 
         await resizeImageAndUpload('system/uid-1', 'system/uid-1/images/file-1')
 
         expect(uploadedThumbnail()).toEqual(source)
+        expect(putObject.mock.calls[0][2]).toEqual({
+            contentType: 'image/webp',
+            metadata: SOURCE_METADATA,
+        })
     })
 
     it('applies EXIF orientation, as jimp did implicitly', async () => {
@@ -151,8 +149,8 @@ describe('resizeImageAndUpload', () => {
         })
             .png()
             .toBuffer()
-        await givenSourceImage(source, { 'content-type': 'image/png' })
-        putObject.mockRejectedValue(new Error('minio is down'))
+        await givenSourceImage(source, 'image/png')
+        putObject.mockRejectedValue(new Error('storage is down'))
 
         const rejection = resizeImageAndUpload('system/uid-1', 'system/uid-1/images/file-1')
 
@@ -178,7 +176,7 @@ describe('handleMiniImages', () => {
         // path explicitly - otherwise a rejection set by one test leaks into the next.
         jest.clearAllMocks()
         putObject.mockResolvedValue(undefined)
-        listObjects.mockResolvedValue([{ name: 'system/uid-1/image-small/file-0' }])
+        listObjects.mockResolvedValue([{ key: 'system/uid-1/image-small/file-0' }])
         saveUrls.mockResolvedValue(undefined)
     })
 
@@ -191,6 +189,7 @@ describe('handleMiniImages', () => {
             handleMiniImages({ req: request, id: 'file-1', isDelete: false }),
         ).resolves.toBeUndefined()
 
+        expect(listObjects).toHaveBeenCalledWith('system/uid-1/image-small/')
         expect(saveUrls).toHaveBeenCalledTimes(1)
         expect(saveUrls).toHaveBeenCalledWith(
             'uid-1',
@@ -200,14 +199,14 @@ describe('handleMiniImages', () => {
         )
     })
 
-    it('propagates an S3 failure instead of mistaking it for an undecodable image', async () => {
+    it('propagates a storage failure instead of mistaking it for an undecodable image', async () => {
         const source = await sharp({
             create: { width: 400, height: 200, channels: 3, background: '#abc' },
         })
             .png()
             .toBuffer()
-        await givenSourceImage(source, { 'content-type': 'image/png' })
-        putObject.mockRejectedValue(new Error('minio is down'))
+        await givenSourceImage(source, 'image/png')
+        putObject.mockRejectedValue(new Error('storage is down'))
 
         await expect(
             handleMiniImages({ req: request, id: 'file-1', isDelete: false }),
@@ -221,7 +220,7 @@ describe('handleMiniImages', () => {
         })
             .png()
             .toBuffer()
-        await givenSourceImage(source, { 'content-type': 'image/png' })
+        await givenSourceImage(source, 'image/png')
         saveUrls.mockRejectedValue(new Error('graph is unreachable'))
 
         await expect(

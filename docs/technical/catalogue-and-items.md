@@ -140,7 +140,7 @@ flowchart LR
 
 - A `usePermission([ROLE.CATALOGUE_EDIT])` gate that flips the entire form to read-only when missing.
 - An `ImageGalleryV2` for catalogue-item images (see [Image manager v2](#image-manager-v2)).
-- A `FileManager` for arbitrary attachments (MinIO).
+- A `FileManager` for arbitrary attachments ([file storage](./file-storage.md): MinIO or Azure Blob).
 - `Groups → GroupProperty → Property` — the dynamic form built from the category's property schema.
 - `RelatedItems`, `CatalogueOrders`, and `CatalogueStatistics` containers stacked below the form.
 

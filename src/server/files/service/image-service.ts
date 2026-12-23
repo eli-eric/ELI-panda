@@ -1,49 +1,42 @@
 import { getToken } from 'next-auth/jwt'
 
 import logger from '@/server/logger'
-import s3Client, { config } from '@/server/s3client'
+import { getFileStorage } from '@/server/storage'
+import { streamToBuffer } from '@/server/storage/stream-to-buffer'
 
-import { listObjectsWithMetadata } from '../api/list-files'
 import { getPathInfo, sanitizeS3Key } from '../utils/path-utils'
-import { safeGetObject, safeStatObject } from '../utils/s3-error-utils'
-import { streamToBuffer } from '../utils/stream-utils'
 import { saveUrlsToNode } from './node-service'
-
-const { bucket } = config
 
 /**
  * The source image could not be decoded or re-encoded. Distinct from an infrastructure
- * failure so callers can tolerate a missing preview without also swallowing an S3 outage.
+ * failure so callers can tolerate a missing preview without also swallowing a storage outage.
  */
 export class ImageDecodeError extends Error {
     override readonly name = 'ImageDecodeError'
 }
 
 export const resizeImageAndUpload = async (prefix: string, name: string) => {
+    const storage = getFileStorage()
+    const thumbnailKey = `${prefix}/image-small/${name.split('/').pop()}`
     try {
-        const fileStream = await safeGetObject(s3Client, bucket, name)
+        const fileStream = await storage.get(name)
         if (!fileStream) {
             logger.warn(`Cannot resize image - source file not found: ${name}`)
             return
         }
 
-        const originalFileMeta = await safeStatObject(s3Client, bucket, name)
-        if (!originalFileMeta) {
+        const original = await storage.stat(name)
+        if (!original) {
             logger.warn(`Cannot get metadata for image: ${name}`)
             return
         }
         const buffer = await streamToBuffer(fileStream)
 
-        if (originalFileMeta.metaData['content-type'] === 'image/webp') {
-            const newDir = `${prefix}/image-small`
-            const newFileName = `${newDir}/${name.split('/').pop()}`
-            await s3Client.putObject(
-                bucket,
-                newFileName,
-                buffer,
-                originalFileMeta.size,
-                originalFileMeta.metaData,
-            )
+        if (original.contentType === 'image/webp') {
+            await storage.put(thumbnailKey, buffer, {
+                contentType: original.contentType,
+                metadata: original.metadata,
+            })
             return
         }
 
@@ -60,7 +53,7 @@ export const resizeImageAndUpload = async (prefix: string, name: string) => {
         const { default: sharp } = await import('sharp')
 
         // Only the decode/encode is wrapped as an ImageDecodeError. Everything else in
-        // this function is S3 or stream work, and a thumbnail we failed to *store* is a
+        // this function is storage or stream work, and a thumbnail we failed to *store* is a
         // different problem from one we failed to *render*.
         let outputBuffer: Buffer
         try {
@@ -84,16 +77,11 @@ export const resizeImageAndUpload = async (prefix: string, name: string) => {
             throw new ImageDecodeError(`Cannot render a thumbnail for ${name}`, { cause: e })
         }
 
-        const newDir = `${prefix}/image-small`
-        const newFileName = `${newDir}/${name.split('/').pop()}`
-
-        await s3Client.putObject(
-            bucket,
-            newFileName,
-            outputBuffer,
-            outputBuffer.length,
-            originalFileMeta.metaData,
-        )
+        // The thumbnail is a PNG whatever the source was, so it is stored as one.
+        await storage.put(thumbnailKey, outputBuffer, {
+            contentType: 'image/png',
+            metadata: original.metadata,
+        })
     } catch (e) {
         if (e instanceof ImageDecodeError) throw e
         throw new Error('Failed to resize and upload image', { cause: e })
@@ -126,7 +114,7 @@ export async function handleMiniImages({
             // must not fail the upload. Everything below still runs so the node's URL
             // list is refreshed from the thumbnails that do exist.
             //
-            // An S3 or stream failure is NOT tolerated: it propagates, because it says
+            // A storage or stream failure is NOT tolerated: it propagates, because it says
             // nothing about the image and everything about the infrastructure.
             if (!(e instanceof ImageDecodeError)) throw e
 
@@ -143,9 +131,9 @@ export async function handleMiniImages({
         }
     }
 
-    const list = await listObjectsWithMetadata(bucket, `${normalizedPrefix}/image-small`, true)
+    const thumbnails = await getFileStorage().list(`${normalizedPrefix}/image-small/`)
 
-    const urls = list?.map(obj => '/api/' + obj.name)
+    const urls = thumbnails.map(object => '/api/' + object.key)
 
     const token = await getToken({ req })
 
