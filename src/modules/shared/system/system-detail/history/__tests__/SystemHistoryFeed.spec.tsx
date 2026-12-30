@@ -3,7 +3,16 @@ import { screen } from '@testing-library/react'
 import { renderWithProviders } from '@/testutils/wrappers/renderWithProviders'
 
 import { SystemHistoryFeed } from '../SystemHistoryFeed.comp'
-import type { HistoryResponse } from '../types'
+
+const mockFetch = jest.fn()
+jest.mock('@/utils/fetcher', () => ({
+    queryFetcher:
+        () =>
+        (...args: unknown[]) =>
+            mockFetch(...args),
+    queryMutate: jest.fn(),
+}))
+import type { ChangeValue, HistoryResponse } from '../types'
 import { HISTORY_TYPE } from '../types'
 
 const entry = (overrides: Partial<HistoryResponse>): HistoryResponse => ({
@@ -101,5 +110,130 @@ describe('SystemHistoryFeed', () => {
     it('renders a create audit without field changes (legacy INSERT)', () => {
         renderWithProviders(<SystemHistoryFeed history={[entry({ action: 'INSERT' })]} />)
         expect(screen.getByTestId('history-created')).toBeInTheDocument()
+    })
+
+    it('renders a placement as "moved in from" with a link to the counterpart system', () => {
+        renderWithProviders(
+            <SystemHistoryFeed
+                history={[
+                    entry({
+                        changes: [
+                            {
+                                field: 'physicalItem',
+                                type: 'codebook',
+                                oldValue: null,
+                                newValue: {
+                                    uid: 'i-1',
+                                    eun: 'EUN-1',
+                                    catalogueName: 'Turbo pump',
+                                } as unknown as ChangeValue,
+                                counterpart: { uid: 's-a', name: 'System A', systemCode: 'A' },
+                            },
+                        ],
+                    }),
+                ]}
+            />,
+        )
+        const line = screen.getByTestId('history-placement')
+        expect(line).toHaveTextContent('Item EUN-1 (Turbo pump) moved in from System A (A)')
+        expect(screen.getByRole('link', { name: 'System A (A)' })).toHaveAttribute(
+            'href',
+            expect.stringContaining('s-a'),
+        )
+        // shown as an item move, whatever type the API gave the entry
+        expect(screen.getByText('Item Moves')).toBeInTheDocument()
+    })
+
+    it('labels a placement item without EUN / catalogue by serial number and name', () => {
+        renderWithProviders(
+            <SystemHistoryFeed
+                history={[
+                    entry({
+                        changes: [
+                            {
+                                field: 'physicalItem',
+                                type: 'codebook',
+                                oldValue: null,
+                                newValue: {
+                                    uid: 'i-legacy',
+                                    eun: null,
+                                    catalogueName: null,
+                                    name: 'Low cabinet shelf',
+                                    serialNumber: 'SN80',
+                                } as unknown as ChangeValue,
+                                counterpart: { uid: 's-a', name: 'System A', systemCode: null },
+                            },
+                        ],
+                    }),
+                ]}
+            />,
+        )
+        expect(screen.getByTestId('history-placement')).toHaveTextContent(
+            'Item S/N SN80 (Low cabinet shelf) moved in from System A',
+        )
+    })
+
+    it('renders a placement as "moved out to"', () => {
+        renderWithProviders(
+            <SystemHistoryFeed
+                history={[
+                    entry({
+                        changes: [
+                            {
+                                field: 'physicalItem',
+                                type: 'codebook',
+                                oldValue: {
+                                    uid: 'i-1',
+                                    eun: 'EUN-1',
+                                    catalogueName: 'Turbo pump',
+                                } as unknown as ChangeValue,
+                                newValue: null,
+                                counterpart: { uid: 'stock', name: 'Stock', systemCode: null },
+                            },
+                        ],
+                    }),
+                ]}
+            />,
+        )
+        expect(screen.getByTestId('history-placement')).toHaveTextContent(
+            'Item EUN-1 (Turbo pump) moved out to Stock',
+        )
+    })
+
+    it('a per-item Stock subsystem counterpart reads "Stock" and links the configured container', async () => {
+        mockFetch.mockResolvedValue({
+            stock: { uid: 'stock-root', name: 'Main stock', systemCode: 'STK' },
+            trash: null,
+        })
+        renderWithProviders(
+            <SystemHistoryFeed
+                history={[
+                    entry({
+                        changes: [
+                            {
+                                field: 'physicalItem',
+                                type: 'physicalItem',
+                                oldValue: {
+                                    uid: 'i-1',
+                                    eun: 'EUN-1',
+                                    catalogueName: 'Turbo pump',
+                                    counterpart: {
+                                        uid: 'stock-sub',
+                                        name: 'Turbo pump EUN-1',
+                                        systemCode: null,
+                                        container: 'STOCK',
+                                    },
+                                } as unknown as ChangeValue,
+                                newValue: null,
+                            },
+                        ],
+                    }),
+                ]}
+            />,
+        )
+        const link = await screen.findByRole('link', { name: 'Stock' })
+        expect(link).toHaveAttribute('href', expect.stringContaining('stock-root'))
+        expect(screen.getByTestId('history-placement')).toHaveTextContent('moved out to Stock')
+        expect(screen.queryByText('Turbo pump EUN-1')).not.toBeInTheDocument()
     })
 })

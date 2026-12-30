@@ -41,7 +41,7 @@ The module has three pages: the **Administration dashboard**, a **Users list** a
 
 Open it from the user dropdown at the bottom of the sidebar → **Administration**.
 
-- **Users** and **Teams** cards — links to the two lists.
+- **Users**, **Teams** and **Item containers** cards — links to the two lists and to the Stock / Trash container settings ([Configuring item containers](./workflows/configuring-item-containers.md)).
 - **Employees sync** card — *Run sync now* button and the *Last run* (status, time, how many employees were saved and how many rows failed). See [Running the employees sync](./workflows/running-employees-sync.md).
 
 `[SCREENSHOT PLACEHOLDER: Administration dashboard — Users and Teams cards at the top, Employees sync card below with the "Run sync now" button and a "Success" last-run badge with the message "manual run: 514 employees saved, 0 errors"]`
@@ -78,6 +78,7 @@ Open it from the user dropdown at the bottom of the sidebar → **Administration
 ## Common workflows
 
 - [Running the employees sync](./workflows/running-employees-sync.md) — import employees from HR now instead of waiting for the nightly run.
+- [Configuring item containers](./workflows/configuring-item-containers.md) — choose the facility's Stock and Trash systems for physical items.
 - [Browsing users](./workflows/browsing-users.md) — list, search, identifying users by enabled state, role, team or login.
 - [Creating a new user](./workflows/creating-users.md) — employee-linked vs free-form, default roles, initial password, password-to-change flag.
 - [Editing user details](./workflows/editing-users.md) — name, email, facility, *Is Enabled* toggle, password reset.

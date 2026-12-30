@@ -34,6 +34,15 @@ export const ITEM_USAGE_OPTION = {
     OTHER: { uid: ITEM_USAGE.OTHER, name: ITEM_USAGE_NAME.OTHER },
 } as const
 
+// ITEM_CONDITION_STATUS values with a fixed (seeded) uid — seeds MERGE these uids.
+export enum ITEM_CONDITION {
+    DAMAGED = '32f50249-6219-4505-893e-00558a227dd7',
+}
+
+export const ITEM_CONDITION_OPTION = {
+    DAMAGED: { uid: ITEM_CONDITION.DAMAGED, name: 'Damaged' },
+} as const
+
 // Table id of the systems overview grid — doubles as its TanStack Query key,
 // so other modules invalidate it after mutations that change row coloring.
 export const SYSTEMS_TABLE_ID = 'systems'

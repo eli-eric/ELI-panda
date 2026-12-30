@@ -38,9 +38,7 @@ describe('useSystemHistory', () => {
         await waitFor(() => expect(result.current.data).toBeDefined())
         const data = result.current.data!
         expect(data[0].changes).toEqual([{ field: 'name', oldValue: 'a', newValue: 'b' }])
-        expect(data[1].changes).toEqual([
-            { field: 'zone', oldValue: null, newValue: { uid: 'z' } },
-        ])
+        expect(data[1].changes).toEqual([{ field: 'zone', oldValue: null, newValue: { uid: 'z' } }])
         expect(data[2].changes).toBeUndefined()
         expect(data[3].changes).toBeUndefined()
     })

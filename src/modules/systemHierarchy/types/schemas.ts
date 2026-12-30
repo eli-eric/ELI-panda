@@ -80,6 +80,8 @@ export interface HierarchyNode {
     systemLevel: SystemLevel
     hasLeafChildren: boolean
     children: HierarchyNode[]
+    /** configured Stock / Trash container of the facility (badge in the tree) */
+    isContainer?: 'STOCK' | 'TRASH' | null
 }
 
 export const hierarchyNodeSchema: z.ZodType<HierarchyNode> = z.lazy(() =>
@@ -90,6 +92,7 @@ export const hierarchyNodeSchema: z.ZodType<HierarchyNode> = z.lazy(() =>
         systemLevel: z.nativeEnum(SystemLevel),
         hasLeafChildren: z.boolean(),
         children: z.array(hierarchyNodeSchema),
+        isContainer: z.enum(['STOCK', 'TRASH']).optional().nullable(),
     }),
 )
 

@@ -21,6 +21,7 @@ export enum PATH {
     ADMIN_USERS = '/administration/users',
     ADMIN_USER = '/administration/user',
     ADMIN_TEAMS = '/administration/teams',
+    ADMIN_ITEM_CONTAINERS = '/administration/item-containers',
     ADMIN = '/administration',
     PROFILE_GENERAL = '/profile/general',
     PROFILE_SECURITY = '/profile/security',

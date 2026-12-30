@@ -211,6 +211,20 @@ describe('useDeleteSystemAction', () => {
         expect(message).toBe('systemHierarchy.delete.conflictGeneric|Pump A')
     })
 
+    it('shows the API message when the system is a Stock/Trash container', async () => {
+        const { result } = renderHook(() => useDeleteSystemAction())
+
+        await act(async () => result.current.handleDeleteSystem('sys-1', 'Pump A'))
+        const message = getToastHandlers().error({
+            response: {
+                status: 409,
+                data: { code: 'CONTAINER', message: 'Pump A is the Stock container' },
+            },
+        })
+
+        expect(message).toBe('Pump A is the Stock container')
+    })
+
     it('uses the generic error message for non-409 failures', async () => {
         const { result } = renderHook(() => useDeleteSystemAction())
 
